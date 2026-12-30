@@ -210,3 +210,21 @@ html body .book-player .stage-ui .bh-icons .icon{background:none;border:0;box-sh
 html body .book-player .stage-ui .bh-icons .icon:hover{color:#5ca8ff}
 html body .book-player .stage-ui .bh-icons .icon.on{color:#5ca8ff}
 @media(max-width:700px){.book-player{margin:8px -12px 18px}.book-player .stage-ui{padding:24px 16px;gap:18px}.book3d::before{width:20px}html body .book-player .stage-ui .bh-icons{margin-left:0}}
+
+/* hero like the ILWG home banner (30.12.2026): the cover melts into a blurred copy of itself */
+.book-player .stage{min-height:460px;background:#111827}
+html body .book-player .stage-bg{filter:blur(34px) brightness(.62) saturate(1.35);transform:scale(1.15)}
+html body .book-player .stage-ui{min-height:460px;padding:0 5% 0 0;gap:2%;background:linear-gradient(90deg,transparent 22%,#00000085 52%,#000000b8)}
+html body .book-player .stage-ui .book3d .stage-thumb.book-thumb{height:460px;width:auto;max-width:52%;aspect-ratio:auto;flex:none;object-fit:cover;border:0;border-radius:0;box-shadow:none;transform:none;-webkit-mask:linear-gradient(90deg,#000 76%,transparent);mask:linear-gradient(90deg,#000 76%,transparent);animation:bh-pop .5s ease-out}
+@keyframes bh-pop{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+html body .book-player .bh-txt{padding:28px 0}
+html body .book-player .stage-ui .bh-icons .icon{background:transparent;border:0;box-shadow:none;color:#ffffffd9;transition:transform .15s,color .15s,background .15s;border-radius:99px;min-width:42px;height:42px;font-size:20px}
+html body .book-player .stage-ui .bh-icons .icon:hover{background:#ffffff1f;color:#fff;transform:translateY(-2px)}
+html body .book-player .stage-ui .bh-icons .icon.on{color:#5ca8ff}
+@media(max-width:700px){
+html body .book-player .stage-ui{padding:0 0 18px;gap:0;justify-content:flex-start;background:linear-gradient(180deg,transparent 35%,#000000a6 60%,#000000c4)}
+html body .book-player .stage-ui .book3d .stage-thumb.book-thumb{height:340px;max-width:100%;-webkit-mask:linear-gradient(180deg,#000 76%,transparent);mask:linear-gradient(180deg,#000 76%,transparent)}
+html body .book-player .bh-txt{padding:0 16px;position:relative}
+}
+@media(prefers-reduced-motion:reduce){html body .book-player .stage-ui .book3d .stage-thumb.book-thumb{animation:none}}
+html body .book-player .book3d{filter:none;align-self:flex-start;display:flex;justify-content:center;max-width:52%}html body .book-player .book3d::before,html body .book-player .book3d::after{content:none}html body .book-player .stage-ui .book3d .stage-thumb.book-thumb{max-width:100%}@media(max-width:700px){html body .book-player .book3d{max-width:100%;align-self:center}}
