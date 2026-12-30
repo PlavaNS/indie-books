@@ -41,7 +41,11 @@ const FEAT = JSON.parse(fs.readFileSync('data/featured.json', 'utf8'));
 const TODAY = new Date().toISOString().slice(0, 10);
 const PROMO = FEAT.promo && FEAT.promo.until >= TODAY ? FEAT.promo : null;
 // Paid places running today. Each entry: slug, title, author, cover (file in static/assets/covers), lead, buy [[label, url]], from, until.
-const SPONSORS = FEAT.active.filter(x => x.from <= TODAY && x.until >= TODAY).map(x => ({ ...x, img: `${B}/assets/covers/${x.cover}` }));
+const SPONSORS = FEAT.active.filter(x => x.from <= TODAY && x.until >= TODAY).map(x => {
+  const art = x.cover.replace(/\.\w+$/, '-wide.jpg');
+  if (!fs.existsSync(`static/assets/covers/${art}`)) throw new Error(`no banner art for ${x.title}, run scripts/make-art.py on ${x.cover}`);
+  return { ...x, img: `${B}/assets/covers/${x.cover}`, art: `${B}/assets/covers/${art}` };
+});
 
 // Google Analytics with Consent Mode (denied by default in EEA/UK/CH), loaded after first interaction or when idle.
 const EU = "['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']";
@@ -135,7 +139,7 @@ const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.tit
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
-const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media${b.art ? ' art' : ''}" style="--t:${b.art ? 'linear-gradient(#2c2218,#2c2218)' : `url('${b.img}')`}" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">Read now</a></div></article>`;
+const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media${b.art ? ' art' : ''}" style="--t:${b.art ? 'linear-gradient(#4a4034,#4a4034)' : `url('${b.img}')`}" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">Read now</a></div></article>`;
 const hp = `<p class="sg-hp"><label>Leave empty <input name="nickname" tabindex="-1" autocomplete="off"></label></p>`;
 const signup = `<section class="signup"><h2>New free books in your inbox</h2><form data-lead="reader" data-ok="You are on the list. Thank you!" class="sg-form"><div class="sg-two"><input type="email" name="email" required maxlength="160" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Sign me up</button></div>${hp}<p class="sg-msg" role="status"></p></form></section>`;
 const field = (n, label, extra = '') => `<div class="sg-row"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" ${extra}></div>`;
