@@ -161,10 +161,54 @@ document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => 
   let choice = null; try { choice = localStorage.getItem('consent'); } catch (e) {}
   const inEurope = /^(Europe|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
   if (!choice && inEurope) box.hidden = false;
+  // Adsterra banners (display + native only), loaded as on I Love Web Games. Every banner tag reads the same global
+  // atOptions, so they load one after another, after the first tap or scroll or 3 s after load.
+  const AD_HOST = 'https://bauval.org';
+  const AD_BANNER = { lead_d: ['929811d1792508ec8ef77c6436ccb116', 728, 90], lead_m: ['323e055522b5bbd0bb20fe91ed1cfd93', 320, 50], side: ['b877517650290a2c10332076b0ee2978', 300, 250], rail: ['44bb9b82d4d3c4ea414acf80608e4e76', 160, 600] };
+  const AD_NATIVE = 'b6b57af27e0f4050ed47c024b28bc414';
+  let adsStarted = false;
+  const loadAds = async () => {
+    if (adsStarted || !document.querySelector('[data-ad]')) return;
+    adsStarted = true;
+    const banner = (slot, [key, width, height]) => new Promise(done => {
+      window.atOptions = { key, format: 'iframe', height, width, params: {} };
+      const s = document.createElement('script');
+      s.dataset.cfasync = 'false'; s.src = `${AD_HOST}/22/${key}`;
+      s.onload = () => done();
+      s.onerror = () => { s.remove(); slot.style.minHeight = ''; done(); }; // ad blocker: leave no empty gap
+      slot.style.minHeight = height + 'px'; slot.appendChild(s);
+    });
+    const wide = matchMedia('(min-width: 760px)').matches;
+    for (const slot of document.querySelectorAll('[data-ad="lead"]')) {
+      if (slot.dataset.dev === (wide ? 'm' : 'd')) continue;
+      await banner(slot, AD_BANNER[wide ? 'lead_d' : 'lead_m']);
+    }
+    const rail = document.querySelector('[data-ad="rail"]');
+    if (rail && matchMedia('(min-width: 1900px)').matches) await banner(rail, AD_BANNER.rail);
+    const side = document.querySelector('[data-ad="side"]');
+    if (side && matchMedia('(min-width: 1100px)').matches && side.parentElement.offsetParent) await banner(side, AD_BANNER.side);
+    const pad = document.querySelector('[data-ad="box"]');
+    if (pad) await banner(pad, AD_BANNER.side);
+    const nat = document.querySelector('[data-ad="native"]');
+    if (nat) {
+      nat.innerHTML = `<div id="container-${AD_NATIVE}"></div>`;
+      const s = document.createElement('script');
+      s.async = true; s.dataset.cfasync = 'false'; s.src = `${AD_HOST}/21/${AD_NATIVE}`;
+      s.onerror = () => { nat.innerHTML = ''; };
+      nat.appendChild(s);
+    }
+  };
+  if (choice ? choice.includes('"all"') : !inEurope) {
+    let asked = false;
+    const go = () => { if (!asked) { asked = true; loadAds(); } };
+    addEventListener('pointerdown', go, { once: true, passive: true }); addEventListener('scroll', go, { once: true, passive: true });
+    addEventListener('load', () => setTimeout(go, 3000));
+  }
   const set = v => {
     try { localStorage.setItem('consent', JSON.stringify({ v, t: Date.now() })); } catch (e) {}
     box.hidden = true;
-    if (window.gtag) window.gtag('consent', 'update', { analytics_storage: v === 'all' ? 'granted' : 'denied' });
+    if (window.gtag) { const g = v === 'all' ? 'granted' : 'denied'; window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g }); }
+    if (v === 'all') loadAds();
   };
   box.querySelector('[data-consent-accept]').addEventListener('click', () => set('all'));
   box.querySelector('[data-consent-reject]').addEventListener('click', () => set('essential'));

@@ -45,13 +45,16 @@ const SPONSORS = FEAT.active.filter(x => x.from <= TODAY && x.until >= TODAY).ma
 
 // Google Analytics with Consent Mode (denied by default in EEA/UK/CH), loaded after first interaction or when idle.
 const EU = "['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']";
-const ANALYTICS = `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${EU}});try{var c=JSON.parse(localStorage.getItem('consent')||'null');if(c&&c.v==='all')gtag('consent','update',{analytics_storage:'granted'})}catch(e){}gtag('js',new Date());gtag('config','${cfg.ga4}');</script>
+const ANALYTICS = `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${EU}});try{var c=JSON.parse(localStorage.getItem('consent')||'null');if(c&&c.v==='all')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'})}catch(e){}gtag('js',new Date());gtag('config','${cfg.ga4}');</script>
 <script>(function(){var d=document,w=window,done=0;function go(){if(done)return;done=1;var s=d.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=${cfg.ga4}';d.head.appendChild(s)}
 ['pointerdown','keydown','touchstart','wheel','scroll'].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true})});
 w.addEventListener('pagehide',go,{once:true});
 function after(){('requestIdleCallback'in w)?w.requestIdleCallback(go,{timeout:1500}):setTimeout(go,600)}
 if(d.readyState==='complete')after();else w.addEventListener('load',function(){setTimeout(after,600)},{once:true});})();</script>
 <script src="https://analytics.ahrefs.com/analytics.js" data-key="${esc(cfg.ahrefsAnalytics)}" async></script>`;
+// Adsterra display + native banners only, same as I Love Web Games: never popunder, social bar, smartlink or redirects.
+// app.js fills the slots. No ads on children's books, on Marko's own or paid books, or inside the reader.
+const adSlot = kind => `<div class="ad ad-${kind}" data-ad="${kind}"></div>`;
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...(Array.isArray(o) ? { '@graph': o } : o) }).replace(/</g, '\\u003c')}</script>`;
 
 function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og.jpg`, jsonld } = {}) {
@@ -108,7 +111,7 @@ ${ANALYTICS}
   <p class="muted">© ${new Date().getFullYear()} ${esc(cfg.name)} by Door 404. Free classics are public domain in the United States. Texts and downloads come from Project Gutenberg. Check the law in your country.</p>
 </footer>
 <div class="consent" hidden data-consent>
-  <p>We use analytics cookies to count visits and improve the site. You can accept or reject them. <a href="${B}/privacy/">Privacy Policy</a></p>
+  <p>We use cookies to count visits and to show ads. You can accept or reject non-essential cookies. <a href="${B}/privacy/">Privacy Policy</a></p>
   <div><button class="btn ghost" data-consent-reject>Reject</button><button class="btn" data-consent-accept>Accept</button></div>
 </div>
 <script src="${B}/assets/app.js?v=${V}" defer></script>
@@ -191,6 +194,7 @@ ${row('New', `${B}/new/`, START)}
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
 ${banner('bn-indie-head', `${B}/indie-spotlight/`, 'Indie Spotlight', 'Books by independent authors')}
 <section class="row"><div class="grid">${indieAll.map(card).join('')}</div></section>
+${adSlot('lead')}
 ${row('Trending', '', TRENDING)}
 ${TOP_RATED.length ? row('Top rated by readers', '', TOP_RATED) : ''}
 ${banner('bn-cats', `${B}/categories/`, 'Browse by category', 'Free books on every shelf')}
@@ -198,7 +202,7 @@ ${Object.entries(CATS).map(([k, v]) => catRow(k, v)).join('')}
 <section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></div><div class="tenbox-art" aria-hidden="true">${pick(['jane-eyre', 'walden', 'emma']).map(b => `<img src="${b.img}" alt="" loading="lazy" decoding="async">`).join('')}</div></section>
 ${banner('bn-news', `${B}/news/`, 'News & Updates', 'What is new on the site')}
 <section class="row news">${NEWS.slice(0, 4).map(newsItem).join('')}</section>
-<section class="rnd" id="rnd"><div class="rnd-in"><b>${ic('dice')} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>Hit the button</button></div></section>
+<section class="rnd" id="rnd"><div class="rnd-in"><b>${ic('dice')} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>Hit the button</button></div>${adSlot('box')}</section>
 <div class="duos">${duo('duo-friends', 'Stories for a dark evening', [['Mystery', 'mystery', 'puzzle'], ['Horror', 'horror', 'zombie']])}${duo('duo-kids', 'Books for the whole family', [['Children', 'children', 'kids'], ['Adventure', 'adventure', 'adventure']])}</div>
 <section class="row indie-row"><div class="row-h"><h2>New from indie authors</h2><a class="btn sg-cta" href="${B}/submit-book/">Written a book? Submit it free</a></div><p class="indie-note">Books sent to us by independent authors. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}</div></section>
 <section class="row tagbox"><div class="tagbox-in"><b class="tagbox-h">Top authors</b>${authorCount.slice(0, 24).map(([a]) => `<a class="tag" href="${B}${authorPath(a)}">${esc(a)}</a>`).join('')}<a class="tag tag-all" href="${B}/authors/">All authors</a></div></section>
@@ -234,7 +238,9 @@ function bookPage(b, o) {
   const more = books.filter(x => x.author === b.author && x !== b);
   const similar = [...more, ...pool.filter(x => x.author !== b.author)].slice(0, 12);
   const hidden = [...HIDDEN].join(',');
+  const ads = books.includes(b) && b.cat !== 'children';
   page(path, o.title, o.desc, `<nav class="crumbs"><a href="${B}/">Home</a> › ${o.crumb[1] === '/' ? '' : `<a href="${B}${o.crumb[1]}">${esc(o.crumb[0])}</a> › `}<span>${esc(b.title)}</span></nav>
+${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></div>` : ''}
 <section class="player book-player card-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
   <div class="stage">
     <div class="stage-ui">
@@ -263,7 +269,7 @@ function bookPage(b, o) {
     <span class="spacer"></span>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
   </div>
 </section>
-<section class="play-next"><h2>Read next</h2><p class="muted">More ${esc(CATS[b.cat] || 'books')} you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>${o.listen || ''}
+<section class="play-next"><h2>Read next</h2><p class="muted">More ${esc(CATS[b.cat] || 'books')} you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>${ads ? '<div class="ad ad-lead" data-ad="lead" data-dev="m"></div>' : ''}${o.listen || ''}
 <div class="game-cols">
   <article class="about" id="about">
     <h2>About ${esc(b.title)}</h2>
@@ -271,6 +277,7 @@ function bookPage(b, o) {
     ${NOTES[b.slug] ? `<div class="g-note"><h2>From reading it</h2><p>${esc(NOTES[b.slug])}</p><p class="g-note-by">&mdash; ${esc(cfg.name)}</p></div>` : ''}
     <h2>${o.howTitle}</h2><p>${o.how}</p>${o.get || ''}
     <p class="chips">${o.chips}</p>
+    ${ads ? adSlot('native') : ''}
     <h2>Book info</h2>
     <dl class="info">${o.info.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('')}</dl>
     <p class="dev-cta">Written a book? <a href="${B}/submit-book/">Submit it for free</a>: your own store, your rights.</p>
@@ -286,7 +293,7 @@ function bookPage(b, o) {
       <p class="talk-empty muted">No comments yet. Be the first.</p>
     </section>
   </article>
-  <aside class="similar"><h2>Similar books</h2><div class="grid small">${similar.map(card).join('')}</div></aside>
+  <aside class="similar">${ads ? adSlot('side') : ''}<h2>Similar books</h2><div class="grid small">${similar.map(card).join('')}</div></aside>
 </div>`, 'home book-page', { img: b.img, jsonld: [...o.jsonld, crumbs([['Home', '/'], ...(o.crumb[1] === '/' ? [] : [o.crumb]), [b.title, path]])] });
 }
 
@@ -319,7 +326,7 @@ for (const b of books) {
     extra: t ? `<a class="icon" href="${g}.epub3.images" rel="noopener"><i class="ic ic-h-down" aria-hidden="true"></i><em>EPUB</em></a>` : '',
     about: [about],
     howTitle: 'How to read it',
-    how: t ? `Press <strong>Play now</strong> and the book opens on this page. Your place is saved on your device. For an EPUB or Kindle file, use the <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a> of this book.`
+    how: t ? `Press <strong>Read now</strong> and the book opens on this page. Your place is saved on your device. For an EPUB or Kindle file, use the <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a> of this book.`
       : `This book is public domain in the United States but may still be protected in other countries, so we do not host the text. Read or download it on its <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a>, and check the law where you live.`,
     chips: `<a class="chip" href="${B}/c/${b.cat}/">${esc(CATS[b.cat])}</a><a class="chip" href="${B}${authorPath(b.author)}">${esc(b.author)}</a><span class="chip ghost">Free</span><span class="chip ghost">Public domain (US)</span>`,
     info: [['Author', authorLink(b.author)], ['First published', year(y)], ...(t ? [['Length', `${(Math.round(t.words / 1000) * 1000).toLocaleString('en-US')} words`], ['Reading time', `${readTime(t.words)} at 250 words a minute`]] : []), ['Language', 'English'], ['Price', 'Free']],
@@ -359,22 +366,22 @@ page('/authors/', `Authors | ${cfg.name}`, 'All authors on I Love All Books, fro
   `<article class="text page"><h1>Authors</h1><ul>${names.map(n => `<li>${authorLink(n)}</li>`).join('')}</ul></article>`);
 
 for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.cat === k);
-  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p><div class="grid">${list.map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
+  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p>${k === 'children' ? '' : adSlot('lead')}<div class="grid">${list.map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
 
 // the header search reads this list; /all/ shows the same books
 fs.writeFileSync('dist/search.json', JSON.stringify(listed.map(b => [b.slug, b.title, b.img, b.author])));
 // Menu pages, the same set as on I Love Web Games (30.12.2026).
 page('/top-10/', `Top 10 free classic books | ${cfg.name}`, 'The ten most downloaded classics in our library, ready to read online for free.',
-  `<div class="page"><h1>Top 10</h1><p>The classics in our library that readers downloaded most on <a href="https://www.gutenberg.org/browse/scores/top" rel="noopener" target="_blank">Project Gutenberg</a> in the 30 days before 30 December 2026.</p><ol class="grid top10">${TOP10.map(b => `<li>${card(b)}</li>`).join('')}</ol></div>`, '', { jsonld: [itemList(TOP10), crumbs([['Home', '/'], ['Top 10', '/top-10/']])] });
+  `<div class="page"><h1>Top 10</h1><p>The classics in our library that readers downloaded most on <a href="https://www.gutenberg.org/browse/scores/top" rel="noopener" target="_blank">Project Gutenberg</a> in the 30 days before 30 December 2026.</p>${adSlot('lead')}<ol class="grid top10">${TOP10.map(b => `<li>${card(b)}</li>`).join('')}</ol></div>`, '', { jsonld: [itemList(TOP10), crumbs([['Home', '/'], ['Top 10', '/top-10/']])] });
 page('/new/', `New books | ${cfg.name}`, 'The newest books and features on I Love All Books.',
-  `<div class="page"><h1>New</h1><div class="grid">${START.map(card).join('')}</div>${indieAll.length ? `<h2>New from indie authors</h2><div class="grid">${indieAll.map(card).join('')}</div>` : ''}<h2>New on the site</h2><section class="row news">${NEWS.slice(0, 8).map(newsItem).join('')}</section><p><a href="${B}/news/">All news ›</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['New', '/new/']]) });
+  `<div class="page"><h1>New</h1>${adSlot('lead')}<div class="grid">${START.map(card).join('')}</div>${indieAll.length ? `<h2>New from indie authors</h2><div class="grid">${indieAll.map(card).join('')}</div>` : ''}<h2>New on the site</h2><section class="row news">${NEWS.slice(0, 8).map(newsItem).join('')}</section><p><a href="${B}/news/">All news ›</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['New', '/new/']]) });
 page('/indie-spotlight/', `Indie Spotlight: books by independent authors | ${cfg.name}`, 'Books by independent authors, checked by a real person before they are listed.',
   `<div class="page"><h1>Indie Spotlight</h1><p>Books sent to us by independent authors. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p>${indieAll.length ? `<div class="grid">${indieAll.map(card).join('')}</div>` : `<p><b>No indie books listed yet. Yours can be the first.</b></p>`}<p><a class="btn" href="${B}/submit-book/">Submit your book free</a> <a class="btn ghost" href="${B}/featured/">Promote your book</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['Indie Spotlight', '/indie-spotlight/']]) });
 page('/categories/', `Book categories | ${cfg.name}`, 'Browse free books by category: classics, mystery, adventure, horror, children, faith and philosophy.',
-  `<div class="page"><h1>Categories</h1>${Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k).slice(0, 7))).join('')}</div>`, '', { jsonld: crumbs([['Home', '/'], ['Categories', '/categories/']]) });
-page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${listed.map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
+  `<div class="page"><h1>Categories</h1>${adSlot('lead')}${Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k).slice(0, 7))).join('')}</div>`, '', { jsonld: crumbs([['Home', '/'], ['Categories', '/categories/']]) });
+page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${listed.map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
-page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1><section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);
+page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1>${adSlot('lead')}<section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);
 
 const GUIDES = readJson('data/guides.json').map(g => ({ ...g, list: g.books === 'short' ? books.filter(b => TEXT[b.id] && TEXT[b.id].words < 50000).sort((a, b) => TEXT[a.id].words - TEXT[b.id].words) : g.books.map(s => pick([s])[0]) }));
 const md = t => esc(t).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, href) => href.startsWith('/') ? `<a href="${B}${href}">${label}</a>` : `<a href="${href}" target="_blank" rel="noopener">${label}</a>`);
@@ -492,7 +499,7 @@ textPage('/privacy/', 'Privacy Policy', 'What we store and why.', `<p class="mut
 <p>${esc(cfg.name)} is run by Door 404, Novi Sad, Serbia. Contact: ${mail}.</p>
 <h2>What we store</h2><p>Only what you send through our forms: your email, your name and the book details, plus the page you came from. We use it to reply to you, to list your book, or to send news about free books if you signed up.</p>
 <h2>Where it is kept</h2><p>Form data is stored with Supabase, our database provider. The site is hosted on GitHub Pages, which records technical data such as IP addresses in its server logs. We do not sell your data.</p>
-<h2>Cookies</h2><p>We use Google Analytics to count visits. It sets cookies; in the EEA, the UK and Switzerland they stay off until you accept them, and you can change your choice with “Cookie settings” at the bottom of any page. We also use Ahrefs Web Analytics, which works without cookies. We use no advertising cookies. Your light or dark theme choice and your cookie choice are saved in your browser.</p>
+<h2>Cookies</h2><p>We use Google Analytics to count visits and Adsterra to show banner ads. They can set cookies and receive technical data such as your IP address and browser type. In the EEA, the UK and Switzerland analytics cookies and ads stay off until you accept, and you can change your choice with “Cookie settings” at the bottom of any page. We also use Ahrefs Web Analytics, which works without cookies. Your light or dark theme choice and your cookie choice are saved in your browser.</p>
 <h2>Your rights</h2><p>Write to ${mail} to see, correct or delete your data, or to leave the email list.</p>`);
 textPage('/terms/', 'Terms of Use', 'Terms of use.', `<p class="muted">Last updated: 30 December 2026</p>
 <h2>1. The service</h2><p>${esc(cfg.name)} lists free public domain books and books by independent authors. Free classics are hosted by Project Gutenberg and are public domain in the United States; check the law in your country. Books of independent authors are sold by their own stores, under those stores' terms.</p>
