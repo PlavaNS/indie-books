@@ -32,3 +32,31 @@ body.home .row .grid.car-track>.bk{width:clamp(130px,13vw,190px)!important;flex:
 .hs-list img{width:32px;height:48px}
 @media(min-width:681px){.hs-list{left:auto;width:340px}}
 @media(max-width:700px){.bk-page{grid-template-columns:minmax(0,1fr)}.bk-page .bk-buy .btn{max-width:100%;white-space:normal;text-align:center}}
+/* book pages, after the game pages on I Love Web Games */
+.book-player .stage{height:auto;min-height:520px}
+.book-player .stage-ui{position:relative;min-height:520px;padding:28px 16px}
+.stage-thumb.book-thumb{width:200px;height:300px;object-fit:cover}
+.stage-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.book-player.reading .stage{height:min(82vh,900px)}
+.book-player.reading .stage-ui{visibility:hidden}
+.book-player:fullscreen .stage{height:calc(100vh - 54px)}
+.book-page .grid.next .bk span,.book-page .grid.small .bk span{font-size:13px}
+.book-page .about h3{margin:14px 0 4px}
+.crumbs{padding-top:12px}
+@media(max-width:640px){.book-player .bar{flex-wrap:wrap}.book-player .bar strong{display:none}.book-player .rnd-l{display:none}.stage-thumb.book-thumb{width:160px;height:240px}.book-player .stage-ui{min-height:460px}.book-player .stage{min-height:460px}.book-player.reading .stage{height:80vh}}
+/* home: book versions of the ILWG blocks */
+.feats{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.feat-book{flex-direction:row;align-items:stretch}
+.feat-book .feat-media{flex:0 0 150px;aspect-ratio:auto;max-height:none}
+.feat-book .feat-media img{height:100%;object-fit:cover}
+.feat-book .feat-desc{-webkit-line-clamp:4}
+.feat-invite{justify-content:center;border-style:dashed}
+.feat-invite .feat-text{align-items:flex-start;padding:22px}
+.tenbox-art img{aspect-ratio:2/3;height:170px;width:auto;object-fit:cover}
+.bk-invite i{display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;border-radius:12px;border:2px dashed #ffd23f88;color:#ffd23f;font:700 40px/1 sans-serif;font-style:normal}
+.news-thumb.nw-ico img{object-fit:contain;padding:18px;box-sizing:border-box}
+.ob{display:grid;grid-template-columns:minmax(0,240px) 1fr;gap:28px;align-items:start;margin:18px 0}
+.ob img{width:100%;height:auto;border-radius:14px}
+.guide-list li{margin:0 0 8px}
+@media(max-width:640px){.ob{grid-template-columns:1fr}.ob img{max-width:220px;margin:auto}.news-item{grid-template-columns:72px minmax(0,1fr)}.news-thumb{width:72px}.news-cta{grid-column:1/-1;justify-self:start}.feat-book .feat-media{flex-basis:112px}.tenbox-art img{height:120px}}
+.book-page .game-cols{margin-top:28px}

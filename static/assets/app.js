@@ -7,7 +7,7 @@
   $$('[data-menu-close]').forEach(x => x.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   // home: every section is one row of same-size cards, moved left and right (Marko 29.12.2026)
-  if (document.body.classList.contains('home')) {
+  if (document.body.classList.contains('home') && !document.body.classList.contains('book-page')) {
     $$('.home section.trio-spon, .home section.trio-indie, .home section.trio-ours, .home .grid, .home .cat-games, .home .t10').forEach(el => {
       el.classList.add('car');
       const head = el.querySelector(':scope > .trio-head');
@@ -186,3 +186,146 @@ document.addEventListener('click', async e => {
   else if (a.href.includes('gutenberg.org/ebooks/')) track('book_open', { link: a.href });
   else if (/amazon\.com|godmanandwoman\.com/.test(a.href)) track('buy_click', { link: a.href });
 });
+
+// book pages (reader, favourite, votes, comments, random book), after the game pages on I Love Web Games
+(function(){
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  const count = (kind, slug) => { const K = 'sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k';
+    fetch('https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true, headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ kind, slug }) })
+      .then(r => { if (!r.ok) console.error('counter', r.status); }).catch(e => console.error('counter', e)); };
+  const p = $('[data-book]');
+  if (p) {
+    const stage = $('.stage', p), slug = p.dataset.slug;
+    const read = $('[data-read]', p);
+    const open = () => {
+      if ($('iframe', stage)) return;
+      const f = document.createElement('iframe'); f.src = read.dataset.read; f.title = p.dataset.title;
+      stage.appendChild(f); p.classList.add('reading');
+      if (window.gtag) window.gtag('event', 'book_read', { book: slug });
+    };
+    if (read) read.addEventListener('click', () => { open(); p.scrollIntoView({ block: 'start' }); });
+    const fs = $('[data-fs]', p);
+    if (fs) fs.addEventListener('click', () => {
+      if (!p.requestFullscreen) { location.href = read.dataset.read; return; }
+      open();
+      (document.fullscreenElement ? document.exitFullscreen() : p.requestFullscreen()).catch(e => console.error('fullscreen', e));
+    });
+    const fav = $('[data-fav]', p);
+    const paint = () => { const on = store.get('favs', []).includes(slug); fav.classList.toggle('on', on); fav.textContent = on ? '♥' : '♡'; };
+    fav.addEventListener('click', () => { const f = store.get('favs', []); store.set('favs', f.includes(slug) ? f.filter(x => x !== slug) : [slug, ...f]); paint(); });
+    paint();
+  }
+  $$('[data-random]').forEach(el => el.addEventListener('click', async () => {
+    try {
+      const list = (await (await fetch('/search.json')).json()).filter(b => b[0] !== el.dataset.cur);
+      location.href = `/books/${list[Math.floor(Math.random() * list.length)][0]}/`;
+    } catch (e) { console.error('random book', e); }
+  }));
+  // thumbs up / down: a page can hold more than one block (player bar + the rating box)
+  const voteBlocks = $$('[data-vote]');
+  if (voteBlocks.length) {
+    const slug = voteBlocks[0].dataset.slug, key = 'vote:' + slug;
+    let up = +($('[data-up] b', voteBlocks[0]) || {}).textContent || 0;
+    let down = +($('[data-down] b', voteBlocks[0]) || {}).textContent || 0;
+    const paint = () => {
+      const n = up + down, pct = n ? Math.round(up / n * 100) : null, mine = store.get(key, null);
+      voteBlocks.forEach(v => {
+        const ub = $('[data-up]', v), db = $('[data-down]', v), sc = $('[data-pct]', v);
+        if (ub) { $('b', ub).textContent = up; ub.classList.toggle('on', mine === 'up'); }
+        if (db) { $('b', db).textContent = down; db.classList.toggle('on', mine === 'down'); }
+        if (sc) {
+          if (pct === null) sc.hidden = true;
+          else { sc.hidden = false; $('[data-pct-n]', v).textContent = pct + '%'; const c = $('[data-pct-c]', v); c.textContent = n + ' ' + (n === 1 ? (c.dataset.one || 'vote') : (c.dataset.many || 'votes')); }
+        }
+        const q = $('.rate-q', v);
+        if (q && mine && q.dataset.thanks) q.textContent = q.dataset.thanks;
+      });
+    };
+    voteBlocks.forEach(v => v.addEventListener('click', e => {
+      const btn = e.target.closest('[data-up],[data-down]'); if (!btn) return;
+      if (store.get(key, null)) return; // one vote per browser
+      const kind = btn.hasAttribute('data-up') ? 'up' : 'down';
+      store.set(key, kind); count(kind, slug);
+      if (kind === 'up') up++; else down++;
+      paint();
+    }));
+    try { // live counts, because the page itself is rebuilt only once a day
+      const K = 'sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k';
+      fetch('https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1/rpc/game_vote_counts', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ s: slug }) })
+        .then(r => r.json()).then(rows => { const r = rows && rows[0]; if (!r) return; up = +r.up || 0; down = +r.down || 0; paint(); }).catch(() => {});
+    } catch {}
+    paint();
+  }
+
+  // comments under a game (Marko 19.12.2026: they show right away, like on social networks).
+  // A simple filter stops links and abuse before posting; the nightly moderation can still hide one later.
+  // Keep COMMENT_BLOCK in step with the same regex in scripts/build.mjs.
+  const COMMENT_BLOCK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|xyz|ru|ly|gg|co|me|info|top|site|online|shop|app|biz)\b|fuck|shit|cunt|nigg|fagg|porn|xxx|casino|viagra|escort|bitcoin|crypto|telegram|whatsapp)/i;
+  const cf = $('[data-comment]');
+  if (cf) {
+    const K = 'sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k', SB = 'https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1/game_comments';
+    const talk = cf.closest('.talk'), hide = new Set((cf.dataset.hide || '').split(',').filter(Boolean));
+    const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const render = rows => {
+      if (!rows.length) return;
+      let list = $('.talk-list', talk);
+      if (!list) { list = document.createElement('ol'); list.className = 'talk-list'; const e = $('.talk-empty', talk); e ? e.replaceWith(list) : talk.appendChild(list); }
+      list.innerHTML = rows.map(c => { const d = String(c.created_at).slice(0, 10); return `<li><div class="talk-h"><b>${escH(c.name)}</b><time datetime="${d}">${d}</time></div><p>${escH(c.body)}</p></li>`; }).join('');
+      const n = $('.talk-n', talk); if (n) n.textContent = `(${rows.length})`;
+    };
+    let shown = [];
+    fetch(`${SB}?select=id,name,body,created_at&slug=eq.${encodeURIComponent(cf.dataset.slug)}&order=created_at.desc&limit=200`, { headers: { apikey: K, Authorization: 'Bearer ' + K } })
+      .then(r => r.ok ? r.json() : []).then(rows => { shown = rows.filter(c => !hide.has(String(c.id)) && !COMMENT_BLOCK.test(c.name + ' ' + c.body)); render(shown); }).catch(() => {});
+    cf.addEventListener('submit', async e => {
+      e.preventDefault();
+      const el = cf.elements;
+      if (el.website.value) return;                       // honeypot: only a bot fills this in
+      const name = el.name.value.trim(), body = el.body.value.trim();
+      if (name.length < 2 || body.length < 3) return;
+      const note = $('.talk-note', cf);
+      if (COMMENT_BLOCK.test(name + ' ' + body)) { note.textContent = 'Links and rude words are not allowed. Please change your comment.'; note.classList.add('bad'); return; }
+      const btn = $('button', cf), label = btn.textContent; btn.disabled = true; btn.textContent = '\u2026';
+      let row = null;
+      try {
+        const r = await fetch(SB, { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ slug: cf.dataset.slug, name, body }) });
+        if (r.ok) { const j = await r.json().catch(() => null); row = (Array.isArray(j) && j[0]) || { name, body, created_at: new Date().toISOString() }; }
+      } catch {}
+      if (row) { shown = [row, ...shown]; render(shown); cf.reset(); note.textContent = 'Posted. Thanks!'; note.classList.remove('bad'); }
+      else { note.textContent = 'That did not go through. Please try again in a minute.'; note.classList.add('bad'); }
+      btn.disabled = false; btn.textContent = label;
+    });
+  }
+
+})();
+
+// Today's 10 games: the home banner picks a daily set, game pages show "next game"
+const day10 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const t10 = document.getElementById('tenData');
+if (t10) {
+  const d = JSON.parse(t10.textContent), box = t10.closest('.tenbox');
+  const playable = () => true;
+  let seed = day10;
+  const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const list = d.pool.filter(playable).map(g => [rnd(), g]).sort((a, b) => a[0] - b[0]).slice(0, 10).map(x => x[1]);
+  const spon = d.spon.filter(playable);
+  if (spon.length) list.splice(1, 0, [...spon[day10 % spon.length], 1]), list.length = 10;
+  box.querySelector('.tenbox-art').append(...list.slice(0, 3).map(g => Object.assign(new Image(), { src: g[1], alt: '', loading: 'lazy' })));
+  const start = box.querySelector('.tenbox-start');
+  start.href = list[0][0];
+  start.addEventListener('click', () => sessionStorage.setItem('t10', JSON.stringify({ day: day10, labels: d.labels, list: list.map(g => [g[0], g[4] || 0]) })));
+}
+const run10 = JSON.parse(sessionStorage.getItem('t10') || 'null');
+if (run10 && run10.day === day10) {
+  const i = run10.list.findIndex(x => x[0] === location.pathname);
+  if (i >= 0) {
+    const L = run10.labels, next = run10.list[i + 1];
+    const bar = Object.assign(document.createElement('div'), { className: 'tenbox-bar' });
+    bar.append(Object.assign(document.createElement('span'), { textContent: `${L.title} \u00b7 ${i + 1}/10${run10.list[i][1] ? ' \u00b7 ' + L.spon : ''}` }));
+    bar.append(next ? Object.assign(document.createElement('a'), { className: 'btn', href: next[0], textContent: L.next + ' \u2192' }) : Object.assign(document.createElement('b'), { textContent: L.done }));
+    const x = Object.assign(document.createElement('button'), { textContent: '\u00d7', ariaLabel: 'Close' });
+    x.onclick = () => { sessionStorage.removeItem('t10'); bar.remove(); };
+    bar.append(x);
+    document.body.append(bar);
+  }
+}

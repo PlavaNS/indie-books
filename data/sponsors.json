@@ -1,0 +1,29 @@
+{
+ "note": "Same business packages and prices as on I Love Web Games. Ordered by email; article paid after publication, category banner after approval. Add a sold category banner to category.active: {cat,name,text,url,image,from,until}.",
+ "article": {
+  "name": "Sponsored article",
+  "price": "$100",
+  "items": [
+   "One article in our Book guides, on a topic that fits books",
+   "One link to your site, marked rel=\"sponsored\"",
+   "The article is clearly labelled Sponsored",
+   "We read and approve the text before it goes live",
+   "It stays up for good",
+   "You pay after it is published"
+  ]
+ },
+ "category": {
+  "name": "Category sponsor",
+  "price": "$49",
+  "days": 30,
+  "items": [
+   "One banner at the top of one shelf page",
+   "Your image, a short line and one link to your site, marked rel=\"sponsored\"",
+   "The banner is clearly labelled Sponsored",
+   "Only one sponsor per shelf at a time",
+   "We check your banner and link before it goes live",
+   "You pay after we approve it"
+  ],
+  "active": []
+ }
+}

@@ -20,13 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/fetch-covers.mjs
+      - run: node scripts/fetch-texts.mjs
       - run: node scripts/build.mjs
       - name: Keep downloaded covers
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add static/assets/covers
-          git diff --cached --quiet || (git commit -m "Add book covers [skip ci]" && git push)
+          git add static/assets/covers data/text
+          git diff --cached --quiet || (git commit -m "Add book covers and texts [skip ci]" && git push)
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:
