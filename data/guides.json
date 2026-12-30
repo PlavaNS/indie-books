@@ -1,10 +1,138 @@
 [
- { "slug": "short-classics", "title": "Short classics you can finish in an evening or two", "desc": "Free classic books under 50,000 words, sorted from the shortest.",
-   "intro": ["A classic does not have to be 500 pages long. Everything below is under 50,000 words, which most people read in three hours or less.", "The list is sorted by length, shortest first. Reading times assume 250 words a minute."], "books": "short", "outro": [] },
- { "slug": "where-to-start-with-detective-stories", "title": "Where to start with classic detective stories", "desc": "Three good first books from the early years of the detective story, free to read.",
-   "intro": ["If you have never read the old detectives, start with short stories. The Adventures of Sherlock Holmes gives you a whole case in one sitting, and you can stop after any of them.", "Next, try The Innocence of Father Brown by G. K. Chesterton. His detective is a quiet priest who solves crimes by understanding why people do wrong.", "When you want one long case, take The Hound of the Baskervilles: a family curse, a dark moor and a very practical explanation."], "books": ["the-adventures-of-sherlock-holmes", "the-innocence-of-father-brown", "the-hound-of-the-baskervilles", "a-study-in-scarlet"], "outro": [] },
- { "slug": "how-to-read-epub-on-phone", "title": "How to read a free eBook on your phone", "desc": "Read in the browser, or save an EPUB and open it in your reading app.",
-   "intro": ["The quickest way needs nothing at all: open a book here and press Read now. The text opens in your browser and remembers where you stopped.", "To read without a connection, download the EPUB file from the book's Project Gutenberg page. On iPhone and iPad, open it with Apple Books. On Android, use Google Play Books or another EPUB reader.", "For a Kindle, pick the Kindle file on the same Project Gutenberg page."], "books": [], "outro": [] },
- { "slug": "how-indie-authors-get-listed", "title": "Independent authors: how to get your book listed", "desc": "What we need from you, what it costs and what you get.",
-   "intro": ["Listing is free. Send the title, a link to where the book is sold, a short description and your email through the Submit your book form.", "We check every book before it goes up. A listed book gets its own page with your buy buttons, so readers pay you in your own store and you keep all rights.", "Paid places are optional. They put your cover in the large banner for 7 or 30 days, labelled Sponsored. We do not promise views or sales."], "books": [], "outro": [] }
+ {
+  "slug": "christian-dating-guide",
+  "title": "Christian Dating: How to Tell if Someone Is Right for Marriage",
+  "desc": "A practical guide to Christian dating from Mark Faithborne, author of God, Man, and Woman: what dating is for, what to talk about, what to watch for and when to end it.",
+  "date": "2026-12-30",
+  "hero": {
+   "src": "/assets/guides/dating-hero.svg",
+   "alt": "Two wedding rings and a cross above a path that leads towards a sunrise"
+  },
+  "intro": [
+   "Dating is easy to start and hard to judge. Feelings arrive first, and they say very little about how two people will live together for decades.",
+   "This guide is by Mark Faithborne, the pen name of Marko Plavšić from Novi Sad, author of [God, Man, and Woman](/books/god-man-and-woman/). We publish that book and run this site. The ideas below come from its chapters on dating and on love after the first spark."
+  ],
+  "sections": [
+   {
+    "h2": "What dating is for",
+    "body": [
+     "In the book, dating is time spent with one person to discern whether marriage with them would be wise and life giving. That gives it a direction. You are learning who the other person is, what they believe, how they treat people and whether your paths can become one.",
+     "It helps to say this out loud early. If one of you is looking for marriage and the other for company, it is better to know in the second week than in the second year."
+    ]
+   },
+   {
+    "h2": "Five steps that keep your head clear",
+    "img": {
+     "src": "/assets/guides/dating-steps.svg",
+     "alt": "Five steps: pray, spend time, talk honestly, watch actions, decide",
+     "cap": "Time reveals character, and actions confirm words."
+    },
+    "body": [
+     "Pray before you give your heart away. Spend ordinary time together, not only the best hours. Talk honestly. Then watch whether actions match the words.",
+     "Only after that, decide. Nothing in this order is fast, and that is the point: what comes from God does not need to be forced or proven."
+    ]
+   },
+   {
+    "h2": "What to talk about before you commit",
+    "body": [
+     "The book names four subjects: faith, family, money and calling. Ask plain questions and listen to the whole answer. What do you believe, and how does it show on a normal Tuesday? Do you want children? How do you treat debt and saving? What work do you feel called to do, and where?",
+     "Add one more: how you disagree. Couples will argue. What matters is whether you can do it with kindness and still be on the same side afterwards."
+    ]
+   },
+   {
+    "h2": "Daily habits tell more than a good evening",
+    "body": [
+     "A dinner shows manners. Daily life shows character: how someone speaks about people who are not there, treats a waiter, handles a bad day, keeps a promise or admits a mistake.",
+     "The book puts it simply: chemistry happens without intention, but character keeps speaking when love is no longer measured by how strongly you feel."
+    ]
+   },
+   {
+    "h2": "Boundaries and purity",
+    "body": [
+     "God, Man, and Woman takes the traditional Christian position: sex belongs inside marriage, following 1 Thessalonians 4:3-4. Agree on your boundaries while you are calm, not in the moment.",
+     "The right person will respect your no long before they ever hear your I do. Someone who keeps pushing is telling you something important."
+    ]
+   },
+   {
+    "h2": "When to move forward and when to stop",
+    "body": [
+     "If the time together shows shared faith and growing trust, move towards a long-term commitment. If it shows serious differences, be brave enough to end it with dignity and peace. Ending a relationship that cannot lead to marriage is not a failure. It is what dating is for.",
+     "If you are starting again after a marriage has ended, give yourself time to grieve, to forgive and to grow. Then be clear about your intentions and honest about your responsibilities."
+    ]
+   },
+   {
+    "h2": "After the spark",
+    "body": [
+     "Infatuation runs on attraction. Lasting love takes effort, selflessness and compromise. When a marriage slides into sharing a home and bills and little else, the book's answer is to return to God together and keep showing up for each other every day.",
+     "So do not ask only whether you feel butterflies. Ask whether this is someone you would choose again on a tired evening."
+    ]
+   },
+   {
+    "h2": "Where to read more",
+    "body": [
+     "[God, Man, and Woman](/our-book/) has 23 short chapters on identity, dating, marriage, family and healing. There is a free sample chapter and a free Relationship Readiness Quiz on [godmanandwoman.com](https://godmanandwoman.com/).",
+     "If you like to learn from stories, [Pride and Prejudice](/books/pride-and-prejudice/) is about first impressions that turn out to be wrong, and [Jane Eyre](/books/jane-eyre/) about refusing to give up your conscience for love. Both are free to read here."
+    ]
+   }
+  ],
+  "books": [
+   "god-man-and-woman",
+   "pride-and-prejudice",
+   "jane-eyre",
+   "emma"
+  ],
+  "outro": []
+ },
+ {
+  "slug": "short-classics",
+  "title": "Short classics you can finish in an evening or two",
+  "desc": "Free classic books under 50,000 words, sorted from the shortest.",
+  "intro": [
+   "A classic does not have to be 500 pages long. Everything below is under 50,000 words, which most people read in three hours or less.",
+   "The list is sorted by length, shortest first. Reading times assume 250 words a minute."
+  ],
+  "books": "short",
+  "outro": []
+ },
+ {
+  "slug": "where-to-start-with-detective-stories",
+  "title": "Where to start with classic detective stories",
+  "desc": "Three good first books from the early years of the detective story, free to read.",
+  "intro": [
+   "If you have never read the old detectives, start with short stories. The Adventures of Sherlock Holmes gives you a whole case in one sitting, and you can stop after any of them.",
+   "Next, try The Innocence of Father Brown by G. K. Chesterton. His detective is a quiet priest who solves crimes by understanding why people do wrong.",
+   "When you want one long case, take The Hound of the Baskervilles: a family curse, a dark moor and a very practical explanation."
+  ],
+  "books": [
+   "the-adventures-of-sherlock-holmes",
+   "the-innocence-of-father-brown",
+   "the-hound-of-the-baskervilles",
+   "a-study-in-scarlet"
+  ],
+  "outro": []
+ },
+ {
+  "slug": "how-to-read-epub-on-phone",
+  "title": "How to read a free eBook on your phone",
+  "desc": "Read in the browser, or save an EPUB and open it in your reading app.",
+  "intro": [
+   "The quickest way needs nothing at all: open a book here and press Read now. The text opens in your browser and remembers where you stopped.",
+   "To read without a connection, download the EPUB file from the book's Project Gutenberg page. On iPhone and iPad, open it with Apple Books. On Android, use Google Play Books or another EPUB reader.",
+   "For a Kindle, pick the Kindle file on the same Project Gutenberg page."
+  ],
+  "books": [],
+  "outro": []
+ },
+ {
+  "slug": "how-indie-authors-get-listed",
+  "title": "Independent authors: how to get your book listed",
+  "desc": "What we need from you, what it costs and what you get.",
+  "intro": [
+   "Listing is free. Send the title, a link to where the book is sold, a short description and your email through the Submit your book form.",
+   "We check every book before it goes up. A listed book gets its own page with your buy buttons, so readers pay you in your own store and you keep all rights.",
+   "Paid places are optional. They put your cover in the large banner for 7 or 30 days, labelled Sponsored. We do not promise views or sales."
+  ],
+  "books": [],
+  "outro": []
+ }
 ]

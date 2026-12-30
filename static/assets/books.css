@@ -60,3 +60,4 @@ body.home .row .grid.car-track>.bk{width:clamp(130px,13vw,190px)!important;flex:
 .guide-list li{margin:0 0 8px}
 @media(max-width:640px){.ob{grid-template-columns:1fr}.ob img{max-width:220px;margin:auto}.news-item{grid-template-columns:72px minmax(0,1fr)}.news-thumb{width:72px}.news-cta{grid-column:1/-1;justify-self:start}.feat-book .feat-media{flex-basis:112px}.tenbox-art img{height:120px}}
 .book-page .game-cols{margin-top:28px}
+.g-fig{margin:18px 0}.g-fig img{width:100%;height:auto;border-radius:14px;display:block}.g-fig figcaption{font-size:13px;opacity:.7;margin-top:6px;text-align:center}
