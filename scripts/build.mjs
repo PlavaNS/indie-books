@@ -25,7 +25,18 @@ const PROMO = FEAT.promo && FEAT.promo.until >= TODAY ? FEAT.promo : null;
 // Paid places running today. Each entry: slug, title, author, cover (file in static/assets/covers), lead, buy [[label, url]], from, until.
 const SPONSORS = FEAT.active.filter(x => x.from <= TODAY && x.until >= TODAY).map(x => ({ ...x, img: `${B}/assets/covers/${x.cover}` }));
 
-function page(path, title, desc, body, bodyClass = '') {
+// Google Analytics with Consent Mode (denied by default in EEA/UK/CH), loaded after first interaction or when idle.
+const EU = "['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']";
+const ANALYTICS = `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${EU}});try{var c=JSON.parse(localStorage.getItem('consent')||'null');if(c&&c.v==='all')gtag('consent','update',{analytics_storage:'granted'})}catch(e){}gtag('js',new Date());gtag('config','${cfg.ga4}');</script>
+<script>(function(){var d=document,w=window,done=0;function go(){if(done)return;done=1;var s=d.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=${cfg.ga4}';d.head.appendChild(s)}
+['pointerdown','keydown','touchstart','wheel','scroll'].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true})});
+w.addEventListener('pagehide',go,{once:true});
+function after(){('requestIdleCallback'in w)?w.requestIdleCallback(go,{timeout:1500}):setTimeout(go,600)}
+if(d.readyState==='complete')after();else w.addEventListener('load',function(){setTimeout(after,600)},{once:true});})();</script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="${esc(cfg.ahrefsAnalytics)}" async></script>`;
+const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
+
+function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og.jpg`, jsonld } = {}) {
   const links = NAV.map(([h, t]) => `<a${h === '/featured/' ? ' class="tn-hot"' : ''} href="${B}${h}">${esc(t)}</a>`).join('');
   const html = `<!doctype html>
 <html lang="en">
@@ -35,11 +46,26 @@ function page(path, title, desc, body, bodyClass = '') {
 <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+${ANALYTICS}
+<meta name="msvalidate.01" content="${esc(cfg.bing)}">
+<meta name="ahrefs-site-verification" content="${esc(cfg.ahrefs)}">
+<meta name="application-name" content="${esc(cfg.name)}">
+<meta name="theme-color" content="#030508">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(cfg.name)}">
+<meta property="og:url" content="${cfg.url}${path}">
+<meta property="og:image" content="${cfg.url}${img}">
+<meta property="og:image:alt" content="${esc(title)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <link rel="canonical" href="${cfg.url}${path}">
 <link rel="stylesheet" href="${B}/assets/style.css">
 <link rel="stylesheet" href="${B}/assets/books.css">
+<link rel="icon" href="${B}/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${B}/assets/icon-180.png">
+<link rel="manifest" href="${B}/manifest.webmanifest">${jsonld ? '\n' + ld(jsonld) : ''}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -58,9 +84,13 @@ function page(path, title, desc, body, bodyClass = '') {
 </aside>
 <div class="wrap"><main id="main">${body}</main></div>
 <footer class="foot">
-  <p><a href="${B}/all/">All books</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About</a> · <a href="${B}/contact/">Contact</a> · <a href="${B}/privacy/">Privacy</a> · <a href="${B}/terms/">Terms</a> · <a href="${B}/refund-policy/">Refunds</a></p>
+  <p><a href="${B}/all/">All books</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About</a> · <a href="${B}/contact/">Contact</a> · <a href="${B}/privacy/">Privacy</a> · <a href="${B}/terms/">Terms</a> · <a href="${B}/refund-policy/">Refunds</a> · <a href="#" data-consent-open>Cookie settings</a> · <a href="https://ilovewebgames.com" target="_blank" rel="noopener">Free web games: I Love Web Games</a></p>
   <p class="muted">© ${new Date().getFullYear()} ${esc(cfg.name)} by Door 404. Free classics are public domain in the United States and are read and downloaded from Project Gutenberg. Check the law in your country.</p>
 </footer>
+<div class="consent" hidden data-consent>
+  <p>We use analytics cookies to count visits and improve the site. You can accept or reject them. <a href="${B}/privacy/">Privacy Policy</a></p>
+  <div><button class="btn ghost" data-consent-reject>Reject</button><button class="btn" data-consent-accept>Accept</button></div>
+</div>
 <script src="${B}/assets/app.js" defer></script>
 <script src="${B}/assets/form.js" type="module"></script>
 </body>
@@ -81,20 +111,23 @@ const leadForm = (kind, button, ok) => `<form data-lead="${kind}" data-ok="${ok}
 
 fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('static', 'dist', { recursive: true });
+fs.writeFileSync('dist/manifest.webmanifest', JSON.stringify({ name: cfg.name, short_name: 'ILoveAllBooks', start_url: `${B}/`, display: 'standalone', background_color: '#0f1720', theme_color: '#0f1720', icons: [192, 512].map(n => ({ src: `${B}/assets/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }));
 
 const bySlug = Object.fromEntries(books.map(b => [b.slug, b]));
 const heroClassics = ['pride-and-prejudice', 'dracula', 'the-adventures-of-sherlock-holmes', 'frankenstein'].map(s => bySlug[s]);
 page('/', `${cfg.name} — Free eBooks and Indie Books`, 'Read free classic eBooks online and discover books by independent authors.',
   `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${[...SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)), slide(GMW, 'Featured book', `${B}/books/${GMW.slug}/`), ...heroClassics.map(b => slide(b, 'Free classic', `${B}/books/${b.slug}/`))].join('')}</div><nav class="pv-dots" aria-label="Slides"></nav></section>`
-  + Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k))).join('') + signup, 'home');
+  + Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k))).join('') + signup, 'home',
+  { jsonld: { '@type': 'WebSite', name: cfg.name, url: `${cfg.url}/`, publisher: { '@type': 'Organization', name: 'Door 404', email: cfg.email }, potentialAction: { '@type': 'SearchAction', target: `${cfg.url}/all/?q={q}`, 'query-input': 'required name=q' } } });
+const bookLd = (b, extra) => ({ '@type': 'Book', name: b.title, author: { '@type': 'Person', name: b.author }, image: `${cfg.url}${b.img}`, url: `${cfg.url}/books/${b.slug}/`, ...extra });
 
 page(`/books/${GMW.slug}/`, `${GMW.title} by ${GMW.author} | ${cfg.name}`, GMW.lead,
-  `<article class="bk-page page"><img src="${GMW.img}" alt="${GMW.title} cover" width="600" height="900"><div><h1>${GMW.title}</h1><p>by ${GMW.author}</p><p>${GMW.lead}</p><div class="bk-buy"><a class="btn big" href="${GMW.url}">eBook $4.99 · Audiobook $9.99 · Bundle $11.99</a>${GMW.amazon.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="noopener" target="_blank">${t}</a>`).join('')}</div></div></article>`);
+  `<article class="bk-page page"><img src="${GMW.img}" alt="${GMW.title} cover" width="600" height="900"><div><h1>${GMW.title}</h1><p>by ${GMW.author}</p><p>${GMW.lead}</p><div class="bk-buy"><a class="btn big" href="${GMW.url}">eBook $4.99 · Audiobook $9.99 · Bundle $11.99</a>${GMW.amazon.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="noopener" target="_blank">${t}</a>`).join('')}</div></div></article>`, '', { img: GMW.img, jsonld: bookLd(GMW) });
 
 for (const b of books) {
   const g = `https://www.gutenberg.org/ebooks/${b.id}`;
   page(`/books/${b.slug}/`, `${b.title} by ${b.author} — free eBook | ${cfg.name}`, `Read ${b.title} by ${b.author} free online, or download it as EPUB or Kindle.`,
-    `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="200" height="300"><div><h1>${esc(b.title)}</h1><p>by ${esc(b.author)} · <a href="${B}/c/${b.cat}/">${esc(CATS[b.cat])}</a></p><p>A free public domain eBook. Read it in your browser or download it to your reader.</p><div class="bk-buy"><a class="btn big" href="${g}.html.images" rel="noopener" target="_blank">Read online</a><a class="btn ghost" href="${g}.epub3.images">Download EPUB</a><a class="btn ghost" href="${g}.kf8.images">Kindle</a></div><p><a href="${g}" rel="noopener" target="_blank">Source: Project Gutenberg</a></p></div></article>` + row('More like this', `${B}/c/${b.cat}/`, books.filter(x => x.cat === b.cat && x !== b)), 'home');
+    `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="200" height="300"><div><h1>${esc(b.title)}</h1><p>by ${esc(b.author)} · <a href="${B}/c/${b.cat}/">${esc(CATS[b.cat])}</a></p><p>A free public domain eBook. Read it in your browser or download it to your reader.</p><div class="bk-buy"><a class="btn big" href="${g}.html.images" rel="noopener" target="_blank">Read online</a><a class="btn ghost" href="${g}.epub3.images">Download EPUB</a><a class="btn ghost" href="${g}.kf8.images">Kindle</a></div><p><a href="${g}" rel="noopener" target="_blank">Source: Project Gutenberg</a></p></div></article>` + row('More like this', `${B}/c/${b.cat}/`, books.filter(x => x.cat === b.cat && x !== b)), 'home', { img: b.img, jsonld: bookLd(b, { isAccessibleForFree: true }) });
 }
 
 for (const [k, v] of Object.entries(CATS)) page(`/c/${k}/`, `Free ${v} eBooks | ${cfg.name}`, `Free ${v.toLowerCase()} eBooks to read online or download.`, `<div class="page"><h1>${esc(v)}</h1><div class="grid">${books.filter(b => b.cat === k).map(card).join('')}</div></div>`);
@@ -117,7 +150,7 @@ textPage('/privacy/', 'Privacy Policy', 'What we store and why.', `<p class="mut
 <p>${esc(cfg.name)} is run by Door 404, Novi Sad, Serbia. Contact: ${mail}.</p>
 <h2>What we store</h2><p>Only what you send through our forms: your email, your name and the book details, plus the page you came from. We use it to reply to you, to list your book, or to send news about free books if you signed up.</p>
 <h2>Where it is kept</h2><p>Form data is stored with Supabase, our database provider. The site is hosted on GitHub Pages, which records technical data such as IP addresses in its server logs. We do not sell your data.</p>
-<h2>Cookies</h2><p>We use no advertising or tracking cookies. Your light or dark theme choice is saved in your browser.</p>
+<h2>Cookies</h2><p>We use Google Analytics to count visits. It sets cookies; in the EEA, the UK and Switzerland they stay off until you accept them, and you can change your choice with “Cookie settings” at the bottom of any page. We also use Ahrefs Web Analytics, which works without cookies. We use no advertising cookies. Your light or dark theme choice and your cookie choice are saved in your browser.</p>
 <h2>Your rights</h2><p>Write to ${mail} to see, correct or delete your data, or to leave the email list.</p>`);
 textPage('/terms/', 'Terms of Use', 'Terms of use.', `<p class="muted">Last updated: 30 December 2026</p>
 <h2>1. The service</h2><p>${esc(cfg.name)} lists free public domain books and books by independent authors. Free classics are hosted by Project Gutenberg and are public domain in the United States; check the law in your country. Books of independent authors are sold by their own stores, under those stores' terms.</p>

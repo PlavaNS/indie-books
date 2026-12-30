@@ -1,1 +1,11 @@
-{ "name": "I Love All Books", "url": "https://iloveallbooks.com", "base": "", "email": "contact@ilovewebgames.com" }
+{
+  "name": "I Love All Books",
+  "url": "https://iloveallbooks.com",
+  "base": "",
+  "email": "contact@ilovewebgames.com",
+  "ga4": "G-F5SCHPPTY5",
+  "bing": "E1DCCEFB4949773DB680C359E3541158",
+  "ahrefs": "81eee57447738e37bf019a9ea1c775e4205d0c5b4a089ce00de892f554745571",
+  "ahrefsAnalytics": "oioUJqAw3DEl0lZ/RLv5XQ",
+  "indexNow": "56b4d27ef40755408a8e823de23566ce"
+}

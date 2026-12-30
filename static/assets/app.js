@@ -118,3 +118,20 @@ document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => 
   track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 });
 
+
+// cookie consent (same as I Love Web Games): ask in Europe only, everyone else keeps the defaults
+(() => {
+  const box = document.querySelector('[data-consent]');
+  if (!box) return;
+  let choice = null; try { choice = localStorage.getItem('consent'); } catch (e) {}
+  const inEurope = /^(Europe|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  if (!choice && inEurope) box.hidden = false;
+  const set = v => {
+    try { localStorage.setItem('consent', JSON.stringify({ v, t: Date.now() })); } catch (e) {}
+    box.hidden = true;
+    if (window.gtag) window.gtag('consent', 'update', { analytics_storage: v === 'all' ? 'granted' : 'denied' });
+  };
+  box.querySelector('[data-consent-accept]').addEventListener('click', () => set('all'));
+  box.querySelector('[data-consent-reject]').addEventListener('click', () => set('essential'));
+  document.querySelectorAll('[data-consent-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); box.hidden = false; }));
+})();
