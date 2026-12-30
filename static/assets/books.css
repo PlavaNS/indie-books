@@ -101,3 +101,5 @@ a.bk::after{content:"\25B6";position:absolute;left:50%;top:0;margin:calc(75% - 2
  a.bk:hover::after{opacity:1}
  html body.home .car-wrap>.car-track.car-track{padding:54px 30px!important;margin:-48px -30px!important}
 }
+
+html body .top .top-nav a:hover,html body .top .top-nav a.on,html body.home .top .top-nav a:first-child{border-bottom-color:#1a98ff!important}
