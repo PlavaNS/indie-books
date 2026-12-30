@@ -150,3 +150,5 @@ html body .ft-shots .ms-hero img{width:110px}
 html body .ft-shots .ms-page img{width:100%}
 .ms-page span{font-size:11px}
 @media(max-width:520px){.ft-shots{grid-template-columns:minmax(0,1fr)}}
+/* desktop: hero smaller so the sponsored books are in the first screen */
+@media(min-width:701px){html body :is(.home,.ft-look) .pv-top .pv-media,html body:is(.home,.ft-look) .pv-top .pv-media{width:min(280px,25vh);margin:0 auto}body.home main .pv-top+section{margin-top:8px!important}}
