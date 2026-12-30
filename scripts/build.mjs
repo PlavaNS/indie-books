@@ -415,7 +415,6 @@ ${g.books === 'short' ? `<ol class="guide-list">${g.list.map(b => `<li><a href="
   { jsonld: [{ '@type': 'Article', headline: g.title, description: g.desc, ...(g.date ? { datePublished: g.date } : {}), author: { '@type': 'Organization', name: 'Door 404' }, url: `${cfg.url}/guides/${g.slug}/` }, crumbs([['Home', '/'], ['Guides', '/guides/'], [g.title, `/guides/${g.slug}/`]])] });
 page('/guides/', `Book guides | ${cfg.name}`, 'Short guides for readers and independent authors.', `<article class="text page"><h1>Book guides</h1>${GUIDES.map(g => `<h2><a href="${B}/guides/${g.slug}/">${esc(g.title)}</a></h2><p>${esc(g.desc)}</p>`).join('')}</article>`);
 
-page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. Your readers can buy from your own store and, if you wish, read your book or listen to it online: add the links to your files below. We check every book before it goes on the site and reply by email. Every listed author gets an author page with all of their books.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
 // /featured/ works like the same page on I Love Web Games: pick a package, pick your listed book, pay with one button.
 const freeSlots = Math.max(0, FEAT.maxActive - SPONSORS.length);
 // every listed independent book can be bought a place for, not only the ones already paid
@@ -478,6 +477,40 @@ const askQ = [
   ['Can I pick the start date?', 'Yes. Write the date in your email. Without a date, the place starts within 24 hours of payment.'],
   ['What about refunds?', 'Each package is a one-time payment. If we cannot run your place, you get a full refund, and you can ask for a refund within 14 days of purchase.']];
 const ftCover = `<img src="${GMW.img}" alt="${esc(GMW.title)} by ${esc(GMW.author)}" width="600" height="900" loading="lazy" decoding="async">`;
+// /submit-book/ follows the submit page on I Love Web Games (Marko 30.12.2026); it sits after tile() and FEAT/PROMO
+const SUB_FAQ = [
+  ['Does it cost anything?', 'No. Listing is free and we take no share of your sales: your buy buttons lead to your own store.'],
+  ['Do I have to give you exclusivity?', 'No. Sell and share your book anywhere else you like.'],
+  ['Do I need to send the book file?', 'No. A link to your store or your site is enough. Add an EPUB, PDF or audiobook link only if you want readers to read or listen free here.'],
+  ['Who keeps the rights?', 'You do. Free reading and listening happen only if you give us the files and tick the box in the form.'],
+  ['Can I have my book removed?', `Yes. Email ${cfg.email} and we take it down.`],
+  ['Is paying ever required?', 'No. A promoted place is optional and has no effect on whether your book is listed.']];
+page('/submit-book/', `Submit your book free | ${cfg.name}`, 'Independent authors: list your book for free. Your own store, your rights, your own author page.', `<article class="text wide"><header class="dev-hero"><span class="eyebrow">For authors</span><h1>Submit your book</h1><p>Wrote a book? Put it in front of the readers on <strong>${esc(cfg.name)}</strong>: free, non-exclusive, and you keep every cent it earns. We check every book before it goes on the site and reply by email.</p><div class="hero-cta"><a class="btn" href="#sg">Submit your book</a><a class="ghost-cta" href="${B}/authors/">See our authors</a></div></header>
+<div class="sg-proof"><div><b>$0</b><span>listing fee</span></div><div><b>0%</b><span>of your sales</span></div><div><b>100%</b><span>of rights stay yours</span></div><div><b>${listed.length}</b><span>books on the site</span></div></div>
+<aside class="sg-feature"><div><p class="sg-feature-k">Already listed here?</p><p class="sg-feature-t">Put your book in the large banner and the <strong>Sponsored</strong> row at the top of the home page${PROMO ? `, from <s>${FEAT.packages[0].price}</s> <strong>${FEAT.packages[0].promoPrice || FEAT.packages[0].price}</strong>` : ''}. Never required, and never part of the review.</p></div><a class="btn" href="${B}/featured/">Promote</a></aside>
+<h2>What you get</h2>
+<div class="dev-hub sg-get">${[
+  ['\u{1F4B8}', 'It costs nothing', 'No listing fee, no review fee, and no share of what your book earns.'],
+  ['\u{1F4C4}', 'Your own book page', 'Cover, description and your buy buttons, built to be found on Google.'],
+  ['\u{1F3E0}', 'Your own author page', 'All your books in one place, with a link you can put in your press kit.'],
+  ['\u{1F517}', 'Buyers go to your store', `Your buy buttons lead where you choose: your site, Amazon or any other shop.`],
+  ['\u{1F310}', 'Read and listen online', 'If you give us the files, readers can read your book or listen to it right on its page.'],
+  ['\u{1F3C5}', 'A badge for your site', `A free "Featured on" badge that links to you here. <a href="${B}/badge/">Get the badge</a>.`],
+  ['\u{1F501}', 'Non-exclusive, reversible', 'Publish anywhere else you like. One email is enough to have your book removed.'],
+  ['\u{1F4E3}', 'Optional: a featured place', `The top of our home page for 7 or 30 days. <a href="${B}/featured/">How it works</a>.`]
+].map(x => tile(...x)).join('')}</div>
+<h2>What we are looking for</h2>
+<ul class="dev-nots dev-yes"><li>Books you wrote yourself or have the rights to publish</li><li>A real cover and a short description</li><li>A working link to the book or to your site</li><li>Family-friendly content</li></ul>
+<h2>What we turn down</h2>
+<ul class="dev-nots"><li>Books you do not own the rights to</li><li>Adult content and hate</li><li>Pages with no real book behind them</li></ul>
+<h2 id="sg">Send us your book</h2>
+<div class="sg-send"><div class="sg-card">${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</div>
+<aside><h3>How it works</h3>
+<ol class="dev-steps"><li>You fill in the form, or email <a href="mailto:${cfg.email}?subject=My%20book">${cfg.email}</a> if you prefer.</li><li>We check the book, the cover and your links.</li><li>If it fits, we publish your book page and author page and reply with the links.</li></ol>
+<h3>Good to know</h3><p>We use the details you send here to review your book and reply to you. See our <a href="${B}/privacy/">privacy policy</a>.</p></aside></div>
+<h2>Questions authors ask</h2>
+<div class="faq-list">${SUB_FAQ.map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+<div class="dev-end"><p>Already listed here? Put your book at the top of our home page.</p><a class="btn" href="${B}/featured/">Promote</a></div></article>`);
 page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text wide"><section class="dev-hero ft-art-hero ft-top"><span class="eyebrow">For authors</span><h1>Promote</h1><p>Already listed on ${esc(cfg.name)}? Put your book in the large banner and in the <strong>Sponsored</strong> row at the top of our home page.${PROMO ? ` Four packages, from <s>${PKGS[0].price}</s> ${PKGS[0].now}.` : ''}</p><div class="hero-cta"><a class="btn" href="#ft-buy">Choose a package</a><a class="ghost-cta" href="${B}/submit-book/">Submit your book</a></div></section>
 ${PROMO ? `<p class="ft-promo"><strong>${PROMO.label}:</strong> lower prices on Featured, Boost and Month until 6 January 2027. The price on the button already includes it.</p>` : ''}
 <p class="ft-slots">${freeSlots ? `<strong>${freeSlots} of ${FEAT.maxActive}</strong> places free right now. Your place starts within 24 hours, or on the date you pick.` : 'All places are taken. New buyers start as soon as a place frees up, in the order they paid.'}</p>
