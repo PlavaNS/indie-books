@@ -11,9 +11,9 @@ const CATS = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure',
 const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(line => {
   const [cat, id, title, author] = line.split('|');
   if (!CATS[cat]) throw new Error('unknown category: ' + line);
-  return { cat, id, title, author, slug: slug(title), img: `${B}/assets/covers/${id}.jpg` };
+  return { cat, id, title, author, slug: slug(title), img: `${B}/assets/covers/${id}.jpg`, hd: fs.existsSync(`static/assets/covers/hd/${id}.jpg`) ? `${B}/assets/covers/hd/${id}.jpg` : '' };
 });
-const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, art: `${B}/assets/covers/god-man-and-woman-wide.jpg`,
+const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, art: `${B}/assets/covers/god-man-and-woman-wide.jpg`, cardArt: `${B}/assets/covers/god-man-and-woman-card.jpg`,
   lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
   amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
@@ -234,22 +234,25 @@ function bookPage(b, o) {
   const similar = [...more, ...pool.filter(x => x.author !== b.author)].slice(0, 12);
   const hidden = [...HIDDEN].join(',');
   page(path, o.title, o.desc, `<nav class="crumbs"><a href="${B}/">Home</a> › ${o.crumb[1] === '/' ? '' : `<a href="${B}${o.crumb[1]}">${esc(o.crumb[0])}</a> › `}<span>${esc(b.title)}</span></nav>
-<section class="player book-player hero-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
+<section class="player book-player card-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
   <div class="stage">
-    ${b.art ? '' : `<img class="stage-bg" src="${b.img}" alt="" aria-hidden="true">`}
     <div class="stage-ui">
-      <img class="stage-thumb${b.art ? '' : ' book-thumb'} hero-art" src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
-      <div class="bh-txt">
-        <p class="indie-badge">${esc(o.badge)}</p>
+      <div class="pc-media${b.cardArt ? ' wide' : ''}">
+        ${b.cardArt ? '' : `<img class="pc-back" src="${b.img}" alt="" aria-hidden="true">`}
+        <img class="pc-cover" src="${b.cardArt || b.hd || b.img}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
+        ${o.play}
+      </div>
+      <div class="pc-info">
+        <p class="pc-chips">${o.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>
         <h1>${esc(b.title)}</h1>
-        <p class="bh-by">by ${authorLink(b.author)}</p>
-        <p class="bh-desc">${esc(o.about[0])}</p>
-        <div class="bh-btns">${o.buttons}</div>
-        <div class="bh-icons">
-          <button class="icon" data-fav aria-label="Add to favorites" title="Add to favorites"><i class="ic ic-h-heart" aria-hidden="true"></i></button>
-          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up aria-label="Like" title="Like"><i class="ic ic-h-like" aria-hidden="true"></i><b hidden>${v.up}</b></button></span>
-          <button class="icon" data-share aria-label="Share" title="Share"><i class="ic ic-h-share" aria-hidden="true"></i></button>
-          <a class="icon" href="#about" aria-label="About this book" title="About this book"><i class="ic ic-h-book" aria-hidden="true"></i></a>
+        <p class="pc-by">by ${authorLink(b.author)}</p>
+        <p class="pc-desc">${esc(o.about[0])}</p>
+        <p class="pc-meta">${o.meta.map(esc).join(' <i>\u2022</i> ')}</p>
+        <div class="bh-icons pc-acts">
+          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up aria-label="Like" title="Like"><i class="ic ic-h-heart" aria-hidden="true"></i><em>Like</em><b${v.up ? '' : ' hidden'}>${v.up}</b></button></span>
+          <button class="icon" data-share aria-label="Share" title="Share"><i class="ic ic-h-share" aria-hidden="true"></i><em>Share</em></button>
+          ${o.extra}
+          <button class="icon" data-fav aria-label="Bookmark" title="Bookmark"><i class="ic ic-h-mark" aria-hidden="true"></i><em>Bookmark</em></button>
         </div>
       </div>
     </div>
@@ -291,8 +294,10 @@ const OWN_WORDS = words(OWN_HTML), OWN_MIN = Math.round(OWN_AUDIO.reduce((t, c) 
 const hm = m => `${Math.floor(m / 60)} h ${m % 60} min`;
 const gmwOwn = { ...GMW, cat: 'ideas' };
 bookPage(gmwOwn, {
-  title: `${GMW.title} by ${GMW.author}: free eBook and audiobook | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online, listen to the audiobook or download the eBook, all free.`, crumb: [CATS.ideas, '/c/ideas/'], badge: 'Christian living \u2022 Free eBook and audiobook', reader: true,
-  buttons: `<button class="btn big" type="button" data-read="${B}/read/${GMW.slug}/">Play now <span aria-hidden="true">\u2192</span></button><button class="btn big ghost bh-alt" type="button" data-to-listen>Listen free</button>`,
+  title: `${GMW.title} by ${GMW.author}: free eBook and audiobook | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online, listen to the audiobook or download the eBook, all free.`, crumb: [CATS.ideas, '/c/ideas/'], reader: true,
+  tags: ['Christian living', 'eBook and audiobook', 'Free'], meta: [`${(Math.round(OWN_WORDS / 1000) * 1000).toLocaleString('en-US')} words`, `${hm(OWN_MIN)} of audio`],
+  play: `<button class="pc-play" type="button" data-read="${B}/read/${GMW.slug}/">Read now <span aria-hidden="true">\u25B6</span></button>`,
+  extra: `<button class="icon" type="button" data-to-listen><i class="ic ic-h-listen" aria-hidden="true"></i><em>Listen</em></button>`,
   get: `<p><a href="${B}/files/${GMW.slug}.epub" download>Download the EPUB</a> · <a href="${GMW.site}" target="_blank" rel="noopener">Book website</a> · In print on Amazon: ${GMW.amazon.map(([t, h]) => `<a href="${h}" rel="noopener" target="_blank">${t.replace(' on Amazon', '')}</a>`).join(', ')}</p>`,
   listen: `<section class="listen" id="listen" data-listen="${GMW.slug}"><h2>Listen free</h2><p class="muted">The full audiobook, ${hm(OWN_MIN)}. Audio by Aleksandar Zavišin.</p><audio controls preload="none"></audio><div class="ln-row"><button class="btn ghost" type="button" data-step="-1" aria-label="Previous chapter">‹</button><select aria-label="Chapter">${OWN_AUDIO.map(([n, t, sec]) => `<option value="${B}/audio/gmw/${n}.mp3">${esc(t)} (${Math.max(1, Math.round(sec / 60))} min)</option>`).join('')}</select><button class="btn ghost" type="button" data-step="1" aria-label="Next chapter">›</button></div></section><script src="${B}/assets/listen.js" defer></script>`,
   about: [GMW.lead, 'It is written for readers who want Christian answers about relationships in everyday life, from the first date to raising a family.'],
@@ -307,8 +312,10 @@ for (const b of books) {
   const g = `https://www.gutenberg.org/ebooks/${b.id}`, { about, year: y } = ABOUT.books[b.id], t = TEXT[b.id];
   bookPage(b, {
     title: `${b.title} by ${b.author}: read free online | ${cfg.name}`, desc: `${about} Free to read online.`.slice(0, 200),
-    crumb: [CATS[b.cat], `/c/${b.cat}/`], badge: `${CATS[b.cat]} \u2022 ${year(y)} \u2022 Public domain (US)`, reader: !!t,
-    buttons: t ? `<button class="btn big" type="button" data-read="${B}/read/${b.slug}/">Play now <span aria-hidden="true">\u2192</span></button><a class="btn big ghost bh-alt" href="${g}.epub3.images" rel="noopener">Download EPUB</a>` : `<a class="btn big" href="${g}" target="_blank" rel="noopener">Read free at Project Gutenberg</a>`,
+    crumb: [CATS[b.cat], `/c/${b.cat}/`], reader: !!t,
+    tags: [CATS[b.cat], t ? 'Read online' : 'Project Gutenberg', 'Free'], meta: [...(t ? [`Reading time: ${readTime(t.words)}`] : []), `First published ${year(y)}`, 'Public domain (US)'],
+    play: t ? `<button class="pc-play" type="button" data-read="${B}/read/${b.slug}/">Read now <span aria-hidden="true">\u25B6</span></button>` : `<a class="pc-play" href="${g}" target="_blank" rel="noopener">Read at Gutenberg <span aria-hidden="true">\u25B6</span></a>`,
+    extra: t ? `<a class="icon" href="${g}.epub3.images" rel="noopener"><i class="ic ic-h-down" aria-hidden="true"></i><em>EPUB</em></a>` : '',
     about: [about],
     howTitle: 'How to read it',
     how: t ? `Press <strong>Play now</strong> and the book opens on this page. Your place is saved on your device. For an EPUB or Kindle file, use the <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a> of this book.`
