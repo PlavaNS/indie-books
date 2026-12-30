@@ -18,11 +18,25 @@ body{margin:0;background:var(--bg);color:var(--text);font:var(--size,19px)/1.7 G
 .rd-head{position:sticky;top:0;z-index:2;background:var(--bg)}
 .rd-head .rd-top{position:static}
 .rd-top button[data-tts]{padding:0 12px;font-weight:700}
-.rd-top button[hidden],.rd-tts[hidden]{display:none}
-.rd-tts{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font:600 14px system-ui,sans-serif}
-.rd-tts select,.rd-tts button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;height:34px;cursor:pointer}
-.rd-tts select[data-voice]{flex:1;min-width:0}
-.rd-tts button{min-width:66px}
-.tts-on{background:rgba(90,184,255,.16);border-radius:4px}
+[hidden]{display:none!important}
+/* read-aloud player: a floating card at the bottom */
+.rd-tts{position:fixed;z-index:5;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 20px));box-sizing:border-box;padding:0 14px 12px;overflow:hidden;border-radius:20px;background:#111a2b;color:#fff;box-shadow:0 18px 40px -12px #000b,0 0 0 1px #ffffff1f;font:600 14px/1.3 system-ui,sans-serif;text-align:center}
+.tts-bar{height:4px;margin:0 -14px;background:#ffffff1f}.tts-bar i{display:block;height:100%;width:0;background:#1a98ff;transition:width .3s}
+.tts-hint{margin:8px 0 6px;font-size:12px;font-weight:500;color:#9fb1cc}
+.tts-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rd-tts button,.rd-tts select{background:#ffffff14;color:#fff;border:0;cursor:pointer;font:inherit}
+.rd-tts button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0}
+.rd-tts button svg{width:20px;height:20px}
+.rd-tts .tts-play{width:62px;height:62px;background:#1a98ff}
+.tts-play svg{width:28px!important;height:28px!important}
+.tts-play .i-pause,.playing .tts-play .i-play{display:none}.playing .tts-play .i-pause{display:block}
+.rd-tts select{height:36px;border-radius:99px;padding:0 10px}
+.rd-tts select[data-rate]{width:66px;text-align:center}
+.rd-tts select[data-voice]{width:100%;margin-top:10px;text-overflow:ellipsis}
+.rd-tts option{background:#111a2b;color:#fff}
+.tts-open .rd{padding-bottom:230px}
+.tts-open .rd :is(h1,h2,h3,h4,p,li){cursor:pointer}
+.tts-on{background:rgba(90,184,255,.09);border-radius:4px}
+::highlight(tts){background:rgba(26,152,255,.38)}
 .rd h2,.rd h3{scroll-margin-top:110px}
 .rd blockquote{font-style:italic}
