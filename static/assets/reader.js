@@ -21,6 +21,7 @@
 
 // read aloud: the voices built into the reader's phone or computer, no server and no cost
 (() => {
+  const workerUrl = new URL('tts-worker.js', document.currentScript.src);
   const synth = window.speechSynthesis, bar = document.querySelector('.rd-tts'), openBtn = document.querySelector('[data-tts]');
   if (!synth || !window.SpeechSynthesisUtterance) return;
   openBtn.hidden = false;
@@ -29,15 +30,43 @@
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   let voices = [], at = 0, parts = [], part = 0, playing = false, run = 0;
+  // Human voices (Kokoro, tts-worker.js) are listed first; the voices of the phone or computer need no download
+  const HUMAN = [['af_heart', 'Heart, woman, American'], ['af_bella', 'Bella, woman, American'], ['af_nicole', 'Nicole, soft woman, American'], ['am_michael', 'Michael, man, American'], ['am_fenrir', 'Fenrir, deep man, American'], ['am_puck', 'Puck, lively man, American'], ['bf_emma', 'Emma, woman, British'], ['bf_isabella', 'Isabella, woman, British'], ['bm_george', 'George, man, British'], ['bm_fable', 'Fable, storyteller man, British']];
+  const group = (label, options) => { const g = document.createElement('optgroup'); g.label = label; g.append(...options); return g; };
+  const human = () => sel.value.startsWith('k:');
   const fill = () => {
-    voices = synth.getVoices().filter(v => /^en/i.test(v.lang));
-    sel.replaceChildren(...voices.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI)));
-    if (!voices.length) sel.add(new Option('Default voice', ''));
-    const want = get('ttsVoice') || (voices.find(v => v.default) || voices[0])?.voiceURI;
-    if (want && voices.some(v => v.voiceURI === want)) sel.value = want;
+    voices = synth.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => /natural|neural|enhanced|premium|online/i.test(b.name) - /natural|neural|enhanced|premium|online/i.test(a.name));
+    const own = voices.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI));
+    sel.replaceChildren(group('Human voices (AI, one download of about 90 MB)', HUMAN.map(([id, name]) => new Option(name, 'k:' + id))), group('Voices on this device', own.length ? own : [new Option('Default voice', '')]));
+    const want = get('ttsVoice') || (voices.find(v => v.default) || voices[0])?.voiceURI || '';
+    sel.value = [...sel.options].some(o => o.value === want) ? want : sel.options[HUMAN.length].value;
   };
   fill();
   synth.addEventListener('voiceschanged', fill);
+
+  const player = new Audio(), made = new Map(), waiting = new Map(), hint = bar.querySelector('.tts-hint'), tip = hint.textContent;
+  let worker = null, nextId = 0;
+  const say = t => { hint.textContent = t || tip; };
+  const drop = () => { worker?.postMessage({ clear: true }); for (const [id, w] of waiting) { made.delete(w.key); waiting.delete(id); } };
+  const audioFor = text => {
+    const voice = sel.value.slice(2), key = voice + '|' + text;
+    if (made.has(key)) return made.get(key);
+    if (!worker) {
+      worker = new Worker(workerUrl, { type: 'module' });
+      worker.onmessage = ({ data }) => {
+        if (data.progress !== undefined) return say(data.progress < 100 ? `Downloading the voice: ${data.progress}%` : 'Preparing the voice…');
+        const w = waiting.get(data.id); if (!w) return;
+        waiting.delete(data.id);
+        if (data.error) { made.delete(w.key); w.reject(new Error(data.error)); } else w.resolve(data.blob && URL.createObjectURL(data.blob));
+      };
+      worker.onerror = e => { console.error('voice worker', e.message); for (const w of waiting.values()) w.reject(new Error('worker')); waiting.clear(); made.clear(); worker = null; };
+    }
+    const id = ++nextId, p = new Promise((resolve, reject) => waiting.set(id, { key, resolve, reject }));
+    made.set(key, p); worker.postMessage({ id, text, voice });
+    return p;
+  };
+  // phones only let audio start from a tap, so the player is woken up inside the tap
+  const wake = () => { if (human() && !player.src) { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; player.play().catch(e => console.warn('audio wake', e.message)); } };
   // long utterances get cut off in some browsers, so each sentence is spoken on its own.
   // Sentences keep their spaces, so their lengths add up to the position in the block's text.
   const split = t => t.match(/[^.!?;]*[.!?;]+["”’)]*\s*|[^.!?;]+$/g) || [t];
@@ -68,8 +97,30 @@
     else return false;
     mark(); return true;
   };
+  // the next two sentences are made while this one plays
+  const prepare = () => {
+    const next = parts.slice(part + 1, part + 3);
+    for (let i = at + 1; next.length < 2 && blocks[i]; i++) next.push(...split(blocks[i].textContent).slice(0, 2 - next.length));
+    next.forEach(t => audioFor(t.trim()).catch(e => console.error('voice', e.message)));
+  };
+  const speakHuman = async id => {
+    const done = () => { if (id !== run) return; if (move(1)) speak(id); else stop(); };
+    const wait = setTimeout(() => { if (id === run && !hint.textContent.startsWith('Down')) say('Preparing the voice…'); }, 700);
+    try {
+      const url = await audioFor(parts[part].trim());
+      if (id !== run) return;
+      say(); prepare();
+      if (!url) return done();
+      player.src = url; player.playbackRate = +rate.value; player.onended = done;
+      await player.play();
+    } catch (e) {
+      if (id !== run) return;
+      console.error('voice', e.message); stop(); say('This voice could not start. Pick a voice on this device.');
+    } finally { clearTimeout(wait); }
+  };
   const speak = id => {
     if (id !== run || !playing) return;
+    if (human()) return speakHuman(id);
     const u = new SpeechSynthesisUtterance(parts[part].trim()), v = voices.find(x => x.voiceURI === sel.value);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
     u.rate = +rate.value;
@@ -77,8 +128,8 @@
     u.onerror = e => { if (id !== run) return; console.error('speech', e.error); stop(); };
     synth.speak(u);
   };
-  const stop = () => { playing = false; run++; synth.cancel(); label(); };
-  const start = () => { stop(); playing = true; label(); mark(); speak(run); };
+  const stop = () => { playing = false; run++; synth.cancel(); player.pause(); drop(); say(); label(); };
+  const start = () => { stop(); wake(); playing = true; label(); mark(); speak(run); };
   const close = () => { stop(); bar.hidden = true; document.body.classList.remove('tts-open'); document.querySelector('.tts-on')?.classList.remove('tts-on'); window.Highlight && CSS.highlights.delete('tts'); };
   openBtn.addEventListener('click', () => {
     if (!bar.hidden) return close();
@@ -104,8 +155,8 @@
   playBtn.addEventListener('click', () => playing ? stop() : start());
   bar.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { const was = playing; stop(); if (move(+b.dataset.step) && was) start(); }));
   bar.querySelector('[data-close]').addEventListener('click', close);
-  sel.addEventListener('change', () => { set('ttsVoice', sel.value); if (playing) start(); });
-  rate.addEventListener('change', () => { set('ttsRate', rate.value); if (playing) start(); });
+  sel.addEventListener('change', () => { set('ttsVoice', sel.value); made.clear(); wake(); if (playing) start(); });
+  rate.addEventListener('change', () => { set('ttsRate', rate.value); if (human()) player.playbackRate = +rate.value; else if (playing) start(); });
   rate.value = get('ttsRate') || '1';
   addEventListener('pagehide', stop);
 })();

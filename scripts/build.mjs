@@ -162,7 +162,7 @@ const OWN = { title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B
 const ownCard = `<a class="bk" href="${OWN.url}" target="_blank" rel="noopener" title="${OWN.title}"><img src="${OWN.img}" alt="${OWN.title} by ${OWN.author}" width="200" height="300"><span>${OWN.title}</span><small>${OWN.author}</small></a>`;
 const ownSlide = slide(OWN, 'Our book', OWN.url);
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${[ownSlide, ...SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)), ...heroClassics.map(b => slide(b, 'Free classic', `${B}/books/${b.slug}/`))].join('')}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
-<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${ownCard}${SPONSORS.map(card).join('')}<a class="bk bk-invite" href="${B}/featured/"><i>＋</i><span>Your book</span><small>Promote it here</small></a></div></section>
+<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${ownCard}${SPONSORS.map(card).join('')}</div></section>
 ${row('New', `${B}/new/`, START)}
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
