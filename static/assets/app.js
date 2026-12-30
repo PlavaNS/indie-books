@@ -293,7 +293,7 @@ if (t10) {
   const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const list = d.pool.filter(playable).map(g => [rnd(), g]).sort((a, b) => a[0] - b[0]).slice(0, 10).map(x => x[1]);
   const spon = d.spon.filter(playable);
-  if (spon.length) { const ad = spon[day10 % spon.length]; const rest = list.filter(g => g[0] !== ad[0]).slice(0, 9); list.splice(0, list.length, [...ad, 0, 1], ...rest); box.classList.add('has-spon'); }
+  if (spon.length) { const ad = spon[day10 % spon.length]; const rest = list.filter(g => g[0] !== ad[0]).slice(0, 9); list.splice(0, list.length, rest[0], [...ad, 0, 1], ...rest.slice(1)); box.append(Object.assign(document.createElement('small'), { className: 'tenbox-spon', textContent: `${d.labels.spon}: ${ad[2]}` })); }
   box.querySelector('.tenbox-art').append(...list.slice(0, 3).reverse().map(g => Object.assign(new Image(), { src: g[1], alt: '', loading: 'lazy' })));
   const start = box.querySelector('.tenbox-start');
   start.href = list[0][0];
@@ -313,28 +313,3 @@ if (run10 && run10.day === day10) {
     document.body.append(bar);
   }
 }
-
-// The banner takes the colour of the book's own cover edge, so a white cover sits on white (Marko 30.12.2026).
-// The darkening is tinted with the cover's strongest colour (--a), so it never turns grey.
-document.querySelectorAll('.pv-card .pv-media img, .book-player .hero-art, .spot-art img').forEach(img => {
-  const paint = () => {
-    const w = 24, h = 36, cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = cv.getContext('2d');
-    x.drawImage(img, 0, 0, w, h);
-    let px;
-    try { px = x.getImageData(0, 0, w, h).data; } catch (e) { console.warn('cover colour', img.src, e); return; }
-    const edge = [0, 0, 0], tone = [0, 0, 0]; let n = 0, weight = 0;
-    for (let row = 0; row < h; row++) for (let col = 0; col < w; col++) {
-      const rgb = px.subarray((row * w + col) * 4, (row * w + col) * 4 + 3);
-      const sat = (Math.max(...rgb) - Math.min(...rgb)) ** 2;
-      weight += sat;
-      for (let k = 0; k < 3; k++) tone[k] += rgb[k] * sat;
-      if (row && row < h - 1 && col && col < w - 1) continue;
-      for (let k = 0; k < 3; k++) edge[k] += rgb[k];
-      n++;
-    }
-    const box = img.closest('.pv-card, .book-player, .spot'), css = v => `rgb(${v.map(Math.round).join(',')})`;
-    box.style.setProperty('--c', css(edge.map(v => v / n)));
-    if (weight) box.style.setProperty('--a', css(tone.map(v => v / weight)));
-  };
-  if (img.complete && img.naturalWidth) paint(); else img.addEventListener('load', paint, { once: true });
-});

@@ -13,7 +13,7 @@ const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(l
   if (!CATS[cat]) throw new Error('unknown category: ' + line);
   return { cat, id, title, author, slug: slug(title), img: `${B}/assets/covers/${id}.jpg` };
 });
-const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`,
+const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, art: `${B}/assets/covers/god-man-and-woman-wide.jpg`,
   lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
   amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
@@ -130,10 +130,9 @@ const bizBlock = (o, id, text, subject) => `<section class="dev-hero ft-art-hero
 const SHARE = `<button class="btn ghost" type="button" data-share>Share</button>`;
 const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" loading="lazy" decoding="async" width="200" height="300"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></a>`;
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
-const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:url('${b.img}')" href="${url}" aria-label="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="600" height="900" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">\u25B6 Play</a></div></article>`;
-// One featured book fills the row as a wide card; a lone thumbnail left the row empty.
-const spot = (b, label) => `<article class="spot"><a class="spot-art" href="${B}/books/${b.slug}/"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="spot-txt"><p class="pv-spon">${label}</p><h3><a href="${B}/books/${b.slug}/">${esc(b.title)}</a></h3><small>by ${esc(b.author)}</small><p>${esc(b.lead)}</p><a class="btn pv-play" href="${B}/books/${b.slug}/">\u25B6 Play</a></div></article>`;
-const spots = (list, label) => list.length === 1 ? spot(list[0], label) : `<div class="grid">${list.map(card).join('')}</div>`;
+// art is the wide banner picture; a book that has none shows its cover in the same place
+const art = b => b.art || b.img;
+const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:url('${art(b)}')" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">\u25B6 Play</a></div></article>`;
 const hp = `<p class="sg-hp"><label>Leave empty <input name="nickname" tabindex="-1" autocomplete="off"></label></p>`;
 const signup = `<section class="signup"><h2>New free books in your inbox</h2><form data-lead="reader" data-ok="You are on the list. Thank you!" class="sg-form"><div class="sg-two"><input type="email" name="email" required maxlength="160" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Sign me up</button></div>${hp}<p class="sg-msg" role="status"></p></form></section>`;
 const field = (n, label, extra = '') => `<div class="sg-row"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" ${extra}></div>`;
@@ -185,12 +184,12 @@ const voteOf = b => VOTES[`book-${b.slug}`.slice(0, 80)] || { up: 0, down: 0 };
 const TOP_RATED = [GMW, ...SPONSORS, ...books].filter(b => voteOf(b).up > voteOf(b).down).sort((a, b) => (voteOf(b).up - voteOf(b).down) - (voteOf(a).up - voteOf(a).down) || a.title.localeCompare(b.title)).slice(0, 12);
 const catRow = (k, v) => { const list = books.filter(b => b.cat === k); return `<section class="row cat-row"><a class="cat-h" href="${B}/c/${k}/"><h2>${esc(v)}</h2><small>${list.length} books ›</small></a><div class="grid">${list.map(card).join('')}</div></section>`; };
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
-<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div>${spots([...SPONSORS, GMW], 'Sponsored')}</section>
+<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW].map(card).join('')}</div></section>
 ${row('New', `${B}/new/`, START)}
-<section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
+<section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">\u25B6 Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
 ${banner('bn-indie-head', `${B}/indie-spotlight/`, 'Indie Spotlight', 'Books by independent authors')}
-<section class="row">${spots(indieAll, 'Indie Spotlight')}</section>
+<section class="row"><div class="grid">${indieAll.map(card).join('')}</div></section>
 ${row('Trending', '', TRENDING)}
 ${TOP_RATED.length ? row('Top rated by readers', '', TOP_RATED) : ''}
 ${banner('bn-cats', `${B}/categories/`, 'Browse by category', 'Free books on every shelf')}
@@ -237,9 +236,9 @@ function bookPage(b, o) {
   page(path, o.title, o.desc, `<nav class="crumbs"><a href="${B}/">Home</a> › ${o.crumb[1] === '/' ? '' : `<a href="${B}${o.crumb[1]}">${esc(o.crumb[0])}</a> › `}<span>${esc(b.title)}</span></nav>
 <section class="player book-player hero-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
   <div class="stage">
-    <img class="stage-bg" src="${b.img}" alt="" aria-hidden="true" width="200" height="300">
+    <img class="stage-bg" src="${art(b)}" alt="" aria-hidden="true">
     <div class="stage-ui">
-      <img class="stage-thumb book-thumb hero-art" src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="200" height="300" fetchpriority="high">
+      <img class="stage-thumb${b.art ? '' : ' book-thumb'} hero-art" src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
       <div class="bh-txt">
         <p class="indie-badge">${esc(o.badge)}</p>
         <h1>${esc(b.title)}</h1>
