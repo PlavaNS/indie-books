@@ -166,9 +166,12 @@ document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => 
   const AD_HOST = 'https://bauval.org';
   const AD_BANNER = { lead_d: ['929811d1792508ec8ef77c6436ccb116', 728, 90], lead_m: ['323e055522b5bbd0bb20fe91ed1cfd93', 320, 50], side: ['b877517650290a2c10332076b0ee2978', 300, 250], rail: ['44bb9b82d4d3c4ea414acf80608e4e76', 160, 600] };
   const AD_NATIVE = 'b6b57af27e0f4050ed47c024b28bc414';
+  // Off on both sites (Marko 30.12.2026: Google Ads has to work). Google Ads disapproved ads as "Compromised Site"
+  // the day these banners went up on I Love Web Games (27.12.2026).
+  const ADS_ON = false;
   let adsStarted = false;
   const loadAds = async () => {
-    if (adsStarted || !document.querySelector('[data-ad]')) return;
+    if (!ADS_ON || adsStarted || !document.querySelector('[data-ad]')) return;
     adsStarted = true;
     const banner = (slot, [key, width, height]) => new Promise(done => {
       window.atOptions = { key, format: 'iframe', height, width, params: {} };
