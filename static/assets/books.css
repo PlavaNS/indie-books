@@ -116,3 +116,6 @@ ol.top10>li{counter-increment:n;position:relative}
 ol.top10>li::before{content:counter(n);position:absolute;left:6px;top:6px;z-index:9;min-width:30px;height:30px;border-radius:99px;background:#0b5fa8;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none}
 ol.top10>li>.bk{display:block}
 .page .cats{margin-bottom:28px}
+.top10row .grid{counter-reset:n}
+.top10row a.bk{counter-increment:n}
+.top10row a.bk::before{content:counter(n);position:absolute;left:6px;top:6px;z-index:2;min-width:30px;height:30px;border-radius:99px;background:#0b5fa8;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none}
