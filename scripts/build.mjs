@@ -258,6 +258,12 @@ ${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></d
         ${panel ? '' : `<img class="pc-back" src="${b.img}" alt="" aria-hidden="true">`}
         <img class="pc-cover" src="${panel || b.hd || b.img}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
         ${o.play}
+        <div class="bh-icons pc-acts">
+          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up aria-label="Like" title="Like"><i class="ic ic-h-heart" aria-hidden="true"></i><em>Like</em><b${v.up ? '' : ' hidden'}>${v.up}</b></button></span>
+          <button class="icon" data-share aria-label="Share" title="Share"><i class="ic ic-h-share" aria-hidden="true"></i><em>Share</em></button>
+          ${o.extra}
+          <button class="icon" data-fav aria-label="Bookmark" title="Bookmark"><i class="ic ic-h-mark" aria-hidden="true"></i><em>Bookmark</em></button>
+        </div>
       </div>
       <div class="pc-info">
         <p class="pc-chips">${o.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>
@@ -265,12 +271,6 @@ ${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></d
         <p class="pc-by">by ${authorLink(b.author)}</p>
         <p class="pc-desc">${esc(o.about[0])}</p>
         <p class="pc-meta">${o.meta.map(esc).join(' <i>\u2022</i> ')}</p>
-        <div class="bh-icons pc-acts">
-          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up aria-label="Like" title="Like"><i class="ic ic-h-heart" aria-hidden="true"></i><em>Like</em><b${v.up ? '' : ' hidden'}>${v.up}</b></button></span>
-          <button class="icon" data-share aria-label="Share" title="Share"><i class="ic ic-h-share" aria-hidden="true"></i><em>Share</em></button>
-          ${o.extra}
-          <button class="icon" data-fav aria-label="Bookmark" title="Bookmark"><i class="ic ic-h-mark" aria-hidden="true"></i><em>Bookmark</em></button>
-        </div>
       </div>
     </div>
   </div>
