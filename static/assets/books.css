@@ -150,3 +150,9 @@ html body .ft-shots .ms-tile img{width:100%}
 .ms-tile i{aspect-ratio:2/3;border-radius:7px;background:var(--line);opacity:.7}
 .ms-note{display:block;margin-top:6px;color:var(--muted);font-size:11px}
 .ft-shots figure[hidden]{display:none}
+
+/* Author page: same layout as the studio page on I Love Web Games; covers stay whole */
+html body .il-grid.au-grid{grid-template-columns:repeat(auto-fill,minmax(150px,220px))}
+html body .il-grid.au-grid .il-own .il-media{aspect-ratio:2/3}
+html body .il-grid.au-grid .il-own .il-body{text-align:center}
+@media(max-width:600px){html body .il-grid.au-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}html body .il-grid.au-grid.au-one{grid-template-columns:minmax(0,240px);justify-content:center}}
