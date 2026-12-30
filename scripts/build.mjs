@@ -12,6 +12,10 @@ const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(l
   if (!CATS[cat]) throw new Error('unknown category: ' + line);
   return { cat, id, title, author, slug: slug(title), img: `${B}/assets/covers/${id}.jpg` };
 });
+const GMW = { slug: 'god-man-and-woman', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`,
+  lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
+  amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
+
 const LOGO = `<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="lga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fc2ff"/><stop offset="1" stop-color="#1686ff"/></linearGradient><linearGradient id="lgb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6ff"/><stop offset="1" stop-color="#00a2ff"/></linearGradient></defs><path fill="#006cf0" d="M32 14C35.5 8 41 4.5 47.5 4.5C56 4.5 62 11.5 62 21C62 28 59 33 54.500 37.500L32 60L9.500 37.500C5 33 2 28 2 21C2 11.500 8 4.500 16.500 4.500C23 4.500 28.500 8 32 14Z"/><path fill="#7fe4ff" stroke="#0b0f18" stroke-width="2.8" stroke-linejoin="round" d="M12.5 25L11.5 15.5Q25 13.5 32 26Q39 13.5 52.5 15.5L51.5 25Q39 22.5 32 34Q25 22.5 12.5 25Z"/><path fill="url(#lga)" d="M32 32Q24 20.500 8 23L13.5 41.500L32 60Z"/><path fill="url(#lgb)" d="M32 32Q40 20.500 56 23L50.5 41.500L32 60Z"/><path fill="none" stroke="#0b0f18" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round" d="M13.5 41.500L8 23Q24 20.500 32 32Q40 20.500 56 23L50.5 41.500"/></svg>`;
 const ic = n => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
 const NAV = [['/', 'Home'], ['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote']];
@@ -147,7 +151,7 @@ const banner = (cls, href, title, sub) => `<a class="banner ${cls}" href="${href
 const grid = list => `<section class="row"><div class="grid">${list.map(card).join('')}</div></section>`;
 const feat = (b, cls, eyebrow, lead, href, cta) => `<article class="feat ${cls} feat-book"><a class="feat-media" href="${href}" style="--t:url('${b.img}')"><img src="${b.img}" alt="${esc(b.title)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="feat-text"><p class="eyebrow">${esc(eyebrow)}</p><h2><a href="${href}">${esc(b.title)}</a></h2><p class="feat-by">by ${esc(b.author)}</p><p class="feat-desc">${esc(lead)}</p><a class="btn" href="${href}">${esc(cta)}</a></div></article>`;
 const inviteFeat = `<article class="feat feat-week feat-invite"><div class="feat-text"><p class="eyebrow">For authors</p><h2><a href="${B}/submit-book/">Your book here</a></h2><p class="feat-desc">Listing is free. We check every book, you keep all rights and your buy buttons lead to your own store.</p><a class="btn" href="${B}/submit-book/">Submit your book</a></div></article>`;
-const indieAll = [...SPONSORS.map(b => ({ ...b, tag: 'Sponsored' }))];
+const indieAll = [...SPONSORS.map(b => ({ ...b, tag: 'Sponsored' })), { ...GMW, tag: 'Our book' }];
 const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: SPONSORS.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]) };
 const duoArt = f => `<img class="duo-art" src="${B}/assets/ico/${f}.svg" alt="" width="200" height="200" loading="lazy" decoding="async">`;
 const duo = (cls, title, opts) => `<div class="duo ${cls}"><div class="duo-h"><b>${title}</b></div><div class="duo-opts">${opts.map(([t, k, art]) => `<a href="${B}/c/${k}/">${duoArt(art)}<span>${t}</span><em>Explore</em></a>`).join('')}</div></div>`;
@@ -157,12 +161,10 @@ const BANNERS = { classics: 'bn-indie-head', mystery: 'bn-new', adventure: 'bn-p
 // Top 10: our classics in the order of Project Gutenberg's "last 30 days" download list, read 30.12.2026.
 const TOP10 = pick(['pride-and-prejudice', 'alice-s-adventures-in-wonderland', 'moby-dick', 'frankenstein', 'the-adventures-of-sherlock-holmes', 'a-christmas-carol', 'war-and-peace', 'the-count-of-monte-cristo', 'dracula', 'a-tale-of-two-cities']);
 const START = pick(['pride-and-prejudice', 'the-adventures-of-sherlock-holmes', 'the-great-gatsby', 'dracula', 'the-count-of-monte-cristo', 'jane-eyre', 'alice-s-adventures-in-wonderland', 'crime-and-punishment', 'treasure-island', 'meditations']);
-// Marko 30.12.2026: his own book leads the large banner and sits in the Sponsored row; both link to the book's own site.
-const OWN = { title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, url: 'https://godmanandwoman.com' };
-const ownCard = `<a class="bk" href="${OWN.url}" target="_blank" rel="noopener" title="${OWN.title}"><img src="${OWN.img}" alt="${OWN.title} by ${OWN.author}" width="200" height="300"><span>${OWN.title}</span><small>${OWN.author}</small></a>`;
-const ownSlide = slide(OWN, 'Our book', OWN.url);
+// Marko 30.12.2026: his own book leads the large banner and sits in the Sponsored row; both open its page here.
+const ownSlide = slide(GMW, 'Our book', `${B}/books/${GMW.slug}/`);
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${[ownSlide, ...SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)), ...heroClassics.map(b => slide(b, 'Free classic', `${B}/books/${b.slug}/`))].join('')}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
-<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${ownCard}${SPONSORS.map(card).join('')}</div></section>
+<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[GMW, ...SPONSORS].map(card).join('')}</div></section>
 ${row('New', `${B}/new/`, START)}
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
@@ -270,6 +272,22 @@ function bookPage(b, o) {
 </div>`, 'home book-page', { img: b.img, jsonld: [...o.jsonld, crumbs([['Home', '/'], ...(o.crumb[1] === '/' ? [] : [o.crumb]), [b.title, path]])] });
 }
 
+const OWN_HTML = fs.readFileSync(`data/own/${GMW.slug}.html`, 'utf8'), OWN_AUDIO = readJson(`data/own/${GMW.slug}.audio.json`);
+const OWN_WORDS = words(OWN_HTML), OWN_MIN = Math.round(OWN_AUDIO.reduce((t, c) => t + c[2], 0) / 60);
+const hm = m => `${Math.floor(m / 60)} h ${m % 60} min`;
+const gmwOwn = { ...GMW, cat: 'ideas' };
+bookPage(gmwOwn, {
+  title: `${GMW.title} by ${GMW.author}: free eBook and audiobook | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online, listen to the audiobook or download the eBook, all free.`, crumb: [CATS.ideas, '/c/ideas/'], badge: `Our book by ${GMW.author}`, reader: true,
+  buttons: `<button class="btn big" type="button" data-read="${B}/read/${GMW.slug}/">Read free</button><button class="btn big" type="button" data-to-listen>Listen free</button><a class="btn ghost" href="${B}/files/${GMW.slug}.epub" download>Download eBook (EPUB), free</a>${GMW.amazon.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="noopener" target="_blank">${t}</a>`).join('')}`,
+  listen: `<section class="listen" id="listen" data-listen="${GMW.slug}"><h2>Listen free</h2><p class="muted">The full audiobook, ${hm(OWN_MIN)}. Audio by Aleksandar Zavišin.</p><audio controls preload="none"></audio><div class="ln-row"><button class="btn ghost" type="button" data-step="-1" aria-label="Previous chapter">‹</button><select aria-label="Chapter">${OWN_AUDIO.map(([n, t, sec]) => `<option value="${B}/audio/gmw/${n}.mp3">${esc(t)} (${Math.max(1, Math.round(sec / 60))} min)</option>`).join('')}</select><button class="btn ghost" type="button" data-step="1" aria-label="Next chapter">›</button></div></section><script src="${B}/assets/listen.js" defer></script>`,
+  about: [GMW.lead, 'It is written for readers who want Christian answers about relationships in everyday life, from the first date to raising a family.'],
+  howTitle: 'Read, listen and download free', how: 'Read the whole book or listen to it on this page, with no account. You can also download the eBook and keep it. Printed copies are sold on Amazon.',
+  chips: `<span class="chip ghost">Christian living</span><span class="chip ghost">Marriage</span><span class="chip ghost">Family</span><span class="chip ghost">Free eBook</span>`,
+  info: [['Author', authorLink(GMW.author)], ['Formats', 'Online, EPUB, audiobook, paperback, hardcover'], ['Length', `${(Math.round(OWN_WORDS / 1000) * 1000).toLocaleString('en-US')} words, ${hm(OWN_MIN)} of audio`], ['Language', 'English'], ['Publisher', authorLink(GMW.author)], ['Price', 'Free']],
+  faq: [['Is it free?', 'Yes. Reading, listening and the eBook download are free. Printed copies are sold on Amazon.'], ['Is there an audiobook?', 'Yes. The full audiobook plays on this page.']],
+  jsonld: [bookLd(GMW, { description: GMW.lead, inLanguage: 'en', isAccessibleForFree: true })] });
+reader(gmwOwn, OWN_HTML);
+
 for (const b of books) {
   const g = `https://www.gutenberg.org/ebooks/${b.id}`, { about, year: y } = ABOUT.books[b.id], t = TEXT[b.id];
   bookPage(b, {
@@ -306,7 +324,7 @@ function reader(b, html) {
 }
 
 // one page per author: classics, our own book and every submitted or sponsored author
-const listed = [...SPONSORS, ...books];
+const listed = [GMW, ...SPONSORS, ...books];
 const names = [...new Set(listed.map(b => b.author))].sort((a, b) => a.localeCompare(b));
 for (const name of names) {
   const list = listed.filter(b => b.author === name), info = ABOUT.authors[name] || { years: '', bio: '' };
