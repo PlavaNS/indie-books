@@ -2,6 +2,7 @@
 .bk img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:1px solid #ffffff1f;transition:border-color .15s,transform .15s}
 .bk:hover img,.bk:focus-visible img{border-color:#5ab8ff;transform:translateY(-3px)}
 .bk span{display:block;margin-top:8px;font:700 14px/1.3 Montserrat,sans-serif;text-align:center}
+.bk small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.3;text-align:center}
 .page .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px}
 body.home .row .grid.car-track{grid-auto-columns:clamp(130px,13vw,190px)!important}
 body.home .row .grid.car-track>.bk{width:clamp(130px,13vw,190px)!important;flex:0 0 clamp(130px,13vw,190px)!important}
