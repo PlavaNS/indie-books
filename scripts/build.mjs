@@ -16,7 +16,8 @@ const GMW = { slug: 'god-man-and-woman', title: 'God, Man, and Woman', author: '
   amazon: [['Paperback on Amazon · $9.99', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon · $19.99', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
 const LOGO = `<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="44" y2="64"><stop offset="0" stop-color="#2ee6ff"/><stop offset="1" stop-color="#1a6bff"/></linearGradient></defs><g fill="url(#lg)">${[[9.5,5,18.15],[36.5,5,18.15],[5,9.5,54.15],[.5,14,63.15],[.5,18.5,63.15],[.5,23,63.15],[.5,27.5,63.15],[5,32,54.15],[9.5,36.5,45.15],[14,41,36.15],[18.5,45.5,27.15],[23,50,18.15],[27.5,54.5,9.15]].map(([x,y,w]) => `<rect x="${x}" y="${y}" width="${w}" height="4.65"/>`).join('')}</g></svg>`;
-const NAV = [['/', 'Home'], ...Object.entries(CATS).map(([k, v]) => [`/c/${k}/`, v]), ['/featured/', 'Feature your book']];
+const NAV_LABEL = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure', horror: 'Horror', children: 'Children', ideas: 'Faith' };
+const NAV = [['/', 'Home'], ...Object.keys(CATS).map(k => [`/c/${k}/`, NAV_LABEL[k]]), ['/featured/', 'Promote']];
 const urls = [];
 
 function page(path, title, desc, body, bodyClass = '') {
