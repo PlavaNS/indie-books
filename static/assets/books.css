@@ -15,3 +15,4 @@ body.home .row .grid.car-track>.bk{width:clamp(130px,13vw,190px)!important;flex:
 .signup input[type=email]{flex:1;min-width:0}
 .sg-hp{position:absolute;left:-9999px}
 @media(max-width:700px){.bk-page{grid-template-columns:1fr}.bk-page img{max-width:240px;margin:auto}.signup .sg-two{flex-direction:column}}
+@media(max-width:700px){body.home .pv-txt h2{white-space:normal;line-height:1.2;font-size:15px}}
