@@ -9,3 +9,7 @@ Marko 30.12.2026: always use the best images, videos and quotes we can get. We o
 # Uploaded files (30.12.2026)
 
 The submit forms upload to the private bucket `submissions` (Supabase of the Lovable project Balls of Glory Showcase, bfa3fbfb-346f-4b51-84e6-3358c462cac3): `<uuid>/book.epub|pdf` (noted as `file:` in custom_game_inquiries.budget_note) and `<submission id>/game.zip`. To read or delete a file send the header `x-review-key` (value: `select key from private.upload_review_key`) with the publishable key. Never put that value in the repo. Uploads are untrusted: check them in an empty folder and publish nothing without review. The bucket takes at most 100 files, so delete each one after it is handled.
+
+# Languages (30.12.2026)
+
+es, pt, de, fr, zh are built by scripts/i18n.mjs from data/i18n/<code>.json, keyed by the exact English text. When you add a book or change visible text on the home, list, book, featured or submit pages, add the five translations in the same session, or that text shows in English. Translate yourself; no paid translation API.
