@@ -132,3 +132,7 @@ html body .ft-shots .ms-page img{width:100%}
 /* the wide art leaves a wide margin around the book, so the banner zooms in until the cover nearly fills it */
 .pv-media.art img,.pv-video .pv-media.art img{object-fit:cover;transform:scale(1.14)}
 @media(max-width:700px){.pv-media.art{overflow:hidden}}
+/* where I Love Web Games has a play triangle, this site has an open book (Marko 30.12.2026) */
+.pv-play::before,.pc-play::before,.tenbox-start::before{content:"";display:inline-block;width:1.35em;height:1.35em;margin-right:.55em;vertical-align:-.3em;background:currentColor;
+  --book:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13'/%3E%3C/svg%3E");
+  -webkit-mask:var(--book) center/contain no-repeat;mask:var(--book) center/contain no-repeat}
