@@ -152,7 +152,7 @@ for (const b of books) {
 }
 
 // one page per author: classics, our own book and every submitted or sponsored author
-const listed = [...books, GMW, ...SPONSORS];
+const listed = [GMW, ...SPONSORS, ...books];
 const names = [...new Set(listed.map(b => b.author))].sort((a, b) => a.localeCompare(b));
 for (const name of names) {
   const list = listed.filter(b => b.author === name), info = ABOUT.authors[name] || { years: '', bio: '' };
@@ -166,7 +166,9 @@ page('/authors/', `Authors | ${cfg.name}`, 'All authors on I Love All Books, fro
 for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.cat === k);
   page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page"><h1>${esc(v)}</h1><p>${INTRO[k]}</p><div class="grid">${list.map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
 
-page('/all/', `All free eBooks | ${cfg.name}`, `All ${books.length} free eBooks on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${books.map(card).join('')}</div><p id="none" hidden>No book matches your search.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim().toLowerCase();if(!q)return;var n=0;document.querySelectorAll('.page .bk').forEach(function(c){var hit=c.querySelector('img').alt.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
+// the header search reads this list; /all/ shows the same books
+fs.writeFileSync('dist/search.json', JSON.stringify(listed.map(b => [b.slug, b.title, b.img, b.author])));
+page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${listed.map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. We check every book before it goes on the site and reply by email. Every listed author gets an author page with all of their books.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
 // /featured/ works like the same page on I Love Web Games: pick a package, pick your listed book, pay with one button.
@@ -229,7 +231,7 @@ ${PROMO ? `<p class="ft-promo"><strong>${PROMO.label}:</strong> lower prices unt
 <p class="ft-slots">${freeSlots ? `<strong>${freeSlots} of ${FEAT.maxActive}</strong> places free right now. Your place starts within 24 hours, or on the date you pick.` : 'All places are taken. New buyers start as soon as a place frees up, in the order they paid.'}</p>
 ${buy}
 <h2>How your place looks</h2>
-<section class="pv-top"><div class="pv-track">${slide(SPONSORS[0] || GMW, SPONSORS[0] ? 'Sponsored' : 'Example', `${B}/books/${SPONSORS[0] ? SPONSORS[0].slug : GMW.slug}/`)}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
+<div class="ft-look"><section class="pv-top"><div class="pv-track">${slide(SPONSORS[0] || GMW, SPONSORS[0] ? 'Sponsored' : 'Example', `${B}/books/${SPONSORS[0] ? SPONSORS[0].slug : GMW.slug}/`)}</div><nav class="pv-dots" aria-label="Slides"></nav></section></div>
 <h2>What every package includes</h2>
 <div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
 <h2>Who can buy</h2>

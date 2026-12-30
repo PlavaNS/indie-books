@@ -27,6 +27,41 @@
     });
   }
 
+  // header search: live list of matching books (title or author) while typing, as on I Love Web Games
+  const hs = $('.top .search input');
+  if (hs) {
+    const form = hs.closest('form');
+    const box = document.createElement('ul'); box.className = 'hs-list'; box.hidden = true; box.setAttribute('role', 'listbox');
+    form.appendChild(box); hs.setAttribute('role', 'combobox'); hs.setAttribute('aria-expanded', 'false');
+    let rows = null, loading = null, act = -1;
+    const h = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const load = () => loading || (loading = fetch('/search.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+      rows = d.map(([id, title, img, author]) => ({ id, title, img, author, t: title.toLowerCase(), hay: `${title} ${author}`.toLowerCase() }));
+    }).catch(err => { loading = null; console.error('search list', err); }));
+    const close = () => { box.hidden = true; hs.setAttribute('aria-expanded', 'false'); act = -1; };
+    const show = () => {
+      const q = hs.value.trim().toLowerCase();
+      if (q.length < 2 || !rows) return close();
+      const words = q.split(/\s+/);
+      const hits = rows.filter(b => words.every(w => b.hay.includes(w))).sort((a, b) => b.t.startsWith(q) - a.t.startsWith(q)).slice(0, 6);
+      box.innerHTML = hits.map(b => `<li role="option"><a href="/books/${b.id}/"><img src="${h(b.img)}" alt="" width="32" height="48"><span><b>${h(b.title)}</b><small>${h(b.author)}</small></span></a></li>`).join('')
+        + `<li class="hs-all"><a href="${form.getAttribute('action')}?q=${encodeURIComponent(hs.value.trim())}">${hits.length ? 'See all results' : 'No exact match. Search all books'} \u203A</a></li>`;
+      act = -1; box.hidden = false; hs.setAttribute('aria-expanded', 'true');
+    };
+    hs.addEventListener('focus', () => load().then(show));
+    hs.addEventListener('input', () => load().then(show));
+    hs.addEventListener('keydown', e => {
+      const items = [...box.querySelectorAll('li')];
+      if (box.hidden || !items.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (act >= 0) items[act].classList.remove('on');
+        act = (act + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[act].classList.add('on');
+      } else if (e.key === 'Enter' && act >= 0) { e.preventDefault(); location.href = items[act].querySelector('a').href; }
+      else if (e.key === 'Escape') close();
+    });
+    document.addEventListener('click', e => { if (!form.contains(e.target)) close(); });
+  }
+
   // Home top row, Prime Video layout: large cards, dots page through them (Marko 29.12.2026).
   const track = $('.pv-track');
   if (track) {
