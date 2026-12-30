@@ -234,7 +234,7 @@ function bookPage(b, o) {
   <div class="stage">
     <img class="stage-bg" src="${b.img}" alt="" aria-hidden="true" width="200" height="300">
     <div class="stage-ui">
-      <img class="stage-thumb book-thumb" src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="200" height="300" fetchpriority="high">
+      <div class="book3d"><img class="stage-thumb book-thumb" src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="200" height="300" fetchpriority="high"></div>
       <div class="bh-txt">
         <p class="indie-badge">${esc(o.badge)}</p>
         <h1>${esc(b.title)}</h1>
@@ -255,11 +255,11 @@ function bookPage(b, o) {
     <span class="spacer"></span>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
   </div>
 </section>${o.listen || ''}
+<section class="play-next"><h2>Read next</h2><p class="muted">More ${esc(CATS[b.cat] || 'books')} you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>
 <section class="rate" data-vote data-slug="${vs}">
   <div class="rate-score" data-pct${n ? '' : ' hidden'}><b data-pct-n>${n ? Math.round(v.up / n * 100) + '%' : ''}</b><small>liked it · <span data-pct-c>${n} ${n === 1 ? 'vote' : 'votes'}</span></small></div>
   <div class="rate-ask"><span class="rate-q">Did you enjoy this book?</span><button class="btn ghost up" type="button" data-up>${ic('up')} Yes <b>${v.up}</b></button><button class="btn ghost down" type="button" data-down>${ic('down')} No <b>${v.down}</b></button></div>
 </section>
-<section class="play-next"><h2>Read next</h2><p class="muted">More books you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>
 <div class="game-cols">
   <article class="about">
     <h2>About ${esc(b.title)}</h2>
@@ -307,7 +307,7 @@ for (const b of books) {
   bookPage(b, {
     title: `${b.title} by ${b.author}: read free online | ${cfg.name}`, desc: `${about} Free to read online.`.slice(0, 200),
     crumb: [CATS[b.cat], `/c/${b.cat}/`], badge: `${CATS[b.cat]} \u2022 ${year(y)} \u2022 Public domain (US)`, reader: !!t,
-    buttons: t ? `<button class="btn big" type="button" data-read="${B}/read/${b.slug}/">Read free online</button><a class="btn big ghost bh-alt" href="${g}.epub3.images" rel="noopener">Download EPUB</a>` : `<a class="btn big" href="${g}" target="_blank" rel="noopener">Read free at Project Gutenberg</a>`,
+    buttons: t ? `<button class="btn big" type="button" data-read="${B}/read/${b.slug}/">Read free online <span aria-hidden="true">\u2192</span></button><a class="btn big ghost bh-alt" href="${g}.epub3.images" rel="noopener">Download EPUB</a>` : `<a class="btn big" href="${g}" target="_blank" rel="noopener">Read free at Project Gutenberg</a>`,
     about: [about],
     howTitle: 'How to read it',
     how: t ? `Press <strong>Read free online</strong> and the book opens on this page. Your place is saved on your device. For an EPUB or Kindle file, use the <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a> of this book.`
