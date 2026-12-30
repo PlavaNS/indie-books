@@ -11,6 +11,7 @@ document.querySelectorAll('form[data-lead]').forEach(f => f.addEventListener('su
       body: JSON.stringify({ kind: 'brand', package: 'books:' + f.dataset.lead, name: v('name') || 'Reader', email: v('email'), budget_note: note || null, status: 'new', referrer: (document.referrer || '').slice(0, 300) }) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     f.reset(); msg.textContent = f.dataset.ok; msg.classList.add('ok');
+    window.gtag?.('event', 'generate_lead', { kind: f.dataset.lead });
   } catch (err) {
     console.error('lead form', err); msg.textContent = 'That did not go through. Please try again in a minute.'; msg.classList.add('bad');
   }

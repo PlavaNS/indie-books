@@ -19,6 +19,21 @@ const LOGO = `<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient 
 const NAV_LABEL = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure', horror: 'Horror', children: 'Children', ideas: 'Faith' };
 const NAV = [['/', 'Home'], ...Object.keys(CATS).map(k => [`/c/${k}/`, NAV_LABEL[k]]), ['/featured/', 'Promote']];
 const urls = [];
+const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date());
+const ABOUT = JSON.parse(fs.readFileSync('data/about.json', 'utf8'));
+for (const b of books) if (!ABOUT.books[b.id] || !ABOUT.authors[b.author]) throw new Error('missing text in data/about.json: ' + b.title);
+const year = y => y < 0 ? `about ${-y} BC` : y < 1000 ? `about AD ${y}` : String(y);
+const INTRO = {
+  classics: 'The novels and plays people keep returning to, from Jane Austen to Tolstoy and Kafka.',
+  mystery: 'Detective stories from the first age of the genre: Sherlock Holmes, Hercule Poirot, Father Brown and Lord Peter Wimsey.',
+  adventure: 'Treasure, shipwrecks, rivers and escapes.',
+  horror: 'Gothic and weird fiction, from The Monk and Dracula to Lovecraft.',
+  children: 'Stories to read aloud or to read again as an adult.',
+  ideas: 'Short and long works on faith, virtue, freedom and power.' };
+const crumbs = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: cfg.url + path })) });
+const itemList = list => ({ '@type': 'ItemList', itemListElement: list.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.title, url: `${cfg.url}/books/${b.slug}/` })) });
+const authorPath = name => `/authors/${slug(name)}/`;
+const authorLink = name => `<a href="${B}${authorPath(name)}">${esc(name)}</a>`;
 const FEAT = JSON.parse(fs.readFileSync('data/featured.json', 'utf8'));
 const TODAY = new Date().toISOString().slice(0, 10);
 const PROMO = FEAT.promo && FEAT.promo.until >= TODAY ? FEAT.promo : null;
@@ -34,7 +49,7 @@ w.addEventListener('pagehide',go,{once:true});
 function after(){('requestIdleCallback'in w)?w.requestIdleCallback(go,{timeout:1500}):setTimeout(go,600)}
 if(d.readyState==='complete')after();else w.addEventListener('load',function(){setTimeout(after,600)},{once:true});})();</script>
 <script src="https://analytics.ahrefs.com/analytics.js" data-key="${esc(cfg.ahrefsAnalytics)}" async></script>`;
-const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
+const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...(Array.isArray(o) ? { '@graph': o } : o) }).replace(/</g, '\\u003c')}</script>`;
 
 function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og.jpg`, jsonld } = {}) {
   const links = NAV.map(([h, t]) => `<a${h === '/featured/' ? ' class="tn-hot"' : ''} href="${B}${h}">${esc(t)}</a>`).join('');
@@ -67,7 +82,7 @@ ${ANALYTICS}
 <link rel="apple-touch-icon" href="${B}/assets/icon-180.png">
 <link rel="manifest" href="${B}/manifest.webmanifest">${jsonld ? '\n' + ld(jsonld) : ''}
 </head>
-<body${bodyClass ? ` class="${bodyClass}"` : ''}>
+<body class="${XMAS ? 'xmas-hat ' : ''}${bodyClass}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-l"><a class="logo" href="${B}/" aria-label="${esc(cfg.name)}">${LOGO}<span>${esc(cfg.name)}</span></a></div>
@@ -80,11 +95,12 @@ ${ANALYTICS}
 <div class="drawer-bg" data-menu-close hidden></div>
 <aside class="drawer" aria-label="Menu" hidden>
   <div class="drawer-top"><b>Menu</b><button class="icon" type="button" data-menu-close aria-label="Close">&#10005;</button></div>
-  <nav class="drawer-nav">${links}<a href="${B}/all/">All books</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a></nav>
+  <nav class="drawer-nav">${links}<a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/faq/">FAQ</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a></nav>
 </aside>
 <div class="wrap"><main id="main">${body}</main></div>
 <footer class="foot">
-  <p><a href="${B}/all/">All books</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About</a> · <a href="${B}/contact/">Contact</a> · <a href="${B}/privacy/">Privacy</a> · <a href="${B}/terms/">Terms</a> · <a href="${B}/refund-policy/">Refunds</a> · <a href="#" data-consent-open>Cookie settings</a> · <a href="https://ilovewebgames.com" target="_blank" rel="noopener">Free web games: I Love Web Games</a></p>
+  <p><a href="${B}/all/">All books</a> · <a href="${B}/authors/">Authors</a> · <a href="${B}/faq/">FAQ</a> · <a href="${B}/badge/">Badge for authors</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About</a> · <a href="${B}/contact/">Contact</a> · <a href="${B}/privacy/">Privacy</a> · <a href="${B}/terms/">Terms</a> · <a href="${B}/refund-policy/">Refunds</a> · <a href="#" data-consent-open>Cookie settings</a> · <a href="https://ilovewebgames.com" target="_blank" rel="noopener">Free web games: I Love Web Games</a></p>
+  <p class="foot-studio"><a href="https://www.escaperoom.co.rs/" target="_blank" rel="noopener"><img src="${B}/assets/badge-door404.svg" alt="Made by Door 404" width="160" height="56" loading="lazy" decoding="async"></a></p>
   <p class="muted">© ${new Date().getFullYear()} ${esc(cfg.name)} by Door 404. Free classics are public domain in the United States and are read and downloaded from Project Gutenberg. Check the law in your country.</p>
 </footer>
 <div class="consent" hidden data-consent>
@@ -101,6 +117,7 @@ ${ANALYTICS}
   if (path.endsWith('/')) urls.push(cfg.url + path);
 }
 
+const SHARE = `<button class="btn ghost" type="button" data-share>Share</button>`;
 const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" loading="lazy" decoding="async" width="200" height="300"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></a>`;
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:url('${b.img}')" href="${url}" aria-label="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="600" height="900" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p>${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div></div></article>`;
@@ -117,34 +134,67 @@ const bySlug = Object.fromEntries(books.map(b => [b.slug, b]));
 const heroClassics = ['pride-and-prejudice', 'dracula', 'the-adventures-of-sherlock-holmes', 'frankenstein'].map(s => bySlug[s]);
 page('/', `${cfg.name} — Free eBooks and Indie Books`, 'Read free classic eBooks online and discover books by independent authors.',
   `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${[...SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)), slide(GMW, 'Featured book', `${B}/books/${GMW.slug}/`), ...heroClassics.map(b => slide(b, 'Free classic', `${B}/books/${b.slug}/`))].join('')}</div><nav class="pv-dots" aria-label="Slides"></nav></section>`
-  + Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k))).join('') + signup, 'home',
+  + Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k))).join('') + `<section class="text"><h2>Free eBooks and indie books</h2><p>${esc(cfg.name)} has ${books.length} free classic eBooks to read online or download as EPUB and Kindle, with no account. Independent authors can <a href="${B}/submit-book/">list their book for free</a>. Browse <a href="${B}/authors/">authors</a> or read the <a href="${B}/faq/">FAQ</a>.</p></section>` + signup, 'home',
   { jsonld: { '@type': 'WebSite', name: cfg.name, url: `${cfg.url}/`, publisher: { '@type': 'Organization', name: 'Door 404', email: cfg.email }, potentialAction: { '@type': 'SearchAction', target: `${cfg.url}/all/?q={q}`, 'query-input': 'required name=q' } } });
-const bookLd = (b, extra) => ({ '@type': 'Book', name: b.title, author: { '@type': 'Person', name: b.author }, image: `${cfg.url}${b.img}`, url: `${cfg.url}/books/${b.slug}/`, ...extra });
+const bookLd = (b, extra) => ({ '@type': 'Book', name: b.title, author: { '@type': 'Person', name: b.author, url: cfg.url + authorPath(b.author) }, image: `${cfg.url}${b.img}`, url: `${cfg.url}/books/${b.slug}/`, ...extra });
 
 page(`/books/${GMW.slug}/`, `${GMW.title} by ${GMW.author} | ${cfg.name}`, GMW.lead,
-  `<article class="bk-page page"><img src="${GMW.img}" alt="${GMW.title} cover" width="600" height="900"><div><h1>${GMW.title}</h1><p>by ${GMW.author}</p><p>${GMW.lead}</p><div class="bk-buy"><a class="btn big" href="${GMW.url}">eBook $4.99 · Audiobook $9.99 · Bundle $11.99</a>${GMW.amazon.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="noopener" target="_blank">${t}</a>`).join('')}</div></div></article>`, '', { img: GMW.img, jsonld: bookLd(GMW) });
+  `<article class="bk-page page"><img src="${GMW.img}" alt="${GMW.title} cover" width="600" height="900"><div><h1>${GMW.title}</h1><p>by ${authorLink(GMW.author)}</p><p>${GMW.lead}</p><div class="bk-buy"><a class="btn big" href="${GMW.url}">eBook $4.99 · Audiobook $9.99 · Bundle $11.99</a>${GMW.amazon.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="noopener" target="_blank">${t}</a>`).join('')}${SHARE}</div></div></article>`, '', { img: GMW.img, jsonld: [bookLd(GMW, { description: GMW.lead }), crumbs([['Home', '/'], [GMW.title, `/books/${GMW.slug}/`]])] });
 
 for (const b of books) {
-  const g = `https://www.gutenberg.org/ebooks/${b.id}`;
-  page(`/books/${b.slug}/`, `${b.title} by ${b.author} — free eBook | ${cfg.name}`, `Read ${b.title} by ${b.author} free online, or download it as EPUB or Kindle.`,
-    `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="200" height="300"><div><h1>${esc(b.title)}</h1><p>by ${esc(b.author)} · <a href="${B}/c/${b.cat}/">${esc(CATS[b.cat])}</a></p><p>A free public domain eBook. Read it in your browser or download it to your reader.</p><div class="bk-buy"><a class="btn big" href="${g}.html.images" rel="noopener" target="_blank">Read online</a><a class="btn ghost" href="${g}.epub3.images">Download EPUB</a><a class="btn ghost" href="${g}.kf8.images">Kindle</a></div><p><a href="${g}" rel="noopener" target="_blank">Source: Project Gutenberg</a></p></div></article>` + row('More like this', `${B}/c/${b.cat}/`, books.filter(x => x.cat === b.cat && x !== b)), 'home', { img: b.img, jsonld: bookLd(b, { isAccessibleForFree: true }) });
+  const g = `https://www.gutenberg.org/ebooks/${b.id}`, { about, year: y } = ABOUT.books[b.id];
+  const more = books.filter(x => x.author === b.author && x !== b);
+  page(`/books/${b.slug}/`, `${b.title} by ${b.author}: read free online | ${cfg.name}`, `${about} Free to read online or download as EPUB or Kindle.`.slice(0, 200),
+    `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="200" height="300"><div><h1>${esc(b.title)}</h1><p>by ${authorLink(b.author)} · <a href="${B}/c/${b.cat}/">${esc(CATS[b.cat])}</a> · first published ${year(y)}</p><p>${esc(about)}</p><div class="bk-buy"><a class="btn big" href="${g}.html.images" rel="noopener" target="_blank">Read online</a><a class="btn ghost" href="${g}.epub3.images">Download EPUB</a><a class="btn ghost" href="${g}.kf8.images">Kindle</a>${SHARE}</div><p>Free, no account needed. Public domain in the United States; check the law in your country. <a href="${g}" rel="noopener" target="_blank">Source: Project Gutenberg</a></p></div></article>`
+    + (more.length ? row(`More by ${b.author}`, `${B}${authorPath(b.author)}`, more) : '')
+    + row('More like this', `${B}/c/${b.cat}/`, books.filter(x => x.cat === b.cat && x !== b)), 'home',
+    { img: b.img, jsonld: [bookLd(b, { description: about, inLanguage: 'en', isAccessibleForFree: true, ...(y > 1000 ? { datePublished: String(y) } : {}) }), crumbs([['Home', '/'], [CATS[b.cat], `/c/${b.cat}/`], [b.title, `/books/${b.slug}/`]])] });
 }
 
-for (const [k, v] of Object.entries(CATS)) page(`/c/${k}/`, `Free ${v} eBooks | ${cfg.name}`, `Free ${v.toLowerCase()} eBooks to read online or download.`, `<div class="page"><h1>${esc(v)}</h1><div class="grid">${books.filter(b => b.cat === k).map(card).join('')}</div></div>`);
+// one page per author: classics, our own book and every submitted or sponsored author
+const listed = [...books, GMW, ...SPONSORS];
+const names = [...new Set(listed.map(b => b.author))].sort((a, b) => a.localeCompare(b));
+for (const name of names) {
+  const list = listed.filter(b => b.author === name), info = ABOUT.authors[name] || { years: '', bio: '' };
+  page(authorPath(name), `${name}: books | ${cfg.name}`, info.bio || `Books by ${name} on ${cfg.name}.`,
+    `<div class="page"><h1>${esc(name)}</h1>${info.years ? `<p class="muted">${info.years}</p>` : ''}${info.bio ? `<p>${esc(info.bio)}</p>` : ''}<div class="grid">${list.map(card).join('')}</div><p>${SHARE}${list.some(b => !ABOUT.books[b.id]) ? ` <a href="${B}/badge/">Get the badge for your website</a>` : ''}</p></div>`, '',
+    { img: list[0].img, jsonld: [{ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name, ...(info.bio ? { description: info.bio } : {}), url: cfg.url + authorPath(name) } }, crumbs([['Home', '/'], ['Authors', '/authors/'], [name, authorPath(name)]])] });
+}
+page('/authors/', `Authors | ${cfg.name}`, 'All authors on I Love All Books, from Jane Austen to new independent writers.',
+  `<article class="text page"><h1>Authors</h1><ul>${names.map(n => `<li>${authorLink(n)}</li>`).join('')}</ul></article>`);
+
+for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.cat === k);
+  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page"><h1>${esc(v)}</h1><p>${INTRO[k]}</p><div class="grid">${list.map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
 
 page('/all/', `All free eBooks | ${cfg.name}`, `All ${books.length} free eBooks on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${books.map(card).join('')}</div><p id="none" hidden>No book matches your search.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim().toLowerCase();if(!q)return;var n=0;document.querySelectorAll('.page .bk').forEach(function(c){var hit=c.querySelector('img').alt.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
-page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. We check every book before it goes on the site and reply by email.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
+page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. We check every book before it goes on the site and reply by email. Every listed author gets an author page with all of their books.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
 const full = SPONSORS.length >= FEAT.maxActive;
 const pkgs = FEAT.packages.map(k => `<div class="pkg"><h2>${k.name}</h2><p class="pkg-p">${PROMO ? `<s>${k.price}</s> <strong>${k.promoPrice}</strong>` : `<strong>${k.price}</strong>`} <small>/ ${k.days} days</small></p><ul><li>A large slide with your cover in the top banner for ${k.days} days, shown first and labelled Sponsored</li><li>Your own book page with your buy links</li><li>One payment, no subscription</li></ul>${full ? '<p>All places are taken right now.</p>' : `<a class="btn big" href="${PROMO ? k.promoLink : k.link}" rel="noopener" target="_blank">Pay with PayPal or card</a>`}</div>`).join('');
 page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><h1>Feature your book</h1>${PROMO ? `<p><strong>${PROMO.label}:</strong> lower prices until 6 January 2027.</p>` : ''}<p>${FEAT.maxActive - SPONSORS.length} of ${FEAT.maxActive} places are free. We are a new site, so we do not promise a number of views or sales.</p><div class="pkgs">${pkgs}</div><p>See <a href="${B}/refund-policy/">refunds</a> and <a href="${B}/terms/">terms</a>.</p><h2 id="details">After you pay, send us your book</h2>${leadForm('featured', 'Send my book', 'Thank you! We will reply by email.')}</article>`);
 for (const b of SPONSORS) page(`/books/${b.slug}/`, `${b.title} by ${b.author} | ${cfg.name}`, b.lead,
-  `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="600" height="900"><div><p>Sponsored</p><h1>${esc(b.title)}</h1><p>by ${esc(b.author)}</p><p>${esc(b.lead)}</p><div class="bk-buy">${b.buy.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="sponsored noopener" target="_blank">${esc(t)}</a>`).join('')}</div></div></article>`);
+  `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="600" height="900"><div><p>Sponsored</p><h1>${esc(b.title)}</h1><p>by ${authorLink(b.author)}</p><p>${esc(b.lead)}</p><div class="bk-buy">${b.buy.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="sponsored noopener" target="_blank">${esc(t)}</a>`).join('')}</div></div></article>`);
 const mail = `<a href="mailto:${cfg.email}">${cfg.email}</a>`;
 const textPage = (path, title, desc, html) => page(path, `${title} | ${cfg.name}`, desc, `<article class="text page"><h1>${title}</h1>${html}</article>`);
 textPage('/about/', 'About', `About ${cfg.name}.`, `<p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by Door 404 from Novi Sad, Serbia, the publisher of God, Man, and Woman.</p>
 <h2>Readers</h2><p>The classics are free. You read them online or download them as EPUB or Kindle files from Project Gutenberg. No account is needed.</p>
 <h2>Authors</h2><p><a href="${B}/submit-book/">Submitting your book</a> is free. We check every book before it goes on the site. You keep all rights, and your buy buttons lead to your own store.</p>`);
+const FAQ = [
+  ['Are the books really free?', `Yes. The classics on ${cfg.name} are free to read and download, with no account and no payment.`],
+  ['Is it legal to download them?', 'The classics are public domain in the United States and come from Project Gutenberg. Copyright rules differ between countries, so check the law where you live.'],
+  ['Which formats can I download?', 'You can read in the browser, or download EPUB (most readers and phones) or a Kindle file.'],
+  ['How do I read an EPUB on my phone?', 'On iPhone and iPad open the file with Apple Books. On Android use Google Play Books or another EPUB reader.'],
+  ['I wrote a book. How do I get it listed?', 'Send it through the Submit your book form. Listing is free, we check every book, and you keep all rights. Buy buttons lead to your own store.'],
+  ['What does a paid place give me?', 'A slide with your cover at the top of the home page, labelled Sponsored, and a page with your buy links, for 7 or 30 days. We do not promise views or sales.'],
+  ['Who runs the site?', 'Door 404 from Novi Sad, Serbia, the publisher of God, Man, and Woman.']];
+page('/faq/', `FAQ | ${cfg.name}`, 'Questions about free eBooks, formats and listing your book.', `<article class="text page"><h1>Questions and answers</h1>${FAQ.map(([q, a]) => `<h2>${q}</h2><p>${a}</p>`).join('')}</article>`, '',
+  { jsonld: { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } });
+const BADGE = `<a href="${cfg.url}/" target="_blank" rel="noopener"><img src="${cfg.url}/assets/featured-badge.svg" alt="Featured on ${cfg.name}" width="230" height="56"></a>`;
+textPage('/badge/', 'Badge for authors', 'A free badge for authors whose book is listed on I Love All Books.', `<p>Is your book listed here? Put this badge on your website. Readers who click it find free books and yours among them.</p>
+<p class="bdg-prev"><img src="${B}/assets/featured-badge.svg" alt="Featured on ${esc(cfg.name)}" width="230" height="56"></p>
+<pre class="bdg-code"><code>${esc(BADGE)}</code></pre>
+<p><button class="btn" type="button" data-copy>Copy code</button></p>
+<p>To send visitors straight to your author page, replace the address in <b>href</b> with the address of that page. Not listed yet? <a href="${B}/submit-book/">Submit your book for free</a>.</p>`);
 textPage('/contact/', 'Contact', `Contact ${cfg.name}.`, `<p>Email us at ${mail}. We answer questions from readers and authors, corrections and removal requests.</p>`);
 textPage('/privacy/', 'Privacy Policy', 'What we store and why.', `<p class="muted">Last updated: 30 December 2026</p>
 <p>${esc(cfg.name)} is run by Door 404, Novi Sad, Serbia. Contact: ${mail}.</p>
@@ -163,5 +213,23 @@ textPage('/refund-policy/', 'Refund Policy', 'Refunds for paid places.', `<p cla
 page('/404.html', `Page not found | ${cfg.name}`, 'Page not found.', `<div class="page"><h1>Page not found</h1><p><a href="${B}/">Back to the home page</a></p></div>`);
 
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${u}</loc></url>`).join('')}</urlset>`);
+// llms.txt: a plain summary for AI assistants and AI search (llmstxt.org)
+fs.writeFileSync('dist/llms.txt', `# ${cfg.name}
+
+> Free classic eBooks to read online or download (EPUB, Kindle) and a free listing for independent authors. Run by Door 404, Novi Sad, Serbia. Contact: ${cfg.email}
+
+Classics are public domain in the United States and are served from Project Gutenberg. No account is needed.
+
+## Pages
+- [All books](${cfg.url}/all/)
+- [Authors](${cfg.url}/authors/)
+- [FAQ](${cfg.url}/faq/)
+- [Submit your book (free)](${cfg.url}/submit-book/)
+- [Feature your book (paid, labelled Sponsored)](${cfg.url}/featured/)
+
+## Featured book
+- [${GMW.title} by ${GMW.author}](${cfg.url}/books/${GMW.slug}/): ${GMW.lead}
+${Object.entries(CATS).map(([k, v]) => `\n## ${v}\n` + books.filter(b => b.cat === k).map(b => `- [${b.title} by ${b.author}](${cfg.url}/books/${b.slug}/): ${ABOUT.books[b.id].about}`).join('\n')).join('\n')}
+`);
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${cfg.url}/sitemap.xml\n`);
 console.log(`built ${books.length + 1} books, ${urls.length} pages`);

@@ -1,0 +1,442 @@
+{
+ "books": {
+  "1342": {
+   "year": 1813,
+   "about": "Elizabeth Bennet misjudges the proud Mr. Darcy, and he misjudges her family. A sharp comedy about money, marriage and second thoughts."
+  },
+  "84": {
+   "year": 1818,
+   "about": "Victor Frankenstein builds a living being and then abandons it. The creature's search for company turns into revenge."
+  },
+  "2701": {
+   "year": 1851,
+   "about": "Ishmael joins a whaling voyage and finds that Captain Ahab cares about only one thing: killing the white whale that took his leg."
+  },
+  "1513": {
+   "year": 1597,
+   "about": "Two young people from feuding families in Verona fall in love and marry in secret. Shakespeare's best known tragedy."
+  },
+  "1260": {
+   "year": 1847,
+   "about": "An orphan becomes a governess at Thornfield Hall, falls for her employer and discovers what he has been hiding upstairs."
+  },
+  "174": {
+   "year": 1890,
+   "about": "A young man stays beautiful while his portrait ages and records every cruelty he commits."
+  },
+  "64317": {
+   "year": 1925,
+   "about": "Nick Carraway watches his rich neighbour Jay Gatsby chase a lost love across one summer on Long Island."
+  },
+  "98": {
+   "year": 1859,
+   "about": "London and Paris during the French Revolution, where a debt of love is paid at the guillotine."
+  },
+  "2554": {
+   "year": 1866,
+   "about": "A poor student in St. Petersburg commits a murder he believes he can justify, then has to live with it."
+  },
+  "145": {
+   "year": 1871,
+   "about": "The hopes and mistakes of a whole English town, seen through the marriages of Dorothea Brooke and Dr. Lydgate."
+  },
+  "2641": {
+   "year": 1908,
+   "about": "On holiday in Florence, Lucy Honeychurch meets a young man who does not fit the life planned for her."
+  },
+  "158": {
+   "year": 1815,
+   "about": "Emma Woodhouse enjoys arranging other people's romances and is slow to notice her own."
+  },
+  "2600": {
+   "year": 1869,
+   "about": "Several Russian families live, love and fight through the Napoleonic wars."
+  },
+  "5200": {
+   "year": 1915,
+   "about": "Gregor Samsa wakes up as a giant insect, and his family has to decide what he is to them now."
+  },
+  "1661": {
+   "year": 1892,
+   "about": "Twelve short cases for Holmes and Watson, including A Scandal in Bohemia and The Speckled Band."
+  },
+  "244": {
+   "year": 1887,
+   "about": "The first Sherlock Holmes novel: Watson meets Holmes, and a body is found in an empty London house."
+  },
+  "2852": {
+   "year": 1902,
+   "about": "A family legend of a monstrous dog follows the heir of Baskerville Hall onto the moor."
+  },
+  "69087": {
+   "year": 1926,
+   "about": "Hercule Poirot comes out of retirement when a wealthy man is found stabbed in his study. Famous for its ending."
+  },
+  "863": {
+   "year": 1920,
+   "about": "Christie's first novel and Poirot's first case: a poisoning at a country house during the First World War."
+  },
+  "58866": {
+   "year": 1923,
+   "about": "A millionaire asks Poirot for help, but is found dead on a golf course in France before they can meet."
+  },
+  "1155": {
+   "year": 1922,
+   "about": "Tommy and Tuppence, young and short of money, stumble into a hunt for missing secret papers."
+  },
+  "61262": {
+   "year": 1924,
+   "about": "A collection of short mysteries solved by Poirot, told by his friend Captain Hastings."
+  },
+  "204": {
+   "year": 1911,
+   "about": "A small, mild priest solves crimes because he understands how sinners think."
+  },
+  "58820": {
+   "year": 1923,
+   "about": "A body wearing only a pair of glasses turns up in a bathtub, and Lord Peter Wimsey investigates."
+  },
+  "1184": {
+   "year": 1844,
+   "about": "Betrayed and locked away for years, Edmond Dantès escapes, finds a treasure and returns for those who ruined him."
+  },
+  "120": {
+   "year": 1883,
+   "about": "Young Jim Hawkins finds a map, sails for buried gold and learns what Long John Silver is really after."
+  },
+  "74": {
+   "year": 1876,
+   "about": "A boy on the Mississippi skips school, plays pirate and witnesses a murder in a graveyard."
+  },
+  "76": {
+   "year": 1884,
+   "about": "Huck and Jim, who has escaped slavery, travel down the Mississippi on a raft."
+  },
+  "55": {
+   "year": 1900,
+   "about": "A cyclone carries Dorothy from Kansas to Oz, where she follows the yellow brick road to find a way home."
+  },
+  "1695": {
+   "year": 1908,
+   "about": "A poet turned detective joins a secret council of anarchists whose members are named after days of the week."
+  },
+  "393": {
+   "year": 1908,
+   "about": "Two children are shipwrecked on a Pacific island and grow up there alone."
+  },
+  "308": {
+   "year": 1889,
+   "about": "Three friends and a dog take a boating holiday on the Thames, and almost nothing goes to plan."
+  },
+  "345": {
+   "year": 1897,
+   "about": "A Transylvanian count moves to England, and a small group of friends sets out to stop him. Told in letters and diaries."
+  },
+  "43": {
+   "year": 1886,
+   "about": "A London lawyer investigates the link between the respected Dr. Jekyll and the violent Mr. Hyde."
+  },
+  "175": {
+   "year": 1910,
+   "about": "A hidden figure haunts the Paris Opera and becomes obsessed with the young singer Christine."
+  },
+  "209": {
+   "year": 1898,
+   "about": "A governess believes two ghosts are reaching for the children in her care. The reader is left to decide."
+  },
+  "10007": {
+   "year": 1872,
+   "about": "A lonely young woman welcomes a charming guest, who turns out to be a vampire. Published before Dracula."
+  },
+  "8492": {
+   "year": 1895,
+   "about": "Linked strange tales in which a forbidden play drives its readers to madness."
+  },
+  "68283": {
+   "year": 1928,
+   "about": "Notes left by a dead professor point to an ancient being sleeping under the sea."
+  },
+  "70652": {
+   "year": 1936,
+   "about": "An Antarctic expedition finds the ruins of a city far older than humanity."
+  },
+  "601": {
+   "year": 1796,
+   "about": "A celebrated Spanish monk falls into temptation and crime. A founding Gothic shocker."
+  },
+  "11": {
+   "year": 1865,
+   "about": "Alice follows a White Rabbit down a hole into a world where logic runs backwards."
+  },
+  "37106": {
+   "year": 1868,
+   "about": "Four March sisters grow up, quarrel and find their own paths while their father is away at war."
+  },
+  "45": {
+   "year": 1908,
+   "about": "A talkative red-haired orphan arrives at Green Gables, where the family had asked for a boy."
+  },
+  "113": {
+   "year": 1911,
+   "about": "A spoiled, lonely girl finds a locked garden on the Yorkshire moors and brings it back to life."
+  },
+  "16": {
+   "year": 1911,
+   "about": "Peter Pan takes Wendy and her brothers to Neverland, where children never have to grow up."
+  },
+  "2591": {
+   "year": 1812,
+   "about": "Folk tales collected by the Brothers Grimm, including Hansel and Gretel, Snow White and Rumpelstiltskin."
+  },
+  "236": {
+   "year": 1894,
+   "about": "Stories of Mowgli, a boy raised by wolves, and of other animals, including Rikki-tikki-tavi."
+  },
+  "289": {
+   "year": 1908,
+   "about": "Mole, Rat and Badger try to keep their friend Toad and his motor cars out of trouble."
+  },
+  "67098": {
+   "year": 1926,
+   "about": "Gentle stories of a bear, a boy called Christopher Robin and their friends in the Hundred Acre Wood."
+  },
+  "46": {
+   "year": 1843,
+   "about": "Three spirits show the miser Scrooge his past, present and future on one Christmas Eve."
+  },
+  "3296": {
+   "year": 400,
+   "about": "Augustine tells God the story of his restless youth and his conversion. One of the first great autobiographies."
+  },
+  "2680": {
+   "year": 180,
+   "about": "Private notes of a Roman emperor on duty, patience and how to stay calm."
+  },
+  "1497": {
+   "year": -375,
+   "about": "Socrates and his friends ask what justice is and imagine a city built on it."
+  },
+  "45109": {
+   "year": 125,
+   "about": "A short handbook of Stoic advice: work on what is in your control and let go of the rest."
+  },
+  "8438": {
+   "year": -340,
+   "about": "Aristotle asks what a good life is and how good habits build character."
+  },
+  "205": {
+   "year": 1854,
+   "about": "Thoreau describes two years of simple living in a cabin by Walden Pond."
+  },
+  "34901": {
+   "year": 1859,
+   "about": "Mill argues that society may limit a person's freedom only to prevent harm to others."
+  },
+  "1232": {
+   "year": 1532,
+   "about": "Blunt advice to rulers on how power is won and kept."
+  },
+  "4363": {
+   "year": 1886,
+   "about": "Nietzsche attacks the assumptions behind philosophy and morality in short, provocative sections."
+  }
+ },
+ "authors": {
+  "Jane Austen": {
+   "years": "1775–1817",
+   "bio": "English novelist known for witty stories of courtship and class in Regency England."
+  },
+  "Mary Shelley": {
+   "years": "1797–1851",
+   "bio": "English writer who began Frankenstein at eighteen; it is often called the first science fiction novel."
+  },
+  "Herman Melville": {
+   "years": "1819–1891",
+   "bio": "American novelist and former sailor whose sea voyages fed his fiction."
+  },
+  "William Shakespeare": {
+   "years": "1564–1616",
+   "bio": "English playwright and poet from Stratford-upon-Avon."
+  },
+  "Charlotte Brontë": {
+   "years": "1816–1855",
+   "bio": "English novelist, the eldest of the three Brontë sisters who grew to adulthood."
+  },
+  "Oscar Wilde": {
+   "years": "1854–1900",
+   "bio": "Irish playwright, poet and wit of late Victorian London."
+  },
+  "F. Scott Fitzgerald": {
+   "years": "1896–1940",
+   "bio": "American novelist who wrote about the Jazz Age of the 1920s."
+  },
+  "Charles Dickens": {
+   "years": "1812–1870",
+   "bio": "English novelist whose serialised stories drew attention to poverty in Victorian Britain."
+  },
+  "Fyodor Dostoyevsky": {
+   "years": "1821–1881",
+   "bio": "Russian novelist who explored guilt, faith and freedom."
+  },
+  "George Eliot": {
+   "years": "1819–1880",
+   "bio": "Pen name of Mary Ann Evans, English novelist of provincial life."
+  },
+  "E. M. Forster": {
+   "years": "1879–1970",
+   "bio": "English novelist who wrote about class and connection between people."
+  },
+  "Leo Tolstoy": {
+   "years": "1828–1910",
+   "bio": "Russian novelist and moral thinker."
+  },
+  "Franz Kafka": {
+   "years": "1883–1924",
+   "bio": "Writer from Prague who wrote in German; most of his work appeared after his death."
+  },
+  "Arthur Conan Doyle": {
+   "years": "1859–1930",
+   "bio": "Scottish doctor and writer who created Sherlock Holmes."
+  },
+  "Agatha Christie": {
+   "years": "1890–1976",
+   "bio": "English crime writer who created Hercule Poirot and Miss Marple."
+  },
+  "G. K. Chesterton": {
+   "years": "1874–1936",
+   "bio": "English writer and critic, creator of the priest detective Father Brown."
+  },
+  "Dorothy L. Sayers": {
+   "years": "1893–1957",
+   "bio": "English crime writer who created Lord Peter Wimsey."
+  },
+  "Alexandre Dumas": {
+   "years": "1802–1870",
+   "bio": "French author of The Three Musketeers and The Count of Monte Cristo."
+  },
+  "Robert Louis Stevenson": {
+   "years": "1850–1894",
+   "bio": "Scottish writer of adventure and Gothic fiction."
+  },
+  "Mark Twain": {
+   "years": "1835–1910",
+   "bio": "Pen name of Samuel Clemens, American humorist and novelist."
+  },
+  "L. Frank Baum": {
+   "years": "1856–1919",
+   "bio": "American author of the Oz books."
+  },
+  "H. De Vere Stacpoole": {
+   "years": "1863–1951",
+   "bio": "Irish writer and ship's doctor known for South Seas romances."
+  },
+  "Jerome K. Jerome": {
+   "years": "1859–1927",
+   "bio": "English humorist best known for Three Men in a Boat."
+  },
+  "Bram Stoker": {
+   "years": "1847–1912",
+   "bio": "Irish author and theatre manager who wrote Dracula."
+  },
+  "Gaston Leroux": {
+   "years": "1868–1927",
+   "bio": "French journalist and author of mystery and Gothic novels."
+  },
+  "Henry James": {
+   "years": "1843–1916",
+   "bio": "American-born novelist who spent most of his life in England."
+  },
+  "Joseph Sheridan Le Fanu": {
+   "years": "1814–1873",
+   "bio": "Irish writer of ghost stories and mysteries."
+  },
+  "Robert W. Chambers": {
+   "years": "1865–1933",
+   "bio": "American author whose early weird tales influenced later horror writers."
+  },
+  "H. P. Lovecraft": {
+   "years": "1890–1937",
+   "bio": "American writer of cosmic horror."
+  },
+  "M. G. Lewis": {
+   "years": "1775–1818",
+   "bio": "English novelist and playwright who wrote The Monk as a young man."
+  },
+  "Lewis Carroll": {
+   "years": "1832–1898",
+   "bio": "Pen name of Charles Dodgson, English mathematician and writer."
+  },
+  "Louisa May Alcott": {
+   "years": "1832–1888",
+   "bio": "American novelist who drew Little Women from her own family."
+  },
+  "L. M. Montgomery": {
+   "years": "1874–1942",
+   "bio": "Canadian author who set her best known books on Prince Edward Island."
+  },
+  "Frances Hodgson Burnett": {
+   "years": "1849–1924",
+   "bio": "British-born American author of novels for children and adults."
+  },
+  "J. M. Barrie": {
+   "years": "1860–1937",
+   "bio": "Scottish playwright and novelist who created Peter Pan."
+  },
+  "Brothers Grimm": {
+   "years": "1785–1863",
+   "bio": "Jacob and Wilhelm Grimm, German scholars who collected folk tales."
+  },
+  "Rudyard Kipling": {
+   "years": "1865–1936",
+   "bio": "English writer born in India, winner of the Nobel Prize in Literature."
+  },
+  "Kenneth Grahame": {
+   "years": "1859–1932",
+   "bio": "Scottish-born writer who worked at the Bank of England."
+  },
+  "A. A. Milne": {
+   "years": "1882–1956",
+   "bio": "English author and playwright who created Winnie-the-Pooh."
+  },
+  "Augustine of Hippo": {
+   "years": "354–430",
+   "bio": "Bishop in Roman North Africa and one of the most influential Christian thinkers."
+  },
+  "Marcus Aurelius": {
+   "years": "121–180",
+   "bio": "Roman emperor and Stoic philosopher."
+  },
+  "Plato": {
+   "years": "c. 428–348 BC",
+   "bio": "Greek philosopher, student of Socrates and founder of the Academy."
+  },
+  "Epictetus": {
+   "years": "c. 50–135",
+   "bio": "Stoic teacher who was born into slavery."
+  },
+  "Aristotle": {
+   "years": "384–322 BC",
+   "bio": "Greek philosopher, student of Plato."
+  },
+  "Henry David Thoreau": {
+   "years": "1817–1862",
+   "bio": "American essayist and naturalist."
+  },
+  "John Stuart Mill": {
+   "years": "1806–1873",
+   "bio": "English philosopher and economist."
+  },
+  "Niccolò Machiavelli": {
+   "years": "1469–1527",
+   "bio": "Florentine diplomat and political writer."
+  },
+  "Friedrich Nietzsche": {
+   "years": "1844–1900",
+   "bio": "German philosopher."
+  },
+  "Mark Faithborne": {
+   "years": "",
+   "bio": "Author of God, Man, and Woman, a Christian guide to dating, marriage and family. Mark Faithborne is a pen name."
+  }
+ }
+}

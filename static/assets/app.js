@@ -135,3 +135,19 @@ document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => 
   box.querySelector('[data-consent-reject]').addEventListener('click', () => set('essential'));
   document.querySelectorAll('[data-consent-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); box.hidden = false; }));
 })();
+
+// share and copy buttons, and Google Analytics events for the actions that matter
+document.addEventListener('click', async e => {
+  const share = e.target.closest('[data-share]'), copy = e.target.closest('[data-copy]'), a = e.target.closest('a[href]');
+  const track = (name, data) => window.gtag && window.gtag('event', name, data);
+  if (share) {
+    track('share', { page: location.pathname });
+    if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch (err) {} }
+    else { await navigator.clipboard.writeText(location.href); share.textContent = 'Link copied'; }
+  }
+  if (copy) { await navigator.clipboard.writeText(document.querySelector('.bdg-code code').textContent); copy.textContent = 'Copied'; }
+  if (!a) return;
+  if (a.href.includes('paypal.com')) track('begin_checkout', { link: a.href });
+  else if (a.href.includes('gutenberg.org/ebooks/')) track('book_open', { link: a.href });
+  else if (/amazon\.com|godmanandwoman\.com/.test(a.href)) track('buy_click', { link: a.href });
+});
