@@ -169,9 +169,77 @@ for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.ca
 page('/all/', `All free eBooks | ${cfg.name}`, `All ${books.length} free eBooks on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${books.map(card).join('')}</div><p id="none" hidden>No book matches your search.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim().toLowerCase();if(!q)return;var n=0;document.querySelectorAll('.page .bk').forEach(function(c){var hit=c.querySelector('img').alt.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. We check every book before it goes on the site and reply by email. Every listed author gets an author page with all of their books.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
-const full = SPONSORS.length >= FEAT.maxActive;
-const pkgs = FEAT.packages.map(k => `<div class="pkg"><h2>${k.name}</h2><p class="pkg-p">${PROMO ? `<s>${k.price}</s> <strong>${k.promoPrice}</strong>` : `<strong>${k.price}</strong>`} <small>/ ${k.days} days</small></p><ul><li>A large slide with your cover in the top banner for ${k.days} days, shown first and labelled Sponsored</li><li>Your own book page with your buy links</li><li>One payment, no subscription</li></ul>${full ? '<p>All places are taken right now.</p>' : `<a class="btn big" href="${PROMO ? k.promoLink : k.link}" rel="noopener" target="_blank">Pay with PayPal or card</a>`}</div>`).join('');
-page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><h1>Feature your book</h1>${PROMO ? `<p><strong>${PROMO.label}:</strong> lower prices until 6 January 2027.</p>` : ''}<p>${FEAT.maxActive - SPONSORS.length} of ${FEAT.maxActive} places are free. We are a new site, so we do not promise a number of views or sales.</p><div class="pkgs">${pkgs}</div><p>See <a href="${B}/refund-policy/">refunds</a> and <a href="${B}/terms/">terms</a>.</p><h2 id="details">After you pay, send us your book</h2>${leadForm('featured', 'Send my book', 'Thank you! We will reply by email.')}</article>`);
+// /featured/ works like the same page on I Love Web Games: pick a package, pick your listed book, pay with one button.
+const freeSlots = Math.max(0, FEAT.maxActive - SPONSORS.length);
+const INDIE = [GMW, ...SPONSORS].map(b => ({ slug: b.slug || slug(b.title), title: b.title, author: b.author, img: b.img }));
+const PKGS = FEAT.packages.map(k => ({ ...k, now: PROMO ? k.promoPrice : k.price, pay: PROMO ? k.promoLink : k.link,
+  items: [`A large slide with your cover in the top banner for ${k.days} days`, 'Labelled Sponsored and shown first', 'Your own book page with your buy links'] }));
+const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
+const pkgCards = PKGS.map((k, i) => `<label class="ft-pkg"><input type="radio" name="ft-pkg" value="${k.id}"${i === 0 ? ' checked' : ''}><span class="ft-pkg-in"><b class="ft-pkg-n">${k.name}</b><span class="ft-pkg-p">${PROMO ? `<s>${k.price}</s> ` : ''}<strong>${k.now}</strong> <small>/ ${k.days} days</small></span><ul>${k.items.map(t => `<li>${t}</li>`).join('')}</ul></span></label>`).join('');
+const buy = `<div class="ft-buy" id="ft-buy">
+<p class="ft-step"><strong>1. Pick a package</strong></p>
+<div class="ft-pkgs">${pkgCards}</div>
+<p class="ft-step"><strong>2. Pick your book</strong></p>
+<div class="ft-combo"><input id="ft-find" type="search" placeholder="Type your book or name, or pick from the list" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ft-list" aria-label="Find your book">
+<ul class="ft-list" id="ft-list" role="listbox" hidden>${INDIE.map(b => `<li role="option" data-v="${b.slug}" data-n="${esc(b.title)}" data-s="${esc((b.title + ' ' + b.author).toLowerCase())}"><img src="${b.img}" alt="" width="48" height="36" loading="lazy" decoding="async"><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></span></li>`).join('')}<li class="ft-none" hidden>No listed book matches. Not listed? <a href="${B}/submit-book/">Submit it for free first</a>.</li></ul></div>
+<button class="btn big" id="ft-pay" type="button">Pay with PayPal or card</button>
+<p class="muted small" id="ft-msg">One-time payment, no subscription. Secure checkout by PayPal, card accepted without an account.</p>
+</div>
+<script>
+(function(){
+  var P=${json(Object.fromEntries(PKGS.map(k => [k.id, { n: k.name, p: k.now, l: k.pay }])))}, mail=${json(cfg.email)};
+  var box=document.getElementById('ft-buy'), msg=document.getElementById('ft-msg'), pay=document.getElementById('ft-pay'), find=document.getElementById('ft-find'), list=document.getElementById('ft-list');
+  var items=[].slice.call(list.querySelectorAll('li[data-v]')), none=list.querySelector('.ft-none'), msg0=msg.textContent, chosen=null, act=-1;
+  function pk(){ return P[box.querySelector('input[name=ft-pkg]:checked').value]; }
+  function label(){ pay.textContent='Pay '+pk().p+' with PayPal or card'; }
+  box.addEventListener('change', label); label();
+  function vis(){ return items.filter(function(li){ return !li.hidden; }); }
+  function open(o){ list.hidden=!o; find.setAttribute('aria-expanded', o?'true':'false'); }
+  function filt(){ var q=chosen?'':find.value.trim().toLowerCase(); items.forEach(function(li){ li.hidden=!!q && li.dataset.s.indexOf(q)<0; li.classList.remove('on'); }); none.hidden=vis().length>0; act=-1; open(true); }
+  function pick(li){ chosen=li.dataset.n; find.value=chosen; open(false); msg.textContent=msg0; }
+  find.addEventListener('focus', filt);
+  find.addEventListener('input', function(){ chosen=null; filt(); });
+  find.addEventListener('keydown', function(e){
+    var v=vis();
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(list.hidden) filt(); v=vis(); if(!v.length) return; if(v[act]) v[act].classList.remove('on'); act=(act+(e.key==='ArrowDown'?1:-1)+v.length)%v.length; v[act].classList.add('on'); v[act].scrollIntoView({block:'nearest'}); }
+    else if(e.key==='Enter'){ if(!list.hidden&&v.length){ e.preventDefault(); pick(v[act>=0?act:0]); } }
+    else if(e.key==='Escape') open(false);
+  });
+  list.addEventListener('mousedown', function(e){ var li=e.target.closest('li[data-v]'); if(li){ e.preventDefault(); pick(li); } });
+  document.addEventListener('click', function(e){ if(!e.target.closest('.ft-combo')) open(false); });
+  pay.addEventListener('click', function(){
+    if(!chosen){ msg.textContent='Choose your book first. Not listed? Submit it for free first.'; return; }
+    var k=pk();
+    if(window.gtag) window.gtag('event','begin_checkout',{link:k.l});
+    window.open(k.l,'_blank','noopener');
+    msg.innerHTML='PayPal opened in a new tab. After paying, reply to the PayPal receipt or <a href="mailto:'+mail+'?subject='+encodeURIComponent(k.n+': '+chosen)+'">email us</a> with <strong></strong> so we know which book it is.';
+    msg.querySelector('strong').textContent=chosen;
+  });
+})();
+</script>`;
+const tile = (ico, title, text) => `<div class="dev-tile" data-ico="${ico}"><b>${title}</b><span>${text}</span></div>`;
+const askQ = [
+  ['Do I need a PayPal account?', 'No. The PayPal page also takes a debit or credit card without an account.'],
+  ['How do you know which book I paid for?', `Reply to the PayPal receipt or email ${cfg.email} with the title.`],
+  ['Can I pick the start date?', 'Yes. Write the date in your email. Without a date, the place starts within 24 hours of payment.'],
+  ['What about refunds?', 'Each package is a one-time payment. If we cannot run your place, you get a full refund, and you can ask for a refund within 14 days of purchase.']];
+page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><h1>Feature your book</h1>
+<p>Already listed on ${esc(cfg.name)}? Put your book in the large banner at the top of our home page.</p>
+${PROMO ? `<p class="ft-promo"><strong>${PROMO.label}:</strong> lower prices until 6 January 2027. The price on the button already includes it.</p>` : ''}
+<p class="ft-slots">${freeSlots ? `<strong>${freeSlots} of ${FEAT.maxActive}</strong> places free right now. Your place starts within 24 hours, or on the date you pick.` : 'All places are taken. New buyers start as soon as a place frees up, in the order they paid.'}</p>
+${buy}
+<h2>How your place looks</h2>
+<section class="pv-top"><div class="pv-track">${slide(SPONSORS[0] || GMW, SPONSORS[0] ? 'Sponsored' : 'Example', `${B}/books/${SPONSORS[0] ? SPONSORS[0].slug : GMW.slug}/`)}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
+<h2>What every package includes</h2>
+<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
+<h2>Who can buy</h2>
+<ul class="dev-nots dev-yes"><li>Authors of books already listed on ${esc(cfg.name)}</li><li>Listing is free and checked first</li><li>Not listed yet? <a href="${B}/submit-book/">Submit your book</a></li></ul>
+<h2>What money does not buy</h2>
+<ul class="dev-nots"><li>A better place in the free book lists</li><li>A promised number of views or sales</li><li>Any badge or award</li></ul>
+<h2>Questions</h2>
+<div class="faq-list">${askQ.map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+<p class="muted small">Details: <a href="${B}/refund-policy/">Refund policy</a> and <a href="${B}/terms/">Terms</a>.</p>
+<div class="dev-end"><p>Pick a package and your book. It takes a minute.</p><a class="btn" href="#ft-buy">Choose a package</a></div></article>`);
 for (const b of SPONSORS) page(`/books/${b.slug}/`, `${b.title} by ${b.author} | ${cfg.name}`, b.lead,
   `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="600" height="900"><div><p>Sponsored</p><h1>${esc(b.title)}</h1><p>by ${authorLink(b.author)}</p><p>${esc(b.lead)}</p><div class="bk-buy">${b.buy.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="sponsored noopener" target="_blank">${esc(t)}</a>`).join('')}</div></div></article>`);
 const mail = `<a href="mailto:${cfg.email}">${cfg.email}</a>`;
