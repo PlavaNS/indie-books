@@ -127,5 +127,5 @@ html body .ft-shots .ms-hero img{width:110px}
 html body .ft-shots .ms-page img{width:100%}
 .ms-page span{font-size:11px}
 @media(max-width:520px){.ft-shots{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:701px){body.home main .pv-top+section{margin-top:18px!important}html body.home .pv-top .pv-dots:not(:has(> :nth-child(2))){display:none}}
+@media(min-width:701px){html body.home .pv-top .pv-dots:not(:has(> :nth-child(2))){visibility:hidden}}
 .tenbox{position:relative}.tenbox-spon{position:absolute;right:16px;bottom:8px;font-size:12px;font-weight:700;color:#d5e6f7}
