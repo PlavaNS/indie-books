@@ -255,18 +255,14 @@ function bookPage(b, o) {
     <strong>${esc(b.title)}</strong>
     <span class="spacer"></span>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
   </div>
-</section>${o.listen || ''}
-<section class="play-next"><h2>Read next</h2><p class="muted">More ${esc(CATS[b.cat] || 'books')} you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>
-<section class="rate" data-vote data-slug="${vs}">
-  <div class="rate-score" data-pct${n ? '' : ' hidden'}><b data-pct-n>${n ? Math.round(v.up / n * 100) + '%' : ''}</b><small>liked it · <span data-pct-c>${n} ${n === 1 ? 'vote' : 'votes'}</span></small></div>
-  <div class="rate-ask"><span class="rate-q">Did you enjoy this book?</span><button class="btn ghost up" type="button" data-up>${ic('up')} Yes <b>${v.up}</b></button><button class="btn ghost down" type="button" data-down>${ic('down')} No <b>${v.down}</b></button></div>
 </section>
+<section class="play-next"><h2>Read next</h2><p class="muted">More ${esc(CATS[b.cat] || 'books')} you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>${o.listen || ''}
 <div class="game-cols">
   <article class="about" id="about">
     <h2>About ${esc(b.title)}</h2>
     ${o.about.map(p => `<p>${esc(p)}</p>`).join('')}
     ${NOTES[b.slug] ? `<div class="g-note"><h2>From reading it</h2><p>${esc(NOTES[b.slug])}</p><p class="g-note-by">&mdash; ${esc(cfg.name)}</p></div>` : ''}
-    <h2>${o.howTitle}</h2><p>${o.how}</p>
+    <h2>${o.howTitle}</h2><p>${o.how}</p>${o.get || ''}
     <p class="chips">${o.chips}</p>
     <h2>Book info</h2>
     <dl class="info">${o.info.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('')}</dl>
@@ -293,7 +289,8 @@ const hm = m => `${Math.floor(m / 60)} h ${m % 60} min`;
 const gmwOwn = { ...GMW, cat: 'ideas' };
 bookPage(gmwOwn, {
   title: `${GMW.title} by ${GMW.author}: free eBook and audiobook | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online, listen to the audiobook or download the eBook, all free.`, crumb: [CATS.ideas, '/c/ideas/'], badge: 'Christian living \u2022 Free eBook and audiobook', reader: true,
-  buttons: `<div class="gm-btns"><button class="btn big" type="button" data-read="${B}/read/${GMW.slug}/">Read free</button><button class="btn big" type="button" data-to-listen>Listen free</button><a class="gm-alt" href="${B}/files/${GMW.slug}.epub" download>Download EPUB</a><a class="gm-alt" href="${GMW.site}" target="_blank" rel="noopener">Book website</a><p class="gm-print">In print on Amazon: ${GMW.amazon.map(([t, h]) => `<a href="${h}" rel="noopener" target="_blank">${t.replace(' on Amazon', '')}</a>`).join(' · ')}</p></div>`,
+  buttons: `<button class="btn big" type="button" data-read="${B}/read/${GMW.slug}/">Read free online <span aria-hidden="true">\u2192</span></button><button class="btn big ghost bh-alt" type="button" data-to-listen>Listen free</button>`,
+  get: `<p><a href="${B}/files/${GMW.slug}.epub" download>Download the EPUB</a> · <a href="${GMW.site}" target="_blank" rel="noopener">Book website</a> · In print on Amazon: ${GMW.amazon.map(([t, h]) => `<a href="${h}" rel="noopener" target="_blank">${t.replace(' on Amazon', '')}</a>`).join(', ')}</p>`,
   listen: `<section class="listen" id="listen" data-listen="${GMW.slug}"><h2>Listen free</h2><p class="muted">The full audiobook, ${hm(OWN_MIN)}. Audio by Aleksandar Zavišin.</p><audio controls preload="none"></audio><div class="ln-row"><button class="btn ghost" type="button" data-step="-1" aria-label="Previous chapter">‹</button><select aria-label="Chapter">${OWN_AUDIO.map(([n, t, sec]) => `<option value="${B}/audio/gmw/${n}.mp3">${esc(t)} (${Math.max(1, Math.round(sec / 60))} min)</option>`).join('')}</select><button class="btn ghost" type="button" data-step="1" aria-label="Next chapter">›</button></div></section><script src="${B}/assets/listen.js" defer></script>`,
   about: [GMW.lead, 'It is written for readers who want Christian answers about relationships in everyday life, from the first date to raising a family.'],
   howTitle: 'Read, listen and download free', how: 'Read the whole book or listen to it on this page, with no account. You can also download the eBook and keep it. Printed copies are sold on Amazon.',

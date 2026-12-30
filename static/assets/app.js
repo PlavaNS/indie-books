@@ -223,38 +223,21 @@ document.addEventListener('click', async e => {
       location.href = `/books/${list[Math.floor(Math.random() * list.length)][0]}/`;
     } catch (e) { console.error('random book', e); }
   }));
-  // thumbs up / down: a page can hold more than one block (player bar + the rating box)
-  const voteBlocks = $$('[data-vote]');
-  if (voteBlocks.length) {
-    const slug = voteBlocks[0].dataset.slug, key = 'vote:' + slug;
-    let up = +($('[data-up] b', voteBlocks[0]) || {}).textContent || 0;
-    let down = +($('[data-down] b') || {}).textContent || 0;
-    const paint = () => {
-      const n = up + down, pct = n ? Math.round(up / n * 100) : null, mine = store.get(key, null);
-      voteBlocks.forEach(v => {
-        const ub = $('[data-up]', v), db = $('[data-down]', v), sc = $('[data-pct]', v);
-        if (ub) { $('b', ub).textContent = up; $('b', ub).hidden = !!ub.closest('.bh-icons'); ub.classList.toggle('on', mine === 'up'); }
-        if (db) { $('b', db).textContent = down; db.classList.toggle('on', mine === 'down'); }
-        if (sc) {
-          if (pct === null) sc.hidden = true;
-          else { sc.hidden = false; $('[data-pct-n]', v).textContent = pct + '%'; const c = $('[data-pct-c]', v); c.textContent = n + ' ' + (n === 1 ? (c.dataset.one || 'vote') : (c.dataset.many || 'votes')); }
-        }
-        const q = $('.rate-q', v);
-        if (q && mine && q.dataset.thanks) q.textContent = q.dataset.thanks;
-      });
-    };
-    voteBlocks.forEach(v => v.addEventListener('click', e => {
-      const btn = e.target.closest('[data-up],[data-down]'); if (!btn) return;
+  // the like button in the hero
+  const voteBlock = $('[data-vote]');
+  if (voteBlock) {
+    const slug = voteBlock.dataset.slug, key = 'vote:' + slug, ub = $('[data-up]', voteBlock);
+    let up = +$('b', ub).textContent || 0;
+    const paint = () => { $('b', ub).textContent = up; ub.classList.toggle('on', store.get(key, null) === 'up'); };
+    ub.addEventListener('click', () => {
       if (store.get(key, null)) return; // one vote per browser
-      const kind = btn.hasAttribute('data-up') ? 'up' : 'down';
-      store.set(key, kind); count(kind, slug);
-      if (kind === 'up') up++; else down++;
+      store.set(key, 'up'); count('up', slug); up++;
       paint();
-    }));
+    });
     try { // live counts, because the page itself is rebuilt only once a day
       const K = 'sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k';
       fetch('https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1/rpc/game_vote_counts', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ s: slug }) })
-        .then(r => r.json()).then(rows => { const r = rows && rows[0]; if (!r) return; up = +r.up || 0; down = +r.down || 0; paint(); }).catch(() => {});
+        .then(r => r.json()).then(rows => { const r = rows && rows[0]; if (!r) return; up = +r.up || 0; paint(); }).catch(() => {});
     } catch {}
     paint();
   }
