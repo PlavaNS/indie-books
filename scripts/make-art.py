@@ -67,7 +67,51 @@ def scene(cover, height, top, strength):
     return img.convert('RGB')
 
 
+def light(cx, floor):
+    rng=np.random.default_rng(7)
+    y,x=np.mgrid[0:H,0:W].astype(float)
+    t=np.clip(x/W,0,1)[...,None]
+    wall=np.array([251,249,245.])*(1-t)+np.array([222,210,189.])*t      # near white left, warm stone right
+    ax,ay=1650.,-200.
+    ang=np.arctan2(y-ay,x-ax)
+    rays=sum(np.exp(-((ang-a)/w)**2)*s for a,w,s in [(2.55,.05,1.),(2.36,.035,.7),(2.73,.03,.6)])
+    wall=wall+(np.array([255,252,240.])-wall)*(rays*.75).clip(0,.8)[...,None]
+    halo=np.exp(-(((x-cx)/380)**2+((y-floor*.45)/380)**2))
+    wall=wall+(255-wall)*(halo*.35)[...,None]
+    # marble table
+    table=np.array([238,231,218.])+(np.array([250,247,241.])-np.array([238,231,218.]))*np.clip((y-floor)/(H-floor+1),0,1)[...,None]
+    veins=Image.new('L',(W,H)); d=ImageDraw.Draw(veins)
+    for _ in range(26):
+        px,py=rng.uniform(-100,W),rng.uniform(floor,H)
+        pts=[(px,py)]
+        for _ in range(14): px+=rng.uniform(20,60); py+=rng.uniform(-12,16); pts.append((px,py))
+        d.line(pts,fill=int(rng.uniform(40,120)),width=int(rng.integers(1,3)))
+    v=np.asarray(veins.filter(ImageFilter.GaussianBlur(2)),float)[...,None]/255
+    table=table-v*np.array([34,36,38.])
+    m=np.clip((y-(floor-46))/8,0,1)[...,None]
+    rgb=wall*(1-m)+table*m
+    edge=np.exp(-((y-(floor-42))/3)**2)[...,None]; rgb=rgb+(255-rgb)*edge*.8
+    rgb+=rng.normal(0,1.2,(H,W,1))
+    img=Image.fromarray(rgb.clip(0,255).astype(np.uint8)).convert('RGBA')
+    bok=Image.new('RGBA',(W,H),(255,248,228,0)); d=ImageDraw.Draw(bok)
+    for _ in range(12):
+        px,py,r=rng.uniform(cx+120,W),rng.uniform(40,floor-80),rng.uniform(8,46)
+        d.ellipse((px-r,py-r,px+r,py+r),fill=(255,248,228,int(rng.uniform(35,80))))
+    return Image.alpha_composite(img,bok.filter(ImageFilter.GaussianBlur(12)))
+def scene_light(cover,height,top):
+    book=hardcover(cover,height)
+    x,floor=(W-book.width)//2,top+height
+    img=light(W/2,floor)
+    for box,a,blur in [((x-20,floor-30,x+book.width+170,floor+34),80,30),((x-4,floor-8,x+book.width+14,floor+10),120,6)]:
+        s=Image.new('RGBA',(W,H)); ImageDraw.Draw(s).ellipse(box,fill=(90,70,40,a)); img=Image.alpha_composite(img,s.filter(ImageFilter.GaussianBlur(blur)))
+    s=Image.new('RGBA',(W,H)); ImageDraw.Draw(s).rectangle((x+14,top+16,x+book.width+26,floor),fill=(110,88,55,85))
+    img=Image.alpha_composite(img,s.filter(ImageFilter.GaussianBlur(24)))
+    img.alpha_composite(book,(x,top))
+    return img.convert('RGB')
 cover = Image.open(sys.argv[1])
+if '--light' in sys.argv:   # cream wall, light beam, marble table; wide hero only
+    scene_light(cover, 700, 90).save(sys.argv[2] + '-light-wide.jpg', quality=90)
+    raise SystemExit
 brightness = np.asarray(cover.convert('L'), float).mean() / 255
 power = 1.35 - .5 * brightness
 scene(cover, 700, 110, power).save(sys.argv[2] + '-wide.jpg', quality=88)

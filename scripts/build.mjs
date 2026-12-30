@@ -13,7 +13,7 @@ const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(l
   if (!CATS[cat]) throw new Error('unknown category: ' + line);
   return { cat, id, title, author, slug: slug(title), img: `${B}/assets/covers/${id}.jpg`, hd: fs.existsSync(`static/assets/covers/hd/${id}.jpg`) ? `${B}/assets/covers/hd/${id}.jpg` : '' };
 });
-const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, art: `${B}/assets/covers/god-man-and-woman-wide.jpg`, cardArt: `${B}/assets/covers/god-man-and-woman-card.jpg`,
+const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, light: true, art: `${B}/assets/covers/god-man-and-woman-light-wide.jpg`, cardArt: `${B}/assets/covers/god-man-and-woman-card.jpg`,
   lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
   amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
@@ -142,7 +142,7 @@ const bigCard = b => card(b).replace('class="bk"', 'class="bk bk-big"').replace(
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
-const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media${b.art ? ' art' : ''}" style="--t:${b.art ? 'linear-gradient(#4a4034,#4a4034)' : `url('${b.img}')`}" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">Read now</a></div></article>`;
+const slide = (b, label, url) => `<article class="pv-card${b.light ? ' pv-light' : ''}"><a class="pv-media${b.art ? ' art' : ''}" style="--t:${b.light ? 'linear-gradient(#e9e1d2,#e9e1d2)' : b.art ? 'linear-gradient(#4a4034,#4a4034)' : `url('${b.img}')`}" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">Read now</a></div></article>`;
 const hp = `<p class="sg-hp"><label>Leave empty <input name="nickname" tabindex="-1" autocomplete="off"></label></p>`;
 const signup = `<section class="signup"><h2>New free books in your inbox</h2><form data-lead="reader" data-ok="You are on the list. Thank you!" class="sg-form"><div class="sg-two"><input type="email" name="email" required maxlength="160" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Sign me up</button></div>${hp}<p class="sg-msg" role="status"></p></form></section>`;
 const field = (n, label, extra = '') => `<div class="sg-row"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" ${extra}></div>`;
