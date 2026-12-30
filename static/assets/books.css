@@ -195,3 +195,4 @@ html body .book-player .bh-icons .icon.on{color:#5ca8ff}
 }
 .tenbox.has-spon .tenbox-art{position:relative}
 .tenbox.has-spon .tenbox-art::after{content:"Sponsored";position:absolute;right:8px;bottom:-4px;z-index:5;background:#0b5fa8;color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;border-radius:99px;padding:3px 10px;box-shadow:0 2px 8px #0008}
+html body .book-player .bar .bh-icons .icon{background:var(--card);border-color:var(--line);color:var(--text)}

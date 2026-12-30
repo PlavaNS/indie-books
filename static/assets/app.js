@@ -202,6 +202,7 @@ document.addEventListener('click', async e => {
       if ($('iframe', stage)) return;
       const f = document.createElement('iframe'); f.src = read.dataset.read; f.title = p.dataset.title;
       stage.appendChild(f); p.classList.add('reading');
+      $('.bar', p).insertBefore($('.bh-icons', p), $('[data-fs]', p)); // favorite, votes and share stay reachable while reading
       if (window.gtag) window.gtag('event', 'book_read', { book: slug });
     };
     if (read) read.addEventListener('click', () => { open(); p.scrollIntoView({ block: 'start' }); });
