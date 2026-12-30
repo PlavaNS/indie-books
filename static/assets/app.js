@@ -113,7 +113,7 @@
     let over = false;
     track.addEventListener('mouseenter', () => { over = true; });
     track.addEventListener('mouseleave', () => { over = false; });
-    if (!calm) setInterval(() => { if (!over && cards().length > 1 && document.visibilityState === 'visible' && scrollY < 200) go(page() + 1); }, 8000);
+    if (!calm) setInterval(() => { if (!over && cards().length > 1 && document.visibilityState === 'visible' && scrollY < 200) go(page() + 1); }, 3000);
   }
 
 })();
