@@ -135,3 +135,18 @@ html body .ft-shots .ms-page img{width:100%}
 .pv-play::before,.pc-play::before,.tenbox-start::before{content:"";display:inline-block;width:1.35em;height:1.35em;margin-right:.55em;vertical-align:-.3em;background:currentColor;
   --book:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13'/%3E%3C/svg%3E");
   -webkit-mask:var(--book) center/contain no-repeat;mask:var(--book) center/contain no-repeat}
+
+/* paid places: the same 2x2 tile as on I Love Web Games */
+.grid .bk-big{grid-column:span 2;grid-row:span 2}
+.grid:has(.bk-big){grid-auto-flow:row dense}
+.bk-big{position:relative}
+.bk-big em{position:absolute;z-index:1;left:10px;top:10px;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;background:#1a98ff;color:#fff;border-radius:99px;padding:3px 9px}
+html body .ft-shots .ms-hero{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+html body .ft-shots .ms-hero img.ms-wide{width:100%;aspect-ratio:16/9;margin-bottom:6px}
+.ms-tile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ms-tile>span{grid-column:span 2;grid-row:span 2;position:relative}
+html body .ft-shots .ms-tile img{width:100%}
+.ms-tile em{position:absolute;left:6px;top:6px;font-style:normal;font-size:9px;font-weight:800;text-transform:uppercase;background:#1a98ff;color:#fff;border-radius:99px;padding:2px 6px}
+.ms-tile i{aspect-ratio:2/3;border-radius:7px;background:var(--line);opacity:.7}
+.ms-note{display:block;margin-top:6px;color:var(--muted);font-size:11px}
+.ft-shots figure[hidden]{display:none}

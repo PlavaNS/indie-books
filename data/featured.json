@@ -1,6 +1,6 @@
 {
  "rule": "Set by Marko 30.12.2026: prices go up one step only when ALL paid places (maxActive) are taken at the same time. The next step only after a place has freed up and all places are taken again. Steps: Featured 9,12,15,19; Month 29,36,45,55 (stay at the last step). Christmas offer until 2027-01-06 is 4.50 and 19 at the first step; at a higher step during the offer use half for Featured and about two thirds for Month. Never lower a price without Marko. A step needs new PayPal payment links (contact@ilovewebgames.com, USD), then update packages here.",
- "maxActive": 4,
+ "maxActive": 5,
  "promo": {
   "label": "Christmas offer",
   "until": "2027-01-06"
@@ -18,7 +18,8 @@
     "7 days at the top of our home page: a slide in the large banner and a place in the Sponsored row",
     "A place in the Indie Spotlight row",
     "A YouTube Short of your book on our channel",
-    "3 posts about your book on our X account",
+    "A 2×2 tile (the size of 4 books) in All books and your shelf",
+    "3 posts about your book on our X account: at the start, the middle and near the end of your week",
     "Your own book page with your buy links"
    ]
   },
@@ -50,9 +51,10 @@
    "promoLink": "https://www.paypal.com/ncp/payment/XJPUKJR4DXYXU",
    "items": [
     "30 days at the top of our home page: large banner and Sponsored row",
+    "30 days as a 2×2 tile (the size of 4 books) in All books and your shelf",
     "A place in the Indie Spotlight row and your own book page with buy links",
     "2 YouTube Shorts of your book, both promoted",
-    "1 to 2 posts a week on X",
+    "1 to 2 posts a week on X, each with a different quote or detail from your book",
     "A Sponsored place in Today's 10 books on our home page, shared in turns with other Boost, Month and Top spot books",
     "Reports after 15 and 30 days"
    ]

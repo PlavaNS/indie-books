@@ -138,6 +138,7 @@ const mailOrder = subject => `mailto:${cfg.email}?subject=${encodeURIComponent(s
 const bizBlock = (o, id, text, subject) => `<section class="dev-hero ft-art-hero" id="${id}"><span class="eyebrow">For businesses</span><h2>${esc(o.name)}</h2><p>${text} <strong>${esc(o.price)}</strong>${o.days ? ` for ${o.days} days` : ''}.</p><ul class="ft-art-list">${o.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="hero-cta"><a class="btn" href="${mailOrder(subject)}">Email us to order</a><span class="ft-art-mail">${esc(cfg.email)}</span></div></section>`;
 const SHARE = `<button class="btn ghost" type="button" data-share>Share</button>`;
 const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" loading="lazy" decoding="async" width="200" height="300"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></a>`;
+const bigCard = b => card(b).replace('class="bk"', 'class="bk bk-big"').replace('<img', '<em>Sponsored</em><img');
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
@@ -372,7 +373,7 @@ page('/authors/', `Authors | ${cfg.name}`, 'All authors on I Love All Books, fro
   `<article class="text page"><h1>Authors</h1><ul>${names.map(n => `<li>${authorLink(n)}</li>`).join('')}</ul></article>`);
 
 for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.cat === k);
-  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p>${k === 'children' ? '' : adSlot('lead')}<div class="grid">${list.map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
+  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p>${k === 'children' ? '' : adSlot('lead')}<div class="grid">${[...SPONSORS.filter(b => b.cat === k), ...(k === 'ideas' ? [GMW] : [])].map(bigCard).join('')}${list.map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
 
 // the header search reads this list; /all/ shows the same books
 fs.writeFileSync('dist/search.json', JSON.stringify(listed.map(b => [b.slug, b.title, b.img, b.author])));
@@ -385,7 +386,7 @@ page('/indie-spotlight/', `Indie Spotlight: books by independent authors | ${cfg
   `<div class="page"><h1>Indie Spotlight</h1><p>Books sent to us by independent authors. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p>${indieAll.length ? `<div class="grid">${indieAll.map(card).join('')}</div>` : `<p><b>No indie books listed yet. Yours can be the first.</b></p>`}<p><a class="btn" href="${B}/submit-book/">Submit your book free</a> <a class="btn ghost" href="${B}/featured/">Promote your book</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['Indie Spotlight', '/indie-spotlight/']]) });
 page('/categories/', `Book categories | ${cfg.name}`, 'Browse free books by category: classics, mystery, adventure, horror, children, faith and philosophy.',
   `<div class="page"><h1>Categories</h1>${adSlot('lead')}${Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k).slice(0, 7))).join('')}</div>`, '', { jsonld: crumbs([['Home', '/'], ['Categories', '/categories/']]) });
-page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${listed.map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
+page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${[...SPONSORS, GMW].map(bigCard).join('')}${books.map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1>${adSlot('lead')}<section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);
 
@@ -400,7 +401,8 @@ page('/guides/', `Book guides | ${cfg.name}`, 'Short guides for readers and inde
 page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. Your readers can buy from your own store and, if you wish, read your book or listen to it online: add the links to your files below. We check every book before it goes on the site and reply by email. Every listed author gets an author page with all of their books.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
 // /featured/ works like the same page on I Love Web Games: pick a package, pick your listed book, pay with one button.
 const freeSlots = Math.max(0, FEAT.maxActive - SPONSORS.length);
-const INDIE = SPONSORS.map(b => ({ slug: b.slug || slug(b.title), title: b.title, author: b.author, img: b.img }));
+// every listed independent book can be bought a place for, not only the ones already paid
+const INDIE = [...SPONSORS, GMW].filter((b, i, a) => a.findIndex(x => x.slug === b.slug) === i).map(b => ({ slug: b.slug, title: b.title, author: b.author, img: b.img, art: art(b) }));
 const PKGS = FEAT.packages.map(k => { const sale = PROMO && k.promoPrice; return { ...k, sale, now: sale ? k.promoPrice : k.price, pay: sale ? k.promoLink : k.link }; });
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const pkgCards = PKGS.map((k, i) => `<label class="ft-pkg"><input type="radio" name="ft-pkg" value="${k.id}"${i === 0 ? ' checked' : ''}><span class="ft-pkg-in">${k.tag ? `<em class="ft-pkg-tag">${k.tag}</em>` : ''}<b class="ft-pkg-n">${k.name}</b><span class="ft-pkg-p">${k.sale ? `<s>${k.price}</s> ` : ''}<strong>${k.now}</strong> <small>/ ${k.days} days</small></span><ul>${k.items.map(t => `<li>${t}</li>`).join('')}</ul></span></label>`).join('');
@@ -412,19 +414,24 @@ const buy = `<div class="ft-buy" id="ft-buy">
 <ul class="ft-list" id="ft-list" role="listbox" hidden>${INDIE.map(b => `<li role="option" data-v="${b.slug}" data-n="${esc(b.title)}" data-s="${esc((b.title + ' ' + b.author).toLowerCase())}"><img src="${b.img}" alt="" width="48" height="36" loading="lazy" decoding="async"><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></span></li>`).join('')}<li class="ft-none" hidden>No listed book matches. Not listed? <a href="${B}/submit-book/">Submit it for free first</a>.</li></ul></div>
 <button class="btn big" id="ft-pay" type="button">Pay with PayPal or card</button>
 <p class="muted small" id="ft-msg">One-time payment, no subscription. Secure checkout by PayPal, card accepted without an account.</p>
+<p class="muted small"><a href="#ft-look">See where your book appears with this package</a></p>
 </div>
 <script>
 (function(){
-  var P=${json(Object.fromEntries(PKGS.map(k => [k.id, { n: k.name, p: k.now, l: k.pay }])))}, mail=${json(cfg.email)};
+  var P=${json(Object.fromEntries(PKGS.map(k => [k.id, { n: k.name, p: k.now, l: k.pay }])))}, B=${json(Object.fromEntries(INDIE.map(b => [b.slug, b])))}, mail=${json(cfg.email)};
   var box=document.getElementById('ft-buy'), msg=document.getElementById('ft-msg'), pay=document.getElementById('ft-pay'), find=document.getElementById('ft-find'), list=document.getElementById('ft-list');
   var items=[].slice.call(list.querySelectorAll('li[data-v]')), none=list.querySelector('.ft-none'), msg0=msg.textContent, chosen=null, act=-1;
   function pk(){ return P[box.querySelector('input[name=ft-pkg]:checked').value]; }
-  function label(){ pay.textContent='Pay '+pk().p+' with PayPal or card'; }
-  box.addEventListener('change', label); label();
+  function label(){ pay.textContent='Pay '+pk().p+' with PayPal or card';
+    var id=box.querySelector('input[name=ft-pkg]:checked').value;
+    document.querySelectorAll('.ft-shots figure[data-for]').forEach(function(f){ f.hidden=f.dataset.for.split(' ').indexOf(id)<0; }); }
+  function show(b){ document.querySelectorAll('.ft-shots img').forEach(function(i){ i.src=i.classList.contains('ms-wide')?b.art:b.img; });
+    document.querySelectorAll('.ft-ex').forEach(function(e){ e.textContent=b.title; }); var by=document.querySelector('.ms-by'); if(by) by.textContent='by '+b.author; }
+  box.addEventListener('change', label); document.addEventListener('DOMContentLoaded', label); label();
   function vis(){ return items.filter(function(li){ return !li.hidden; }); }
   function open(o){ list.hidden=!o; find.setAttribute('aria-expanded', o?'true':'false'); }
   function filt(){ var q=chosen?'':find.value.trim().toLowerCase(); items.forEach(function(li){ li.hidden=!!q && li.dataset.s.indexOf(q)<0; li.classList.remove('on'); }); none.hidden=vis().length>0; act=-1; open(true); }
-  function pick(li){ chosen=li.dataset.n; find.value=chosen; open(false); msg.textContent=msg0; }
+  function pick(li){ chosen=li.dataset.n; find.value=chosen; open(false); msg.textContent=msg0; show(B[li.dataset.v]); }
   find.addEventListener('focus', filt);
   find.addEventListener('input', function(){ chosen=null; filt(); });
   find.addEventListener('keydown', function(e){
@@ -449,23 +456,27 @@ const tile = (ico, title, text) => `<div class="dev-tile" data-ico="${ico}"><b>$
 const askQ = [
   ['Do I need a PayPal account?', 'No. The PayPal page also takes a debit or credit card without an account.'],
   ['How do you know which book I paid for?', `Reply to the PayPal receipt or email ${cfg.email} with the title.`],
+  ['Can you use my own picture or trailer?', `Yes. Email them to ${cfg.email}. With Top spot your 1600×900 picture fills your slide.`],
+  ['Can I book longer?', 'Yes. Month gives you 30 days. Featured, Boost and Top spot are 7 days each, and paid weeks run back to back.'],
   ['Can I pick the start date?', 'Yes. Write the date in your email. Without a date, the place starts within 24 hours of payment.'],
   ['What about refunds?', 'Each package is a one-time payment. If we cannot run your place, you get a full refund, and you can ask for a refund within 14 days of purchase.']];
 const ftCover = `<img src="${GMW.img}" alt="${esc(GMW.title)} by ${esc(GMW.author)}" width="600" height="900" loading="lazy" decoding="async">`;
-page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text wide"><section class="dev-hero ft-art-hero ft-top"><span class="eyebrow">For authors</span><h1>Promote</h1><p>Already listed on ${esc(cfg.name)}? Put your book in the large banner and in the <strong>Sponsored</strong> row at the top of our home page.</p><div class="hero-cta"><a class="btn" href="#ft-buy">Choose a package</a><a class="ghost-cta" href="${B}/submit-book/">Submit your book</a></div></section>
+page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text wide"><section class="dev-hero ft-art-hero ft-top"><span class="eyebrow">For authors</span><h1>Promote</h1><p>Already listed on ${esc(cfg.name)}? Put your book in the large banner and in the <strong>Sponsored</strong> row at the top of our home page.${PROMO ? ` Four packages, from <s>${PKGS[0].price}</s> ${PKGS[0].now}.` : ''}</p><div class="hero-cta"><a class="btn" href="#ft-buy">Choose a package</a><a class="ghost-cta" href="${B}/submit-book/">Submit your book</a></div></section>
 ${PROMO ? `<p class="ft-promo"><strong>${PROMO.label}:</strong> lower prices on Featured, Boost and Month until 6 January 2027. The price on the button already includes it.</p>` : ''}
 <p class="ft-slots">${freeSlots ? `<strong>${freeSlots} of ${FEAT.maxActive}</strong> places free right now. Your place starts within 24 hours, or on the date you pick.` : 'All places are taken. New buyers start as soon as a place frees up, in the order they paid.'}</p>
 ${buy}
 <h2 id="ft-look">How your place looks</h2>
-<p>Example with a real book: <em>${esc(GMW.title)}</em>. Your cover goes in the same places.</p>
+<p>Pick a package and your book above to see it in each place. Shown now: <em class="ft-ex">${esc(GMW.title)}</em>.</p>
 <div class="ft-shots">${[
-  ['The large banner at the top', `<div class="ms-hero">${ftCover}<div><small>Sponsored</small><b>${esc(GMW.title)}</b></div></div>`],
-  ['The Sponsored row under it', `<b class="ms-h">Sponsored</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
-  ['The Indie Spotlight row', `<b class="ms-h">Indie Spotlight</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
-  ['Your own book page with buy links', `<div class="ms-page">${ftCover}<div><b>${esc(GMW.title)}</b><small>by ${esc(GMW.author)}</small><span>Buy on your store</span><span>Your website</span></div></div>`]
-].map(([t, m], n) => `<figure><div class="ms"><div class="ms-bar"></div>${m}</div><figcaption>${n + 1}. ${t}</figcaption></figure>`).join('')}</div>
+  ['', 'The large banner at the top', `<div class="ms-hero"><img class="ms-wide" src="${art(GMW)}" alt="" width="1600" height="900" loading="lazy" decoding="async"><small>Sponsored</small><b class="ft-ex">${esc(GMW.title)}</b></div>`],
+  ['', 'The Sponsored row under it', `<b class="ms-h">Sponsored</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
+  ['', 'The Indie Spotlight row', `<b class="ms-h">Indie Spotlight</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
+  ['', 'A 2×2 tile in All books and your shelf', `<div class="ms-tile"><span>${ftCover}<em>Sponsored</em></span><i></i><i></i><i></i><i></i></div>`],
+  ['boost month top', "Today's 10 books", `<b class="ms-h">Today's 10 books</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div><small class="ms-note">Sponsored: <span class="ft-ex">${esc(GMW.title)}</span></small>`],
+  ['', 'Your own book page with buy links', `<div class="ms-page">${ftCover}<div><b class="ft-ex">${esc(GMW.title)}</b><small class="ms-by">by ${esc(GMW.author)}</small><span>Buy on your store</span><span>Your website</span></div></div>`]
+].map(([only, t, m]) => `<figure${only ? ` data-for="${only}"` : ''}><div class="ms"><div class="ms-bar"></div>${m}</div><figcaption>${t}</figcaption></figure>`).join('')}</div>
 <h2>What every package includes</h2>
-<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner and the Sponsored row, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
+<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner and the Sponsored row, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{1F3AC}', 'A YouTube Short of your book', 'Two with Month, on @ILoveAllBooksCom. Made from your cover and a passage of your book, or cut from your trailer if you send one.')}${tile('\u{1F4E2}', 'Posts on X', 'We post about your book on @ILoveAllBooks_ and tag you if you are on X: 3 posts with Featured, 4 with Boost (one shares your Short), 1 to 2 a week with Month.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick, and we email you when it is live.')}${tile('\u{1F4CA}', 'Real numbers', 'Boost and Month come with a report: views of your Short, clicks from the search ad and visits to your book page. No estimates.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
 <h2>Who can buy</h2>
 <ul class="dev-nots dev-yes"><li>Authors of books already listed on ${esc(cfg.name)}</li><li>Listing is free and checked first</li><li>Not listed yet? <a href="${B}/submit-book/">Submit your book</a></li></ul>
 <h2>What money does not buy</h2>
