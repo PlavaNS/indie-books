@@ -35,6 +35,7 @@ const crumbs = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map
 const itemList = list => ({ '@type': 'ItemList', itemListElement: list.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.title, url: `${cfg.url}/books/${b.slug}/` })) });
 const authorPath = name => `/authors/${slug(name)}/`;
 const authorLink = name => `<a href="${B}${authorPath(name)}">${esc(name)}</a>`;
+const NOTES = JSON.parse(fs.readFileSync('data/notes.json', 'utf8'));
 const FEAT = JSON.parse(fs.readFileSync('data/featured.json', 'utf8'));
 const TODAY = new Date().toISOString().slice(0, 10);
 const PROMO = FEAT.promo && FEAT.promo.until >= TODAY ? FEAT.promo : null;
@@ -257,6 +258,7 @@ function bookPage(b, o) {
   <article class="about">
     <h2>About ${esc(b.title)}</h2>
     ${o.about.map(p => `<p>${esc(p)}</p>`).join('')}
+    ${NOTES[b.slug] ? `<div class="g-note"><h2>From reading it</h2><p>${esc(NOTES[b.slug])}</p><p class="g-note-by">&mdash; ${esc(cfg.name)}</p></div>` : ''}
     <h2>${o.howTitle}</h2><p>${o.how}</p>
     <p class="chips">${o.chips}</p>
     <h2>Book info</h2>
