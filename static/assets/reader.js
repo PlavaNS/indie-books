@@ -38,14 +38,34 @@
   const BAD = /^Microsoft (?!.*(Natural|Online))|eSpeak|^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Rocko|Sandy|Shelley|Eddy|Flo|Reed)\b/i;
   const GOOD = /natural|neural|enhanced|premium|online|google|siri/i;
   const fill = () => {
-    voices = synth.getVoices().filter(v => /^en/i.test(v.lang) && !BAD.test(v.name)).sort((a, b) => GOOD.test(b.name) - GOOD.test(a.name) || (b.name === 'Google US English') - (a.name === 'Google US English'));
+    voices = synth.getVoices().filter(v => /^en/i.test(v.lang) && !BAD.test(v.name)).sort((a, b) => GOOD.test(b.name) - GOOD.test(a.name) || /en[-_]US/i.test(b.lang) - /en[-_]US/i.test(a.lang) || (b.name === 'Google US English') - (a.name === 'Google US English'));
     const own = voices.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI));
-    sel.replaceChildren(...(own.length ? [group('Voices on this device, start at once', own)] : []), group('AI voices, more natural, slow on some computers (about 90 MB download)', HUMAN.map(([id, name]) => new Option(name, 'k:' + id))));
+    sel.replaceChildren(...(own.length ? [group('Ready now', own)] : []), group('More natural AI voices. First use downloads 90 MB, slower on some devices', HUMAN.map(([id, name]) => new Option(name, 'k:' + id))));
     const want = get('ttsVoice') || voices[0]?.voiceURI || 'k:af_heart';
     sel.value = [...sel.options].some(o => o.value === want) ? want : voices[0]?.voiceURI || 'k:af_heart';
   };
-  fill();
-  synth.addEventListener('voiceschanged', fill);
+  // the list of voices opens as a panel of small buttons; the select keeps the chosen value
+  const pick = document.createElement('button'), panel = document.createElement('div');
+  pick.type = 'button'; pick.className = 'tts-pick'; panel.className = 'tts-voices'; panel.hidden = true;
+  sel.hidden = true; sel.after(pick, panel);
+  const short = o => {
+    if (o.value.startsWith('k:')) return o.text.split(',')[0];
+    const name = o.text.replace(/\s*\([^)]*\)/g, '').replace(/^(Google|Microsoft)\s+/, '').replace(/\s+Online.*$/, '').replace(/^English\s*/, '').trim();
+    return name || o.text;
+  };
+  const chip = o => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = short(o); b.setAttribute('aria-pressed', String(o.value === sel.value));
+    b.onclick = () => { sel.value = o.value; panel.hidden = true; draw(); sel.dispatchEvent(new Event('change')); };
+    return b;
+  };
+  const draw = () => {
+    pick.textContent = `Voice: ${short(sel.selectedOptions[0])}`; pick.setAttribute('aria-expanded', String(!panel.hidden));
+    panel.replaceChildren(...[...sel.querySelectorAll('optgroup')].flatMap(g => { const h = document.createElement('p'), row = document.createElement('div'); h.textContent = g.label; row.append(...[...g.children].map(chip)); return [h, row]; }));
+  };
+  pick.onclick = () => { panel.hidden = !panel.hidden; draw(); };
+  const refill = () => { fill(); draw(); };
+  refill();
+  synth.addEventListener('voiceschanged', refill);
 
   const player = new Audio(), made = new Map(), waiting = new Map(), hint = bar.querySelector('.tts-hint'), tip = hint.textContent;
   let worker = null, nextId = 0;

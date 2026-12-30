@@ -116,3 +116,10 @@ ol.top10>li>.bk{display:block}
 .page .cats{margin-bottom:28px}
 /* Phone: a smaller hero cover, so the Sponsored row is on the first screen as on I Love Web Games (Marko 30.12.2026) */
 @media(max-width:700px){html body :is(.home,.ft-look) .pv-top .pv-media,html body:is(.home,.ft-look) .pv-top .pv-media{width:140px;margin:0 auto}}
+
+/* Book buttons: two main actions, two small ones, print as a text line (Marko 30.12.2026) */
+.gm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:380px;margin:0 auto}
+html body .gm-btns .btn.big{justify-content:center;padding:14px 8px}
+html body .gm-btns .gm-alt{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.gm-print{grid-column:1/-1;margin:4px 0 0;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 6px #000}
+html body .gm-print a{color:#fff;font-weight:700;text-decoration:underline}

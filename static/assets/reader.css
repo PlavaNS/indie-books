@@ -62,3 +62,11 @@ body{margin:0;background:var(--bg);color:var(--text);font:var(--size,19px)/1.7 G
 .rd-subs span.now{color:#5ab8ff;transform:translateY(-2px) scale(1.08);text-shadow:0 0 22px #1a98ffcc}
 @keyframes subin{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){.rd-subs p.in{animation:none}.rd-subs span{transition:none}}
+
+/* voice panel */
+.rd-tts .tts-pick{width:100%;height:36px;margin-top:10px;border-radius:99px;display:block;font-size:13px;font-weight:700}
+.tts-voices{max-height:38vh;overflow:auto;margin-top:8px;text-align:left}
+.tts-voices p{margin:8px 0 6px;font-size:12px;color:#9fb1cc}
+.tts-voices div{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px}
+.rd-tts .tts-voices button{width:auto;height:auto;min-height:34px;border-radius:99px;display:block;padding:4px 8px;font-size:12.5px}
+.rd-tts .tts-voices button[aria-pressed=true]{background:#1a98ff}
