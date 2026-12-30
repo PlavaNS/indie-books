@@ -136,15 +136,27 @@ html body .ft-shots .ms-page img{width:100%}
    and the darkening under the text does the rest. */
 html body .pv-top .pv-card{background:var(--c,#111827)}
 html body .pv-top .pv-media::before,html body .book-player.hero-player:not(.live) .stage-bg{display:none}
-html body .pv-top .pv-card::after{background:linear-gradient(90deg,#000000f0,#000000c4 30%,#00000066 50%,transparent 70%)}
+html body .pv-top .pv-card,html body .book-player,.spot{--d:color-mix(in srgb,var(--a,#3b4660) 20%,#05060a)}
+html body .pv-top .pv-card::after{background:linear-gradient(90deg,var(--d),var(--d) 34%,color-mix(in srgb,var(--a,#3b4660) 55%,transparent) 54%,transparent 70%)}
 html body .pv-top .pv-media img{top:4%;right:11%;height:92%;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 html body .book-player.hero-player:not(.live) .stage{background:var(--c,#111827)}
 html body .book-player.hero-player:not(.live) .hero-art{align-self:center;height:428px;margin-left:4%;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-html body .book-player.hero-player:not(.live) .stage-ui{gap:9%;background:linear-gradient(90deg,transparent 20%,#000000a6 29%,#000000e6 38%,#000000f2)}
+html body .book-player.hero-player:not(.live) .stage-ui{gap:9%;background:linear-gradient(90deg,transparent 20%,color-mix(in srgb,var(--a,#3b4660) 55%,transparent) 30%,var(--d) 44%)}
 @media(max-width:700px){
 html body .pv-top .pv-media{aspect-ratio:4/5;background:var(--c,#111827)}
 html body .pv-top .pv-card{background:none}
 html body .pv-top .pv-media img{top:4%;left:0;right:0;height:92%;width:100%}
 html body .book-player.hero-player:not(.live) .hero-art{margin:16px 0 0;height:310px}
-html body .book-player.hero-player:not(.live) .stage-ui{gap:0;background:linear-gradient(180deg,transparent 34%,#000000b3 56%,#000000e6)}
+html body .book-player.hero-player:not(.live) .stage-ui{gap:0;background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--a,#3b4660) 55%,transparent) 42%,var(--d) 58%)}
 }
+/* Sponsored / Indie Spotlight with one book: a wide card across the row */
+.spot{display:flex;align-items:stretch;border-radius:16px;overflow:hidden;background:var(--d);color:#fff}
+.spot-art{flex:0 0 32%;display:flex;justify-content:center;padding:18px;background:var(--c,#111827)}
+.spot-art img{height:300px;width:auto;max-width:100%;object-fit:contain}
+.spot-txt{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:28px 40px;background:linear-gradient(90deg,color-mix(in srgb,var(--a,#3b4660) 55%,var(--c,#111827)),var(--d) 28%)}
+.spot-txt h3{margin:6px 0 4px;font-size:30px;line-height:1.1;text-transform:uppercase}
+.spot-txt h3 a{color:#fff;text-decoration:none}
+.spot-txt small{font-size:14px;color:#e5e7eb}
+.spot-txt p:not(.pv-spon){margin:14px 0 18px;max-width:52ch;font-size:15px;line-height:1.55;color:#e5e7eb}
+.spot-txt .pv-spon{margin:0;font-size:13px;font-weight:800;color:#5cb8ff}
+@media(max-width:700px){.spot{flex-direction:column}.spot-art img{height:260px}.spot-txt{padding:20px;background:var(--d)}.spot-txt h3{font-size:23px}}

@@ -315,19 +315,26 @@ if (run10 && run10.day === day10) {
 }
 
 // The banner takes the colour of the book's own cover edge, so a white cover sits on white (Marko 30.12.2026).
-document.querySelectorAll('.pv-card .pv-media img, .book-player .hero-art').forEach(img => {
+// The darkening is tinted with the cover's strongest colour (--a), so it never turns grey.
+document.querySelectorAll('.pv-card .pv-media img, .book-player .hero-art, .spot-art img').forEach(img => {
   const paint = () => {
     const w = 24, h = 36, cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = cv.getContext('2d');
     x.drawImage(img, 0, 0, w, h);
     let px;
     try { px = x.getImageData(0, 0, w, h).data; } catch (e) { console.warn('cover colour', img.src, e); return; }
-    const sum = [0, 0, 0]; let n = 0;
+    const edge = [0, 0, 0], tone = [0, 0, 0]; let n = 0, weight = 0;
     for (let row = 0; row < h; row++) for (let col = 0; col < w; col++) {
+      const rgb = px.subarray((row * w + col) * 4, (row * w + col) * 4 + 3);
+      const sat = (Math.max(...rgb) - Math.min(...rgb)) ** 2;
+      weight += sat;
+      for (let k = 0; k < 3; k++) tone[k] += rgb[k] * sat;
       if (row && row < h - 1 && col && col < w - 1) continue;
-      for (let k = 0; k < 3; k++) sum[k] += px[(row * w + col) * 4 + k];
+      for (let k = 0; k < 3; k++) edge[k] += rgb[k];
       n++;
     }
-    img.closest('.pv-card, .book-player').style.setProperty('--c', `rgb(${sum.map(v => Math.round(v / n)).join(',')})`);
+    const box = img.closest('.pv-card, .book-player, .spot'), css = v => `rgb(${v.map(Math.round).join(',')})`;
+    box.style.setProperty('--c', css(edge.map(v => v / n)));
+    if (weight) box.style.setProperty('--a', css(tone.map(v => v / weight)));
   };
   if (img.complete && img.naturalWidth) paint(); else img.addEventListener('load', paint, { once: true });
 });
