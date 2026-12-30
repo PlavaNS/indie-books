@@ -49,11 +49,11 @@ function page(path, title, desc, body, bodyClass = '') {
 <div class="drawer-bg" data-menu-close hidden></div>
 <aside class="drawer" aria-label="Menu" hidden>
   <div class="drawer-top"><b>Menu</b><button class="icon" type="button" data-menu-close aria-label="Close">&#10005;</button></div>
-  <nav class="drawer-nav">${links}<a href="${B}/all/">All books</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a></nav>
+  <nav class="drawer-nav">${links}<a href="${B}/all/">All books</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a></nav>
 </aside>
 <div class="wrap"><main id="main">${body}</main></div>
 <footer class="foot">
-  <p><a href="${B}/all/">All books</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About &amp; privacy</a></p>
+  <p><a href="${B}/all/">All books</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About</a> · <a href="${B}/contact/">Contact</a> · <a href="${B}/privacy/">Privacy</a> · <a href="${B}/terms/">Terms</a></p>
   <p class="muted">© ${new Date().getFullYear()} ${esc(cfg.name)} by Door 404. Free classics are public domain in the United States and are read and downloaded from Project Gutenberg. Check the law in your country.</p>
 </footer>
 <script src="${B}/assets/app.js" defer></script>
@@ -97,8 +97,24 @@ for (const [k, v] of Object.entries(CATS)) page(`/c/${k}/`, `Free ${v} eBooks | 
 page('/all/', `All free eBooks | ${cfg.name}`, `All ${books.length} free eBooks on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${books.map(card).join('')}</div><p id="none" hidden>No book matches your search.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim().toLowerCase();if(!q)return;var n=0;document.querySelectorAll('.page .bk').forEach(function(c){var hit=c.querySelector('img').alt.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. We check every book before it goes on the site and reply by email.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
-page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book in the top banner of our home page.', `<article class="text page"><h1>Feature your book</h1><p>A featured book gets a place in the large banner at the top of the home page and its own page. Send us the details and we reply with the terms.</p>${leadForm('featured', 'Ask about featuring', 'Thank you! We will reply by email.')}</article>`);
-page('/about/', `About & privacy | ${cfg.name}`, `About ${cfg.name} and how we handle your email.`, `<article class="text page"><h1>About</h1><p>${esc(cfg.name)} is a place to read free classics and discover books by independent authors. It is made by Door 404, which also publishes God, Man, and Woman.</p><h2>Privacy</h2><p>We store only what you send through our forms. We use your email to reply to you or to send news about free books. To be removed, write to <a href="mailto:${cfg.email}">${cfg.email}</a>.</p></article>`);
+page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><h1>Feature your book</h1><p>A featured book gets a place among the large covers at the top of the home page, labelled Sponsored, and its own page with your buy links. Send us the details and we reply with the terms.</p>${leadForm('featured', 'Ask about featuring', 'Thank you! We will reply by email.')}</article>`);
+const mail = `<a href="mailto:${cfg.email}">${cfg.email}</a>`;
+const textPage = (path, title, desc, html) => page(path, `${title} | ${cfg.name}`, desc, `<article class="text page"><h1>${title}</h1>${html}</article>`);
+textPage('/about/', 'About', `About ${cfg.name}.`, `<p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by Door 404 from Novi Sad, Serbia, the publisher of God, Man, and Woman.</p>
+<h2>Readers</h2><p>The classics are free. You read them online or download them as EPUB or Kindle files from Project Gutenberg. No account is needed.</p>
+<h2>Authors</h2><p><a href="${B}/submit-book/">Submitting your book</a> is free. We check every book before it goes on the site. You keep all rights, and your buy buttons lead to your own store.</p>`);
+textPage('/contact/', 'Contact', `Contact ${cfg.name}.`, `<p>Email us at ${mail}. We answer questions from readers and authors, corrections and removal requests.</p>`);
+textPage('/privacy/', 'Privacy Policy', 'What we store and why.', `<p class="muted">Last updated: 30 December 2026</p>
+<p>${esc(cfg.name)} is run by Door 404, Novi Sad, Serbia. Contact: ${mail}.</p>
+<h2>What we store</h2><p>Only what you send through our forms: your email, your name and the book details, plus the page you came from. We use it to reply to you, to list your book, or to send news about free books if you signed up.</p>
+<h2>Where it is kept</h2><p>Form data is stored with Supabase, our database provider. The site is hosted on GitHub Pages, which records technical data such as IP addresses in its server logs. We do not sell your data.</p>
+<h2>Cookies</h2><p>We use no advertising or tracking cookies. Your light or dark theme choice is saved in your browser.</p>
+<h2>Your rights</h2><p>Write to ${mail} to see, correct or delete your data, or to leave the email list.</p>`);
+textPage('/terms/', 'Terms of Use', 'Terms of use.', `<p class="muted">Last updated: 30 December 2026</p>
+<h2>1. The service</h2><p>${esc(cfg.name)} lists free public domain books and books by independent authors. Free classics are hosted by Project Gutenberg and are public domain in the United States; check the law in your country. Books of independent authors are sold by their own stores, under those stores' terms.</p>
+<h2>2. Submitting a book</h2><p>Submit only a book you wrote or have the right to promote. You allow us to show its title, cover, description and buy links on the site. We may decline or remove any listing. To remove your book, write to ${mail}.</p>
+<h2>3. No warranty</h2><p>The site is provided as is. To the extent permitted by law, we are not liable for damages arising from its use or from links to other sites.</p>
+<h2>4. Contact</h2><p>${mail}</p>`);
 page('/404.html', `Page not found | ${cfg.name}`, 'Page not found.', `<div class="page"><h1>Page not found</h1><p><a href="${B}/">Back to the home page</a></p></div>`);
 
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${u}</loc></url>`).join('')}</urlset>`);
