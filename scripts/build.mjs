@@ -132,7 +132,7 @@ const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.tit
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
-const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:${b.art ? 'linear-gradient(#2c2218,#2c2218)' : `url('${b.img}')`}" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">\u25B6 Play</a></div></article>`;
+const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:${b.art ? 'linear-gradient(#2c2218,#2c2218)' : `url('${b.img}')`}" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">Read now</a></div></article>`;
 const hp = `<p class="sg-hp"><label>Leave empty <input name="nickname" tabindex="-1" autocomplete="off"></label></p>`;
 const signup = `<section class="signup"><h2>New free books in your inbox</h2><form data-lead="reader" data-ok="You are on the list. Thank you!" class="sg-form"><div class="sg-two"><input type="email" name="email" required maxlength="160" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Sign me up</button></div>${hp}<p class="sg-msg" role="status"></p></form></section>`;
 const field = (n, label, extra = '') => `<div class="sg-row"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" ${extra}></div>`;
@@ -161,7 +161,8 @@ const authorCount = [...new Set(books.map(b => b.author))].map(a => [a, books.fi
 const BANNERS = { classics: 'bn-indie-head', mystery: 'bn-new', adventure: 'bn-pop', horror: 'bn-feat-head', children: 'bn-cats', ideas: 'bn-own' };
 // Top 10: our classics in the order of Project Gutenberg's "last 30 days" download list, read 30.12.2026.
 const TOP10 = pick(['pride-and-prejudice', 'alice-s-adventures-in-wonderland', 'moby-dick', 'frankenstein', 'the-adventures-of-sherlock-holmes', 'a-christmas-carol', 'war-and-peace', 'the-count-of-monte-cristo', 'dracula', 'a-tale-of-two-cities']);
-const START = pick(['pride-and-prejudice', 'the-adventures-of-sherlock-holmes', 'the-great-gatsby', 'dracula', 'the-count-of-monte-cristo', 'jane-eyre', 'alice-s-adventures-in-wonderland', 'crime-and-punishment', 'treasure-island', 'meditations']);
+// the New row shows no book that is already in Top 10 or Trending
+const START = pick(['the-great-gatsby', 'treasure-island', 'little-women', 'the-secret-garden', 'poirot-investigates', 'the-murder-of-roger-ackroyd', 'whose-body', 'the-secret-adversary', 'the-man-who-was-thursday', 'three-men-in-a-boat']);
 // Marko 30.12.2026: his own book leads the large banner and sits in the Sponsored row; both open its page here.
 const ownSlide = slide(GMW, 'Sponsored', `${B}/books/${GMW.slug}/`);
 const SB = 'https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1', SB_KEY = 'sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k';
@@ -186,7 +187,7 @@ const catRow = (k, v) => { const list = books.filter(b => b.cat === k); return `
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
 <section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW].map(card).join('')}</div></section>
 ${row('New', `${B}/new/`, START)}
-<section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">\u25B6 Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
+<section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start reading</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
 ${banner('bn-indie-head', `${B}/indie-spotlight/`, 'Indie Spotlight', 'Books by independent authors')}
 <section class="row"><div class="grid">${indieAll.map(card).join('')}</div></section>
@@ -296,7 +297,7 @@ const gmwOwn = { ...GMW, cat: 'ideas' };
 bookPage(gmwOwn, {
   title: `${GMW.title} by ${GMW.author}: free eBook and audiobook | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online, listen to the audiobook or download the eBook, all free.`, crumb: [CATS.ideas, '/c/ideas/'], reader: true,
   tags: ['Christian living', 'eBook and audiobook', 'Free'], meta: [`${(Math.round(OWN_WORDS / 1000) * 1000).toLocaleString('en-US')} words`, `${hm(OWN_MIN)} of audio`],
-  play: `<button class="pc-play" type="button" data-read="${B}/read/${GMW.slug}/">Read now <span aria-hidden="true">\u25B6</span></button>`,
+  play: `<button class="pc-play" type="button" data-read="${B}/read/${GMW.slug}/">Read now</button>`,
   extra: `<button class="icon" type="button" data-to-listen><i class="ic ic-h-listen" aria-hidden="true"></i><em>Listen</em></button>`,
   get: `<p><a href="${B}/files/${GMW.slug}.epub" download>Download the EPUB</a> · <a href="${GMW.site}" target="_blank" rel="noopener">Book website</a> · In print on Amazon: ${GMW.amazon.map(([t, h]) => `<a href="${h}" rel="noopener" target="_blank">${t.replace(' on Amazon', '')}</a>`).join(', ')}</p>`,
   listen: `<section class="listen" id="listen" data-listen="${GMW.slug}"><h2>Listen free</h2><p class="muted">The full audiobook, ${hm(OWN_MIN)}. Audio by Aleksandar Zavišin.</p><audio controls preload="none"></audio><div class="ln-row"><button class="btn ghost" type="button" data-step="-1" aria-label="Previous chapter">‹</button><select aria-label="Chapter">${OWN_AUDIO.map(([n, t, sec]) => `<option value="${B}/audio/gmw/${n}.mp3">${esc(t)} (${Math.max(1, Math.round(sec / 60))} min)</option>`).join('')}</select><button class="btn ghost" type="button" data-step="1" aria-label="Next chapter">›</button></div></section><script src="${B}/assets/listen.js" defer></script>`,
@@ -314,7 +315,7 @@ for (const b of books) {
     title: `${b.title} by ${b.author}: read free online | ${cfg.name}`, desc: `${about} Free to read online.`.slice(0, 200),
     crumb: [CATS[b.cat], `/c/${b.cat}/`], reader: !!t,
     tags: [CATS[b.cat], t ? 'Read online' : 'Project Gutenberg', 'Free'], meta: [...(t ? [`Reading time: ${readTime(t.words)}`] : []), `First published ${year(y)}`, 'Public domain (US)'],
-    play: t ? `<button class="pc-play" type="button" data-read="${B}/read/${b.slug}/">Read now <span aria-hidden="true">\u25B6</span></button>` : `<a class="pc-play" href="${g}" target="_blank" rel="noopener">Read at Gutenberg <span aria-hidden="true">\u25B6</span></a>`,
+    play: t ? `<button class="pc-play" type="button" data-read="${B}/read/${b.slug}/">Read now</button>` : `<a class="pc-play" href="${g}" target="_blank" rel="noopener">Read at Gutenberg</a>`,
     extra: t ? `<a class="icon" href="${g}.epub3.images" rel="noopener"><i class="ic ic-h-down" aria-hidden="true"></i><em>EPUB</em></a>` : '',
     about: [about],
     howTitle: 'How to read it',

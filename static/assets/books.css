@@ -80,7 +80,7 @@
 .sg-form .sg-ok label{font-family:inherit;font-weight:400;text-transform:none;font-size:.95rem}
 /* Pop-up cover on hover, the same as on ilovewebgames.com (Marko 30.12.2026) */
 a.bk{position:relative;transition:transform .2s ease}
-a.bk::after{content:"\25B6";position:absolute;left:50%;top:0;margin:calc(75% - 27px) 0 0 -27px;width:54px;height:54px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:#0008;color:#fff;font-size:20px;line-height:50px;text-align:center;text-indent:4px;opacity:0;pointer-events:none;transition:opacity .2s}
+a.bk::after{content:"";position:absolute;left:50%;top:0;margin:calc(75% - 27px) 0 0 -27px;width:54px;height:54px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:#0008 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13'/%3E%3C/svg%3E") center/28px no-repeat;opacity:0;pointer-events:none;transition:opacity .2s}
 @media(hover:hover){
  html body a.bk:hover{transform:scale(1.25)!important;z-index:8}
  html body a.bk:hover img{border:2px solid #1a98ff!important;transform:none!important;box-shadow:0 18px 34px -8px #000d!important}
