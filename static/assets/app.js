@@ -1,0 +1,120 @@
+(function(){
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+  // mobile menu
+  const mb = $('[data-menu]'), drawer = $('.drawer'), dbg = $('.drawer-bg');
+  const setMenu = o => { document.body.classList.toggle('menu-open', o); if (mb) mb.setAttribute('aria-expanded', o); if (drawer) drawer.hidden = !o; if (dbg) dbg.hidden = !o; };
+  if (mb) mb.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  $$('[data-menu-close]').forEach(x => x.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  // home: every section is one row of same-size cards, moved left and right (Marko 29.12.2026)
+  if (document.body.classList.contains('home')) {
+    $$('.home section.trio-spon, .home section.trio-indie, .home section.trio-ours, .home .grid, .home .cat-games, .home .t10').forEach(el => {
+      el.classList.add('car');
+      const head = el.querySelector(':scope > .trio-head');
+      const wrap = document.createElement('div'); wrap.className = 'car-wrap';
+      const track = head ? document.createElement('div') : el;
+      if (head) { track.className = 'car-track'; [...el.children].filter(c => c !== head).forEach(c => track.appendChild(c)); el.appendChild(wrap); wrap.appendChild(track); }
+      else { track.classList.add('car-track'); el.parentNode.insertBefore(wrap, el); wrap.appendChild(el); }
+      const btns = [-1, 1].map(dir => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'car-btn ' + (dir < 0 ? 'prev' : 'next');
+        b.setAttribute('aria-label', dir < 0 ? 'Scroll left' : 'Scroll right'); b.textContent = dir < 0 ? '\u2039' : '\u203A';
+        b.addEventListener('click', () => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: 'smooth' }));
+        wrap.appendChild(b); return b;
+      });
+      const sync = () => { btns[0].hidden = track.scrollLeft < 8; btns[1].hidden = track.scrollLeft > track.scrollWidth - track.clientWidth - 8; };
+      track.addEventListener('scroll', sync, { passive: true });
+      new ResizeObserver(sync).observe(track);
+    });
+  }
+
+  // Home top row, Prime Video layout: large cards, dots page through them (Marko 29.12.2026).
+  const track = $('.pv-track');
+  if (track) {
+    const dots = $('.pv-dots');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    const wide = matchMedia('(min-width: 981px) and (hover: hover)').matches;
+    const cards = () => $$('.pv-card', track).filter(c => c.offsetParent);
+    const left = c => c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2;
+    const page = () => cards().reduce((best, c, i) => Math.abs(left(c) - track.scrollLeft) < Math.abs(left(cards()[best]) - track.scrollLeft) ? i : best, 0);
+    const go = i => track.scrollTo({ left: left(cards()[(i + cards().length) % cards().length]), behavior: calm ? 'auto' : 'smooth' });
+    // a developer's YouTube video plays muted over the cover: desktop only, created when its card is first seen
+    const youtube = box => {
+      if (box.querySelector('iframe') || calm || !wide) return;
+      const from = +box.dataset.from, to = +box.dataset.to;
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&enablejsapi=1&start=${from}`;
+      f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.title = '';
+      f.setAttribute('aria-hidden', 'true'); f.referrerPolicy = 'strict-origin-when-cross-origin';
+      const say = (func, args) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
+      f.addEventListener('load', () => {
+        setTimeout(() => f.classList.add('on'), 2500);
+        setInterval(() => { say('seekTo', [from, true]); say('playVideo', []); }, (to - from) * 1000);
+      });
+      box.appendChild(f);
+    };
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      const v = $('video', e.target);
+      if (!e.isIntersecting) { if (v) v.pause(); return; }
+      if (v && !calm) v.play().catch(() => {});
+      if (e.target.dataset.yt) youtube(e.target);
+    }), { threshold: .6 });
+    $$('.pv-media', track).forEach(m => seen.observe(m));
+    const mark = () => [...dots.children].forEach((d, n) => d.classList.toggle('on', n === page()));
+    const build = () => {
+      dots.textContent = '';
+      if (cards().length > 1) for (let n = 0; n < cards().length; n++) {
+        const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', `${n + 1} / ${cards().length}`);
+        d.addEventListener('click', () => go(n)); dots.appendChild(d);
+      }
+      mark();
+    };
+    track.addEventListener('scroll', mark, { passive: true });
+    addEventListener('resize', build);
+    build();
+    // dragging with the mouse moves one slide in that direction
+    let start = 0;
+    track.addEventListener('pointerdown', () => { start = page(); });
+    track.addEventListener('dragged', e => go(Math.max(0, Math.min(cards().length - 1, start + e.detail))));
+    let over = false;
+    track.addEventListener('mouseenter', () => { over = true; });
+    track.addEventListener('mouseleave', () => { over = false; });
+    if (!calm) setInterval(() => { if (!over && cards().length > 1 && document.visibilityState === 'visible' && scrollY < 200) go(page() + 1); }, 8000);
+  }
+
+})();
+// light / dark mode toggle (choice remembered in this browser)
+(function () {
+  var root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+  function apply(t) { if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme; if (meta) meta.content = t === 'light' ? '#f6f7fc' : '#0f1720'; }
+  apply(root.dataset.theme === 'light' ? 'light' : 'dark');
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-theme-toggle]'); if (!b) return;
+    var t = root.dataset.theme === 'light' ? 'dark' : 'light'; apply(t);
+    try { localStorage.setItem('theme', t); } catch (err) {}
+  });
+})();
+
+// Home rows: hold the mouse button on a picture and drag the row (Marko 29.12.2026). Touch already scrolls by itself.
+document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => {
+  let from = null, left = 0, moved = false;
+  track.addEventListener('dragstart', e => e.preventDefault());
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    from = e.clientX; left = track.scrollLeft; moved = false;
+  });
+  addEventListener('pointermove', e => {
+    if (from === null) return;
+    const d = e.clientX - from;
+    if (!moved && Math.abs(d) < 6) return;
+    moved = true; track.classList.add('drag'); track.scrollLeft = left - d;
+  });
+  addEventListener('pointerup', e => {
+    if (from === null) return;
+    const dir = Math.sign(from - e.clientX);
+    from = null; track.classList.remove('drag');
+    if (moved && dir) track.dispatchEvent(new CustomEvent('dragged', { detail: dir }));
+  });
+  // letting go after a drag must not open the game under the pointer
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+});
+
