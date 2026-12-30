@@ -163,3 +163,35 @@ html body .pv-top .pv-card .pv-txt h2 a,html body .pv-top .pv-card .pv-txt small
 .pv-go{display:inline-flex;margin-top:8px}
 }
 @media(min-width:701px){body.home main .pv-top+section{margin-top:18px!important}html body.home .pv-top .pv-dots:not(:has(> :nth-child(2))){display:none}}
+
+/* book page hero: cover left, text right (30.12.2026) */
+.book-player .stage,.book-player .stage-ui{min-height:440px}
+.book-player .stage{background:#0b1f3a}
+.book-player .stage-bg{filter:blur(30px) brightness(.35)}
+.book-player .stage-ui{flex-direction:row;justify-content:flex-start;text-align:left;gap:48px;padding:40px 6%;background:linear-gradient(100deg,#0b2a50cc,#05101fee)}
+.book-player .stage-thumb.book-thumb{width:240px;height:360px;flex:none;border-radius:6px 12px 12px 6px;box-shadow:-6px 0 0 #0006,0 24px 50px #000c}
+.bh-txt{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;max-width:640px}
+.book-player .bh-txt p{margin:0}
+.book-player .bh-txt h1{font-size:clamp(28px,3.6vw,46px);line-height:1.05}
+.bh-by{font-size:17px}.bh-by a{color:#7cc4ff;font-weight:700}
+.bh-desc{color:#d5e4f5;line-height:1.55}
+.book-player .stage-btns{justify-content:flex-start}
+.book-player .stage-btns .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+html body .book-player .stage-btns .bh-alt{background:#0005!important;border:1px solid #ffffff73!important;color:#fff!important;box-shadow:none!important}
+.book-player .gm-btns{margin:0}.book-player .gm-print{text-align:left}
+.bh-icons{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bh-icons .vote{display:inline-flex;gap:8px}
+html body .book-player .bh-icons .icon{background:#ffffff14;border-color:#ffffff33;color:#fff}
+html body .book-player .bh-icons .icon.on{color:#5ca8ff}
+.book-player .bar{display:none}.book-player.reading .bar,.book-player:fullscreen .bar{display:flex}
+.play-next .muted{margin:-6px 0 10px}
+@media(max-width:700px){
+.book-player .stage-ui{flex-direction:column;justify-content:center;text-align:center;gap:16px;padding:22px 16px}
+.book-player .stage-thumb.book-thumb{width:170px;height:255px}
+.bh-txt{align-items:center;gap:10px}
+.book-player .stage-btns,.bh-icons{justify-content:center}
+.book-player .gm-print{text-align:center}
+.bh-desc{font-size:14px}
+}
+.tenbox.has-spon .tenbox-art{position:relative}
+.tenbox.has-spon .tenbox-art::after{content:"Sponsored";position:absolute;right:8px;bottom:-4px;z-index:5;background:#0b5fa8;color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;border-radius:99px;padding:3px 10px;box-shadow:0 2px 8px #0008}

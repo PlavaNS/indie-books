@@ -149,7 +149,7 @@ const grid = list => `<section class="row"><div class="grid">${list.map(card).jo
 const feat = (b, cls, eyebrow, lead, href, cta) => `<article class="feat ${cls} feat-book"><a class="feat-media" href="${href}" style="--t:url('${b.img}')"><img src="${b.img}" alt="${esc(b.title)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="feat-text"><p class="eyebrow">${esc(eyebrow)}</p><h2><a href="${href}">${esc(b.title)}</a></h2><p class="feat-by">by ${esc(b.author)}</p><p class="feat-desc">${esc(lead)}</p><a class="btn" href="${href}">${esc(cta)}</a></div></article>`;
 const inviteFeat = `<article class="feat feat-week feat-invite"><div class="feat-text"><p class="eyebrow">For authors</p><h2><a href="${B}/submit-book/">Your book here</a></h2><p class="feat-desc">Listing is free. We check every book, you keep all rights and your buy buttons lead to your own store.</p><a class="btn" href="${B}/submit-book/">Submit your book</a></div></article>`;
 const indieAll = [...SPONSORS.map(b => ({ ...b, tag: 'Sponsored' })), GMW];
-const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: SPONSORS.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]) };
+const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: (SPONSORS.length ? SPONSORS : [GMW]).map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), labels: { title: "Today's 10 books", spon: 'Sponsored', next: 'Next book', done: 'That was all 10' } };
 const duoArt = f => `<img class="duo-art" src="${B}/assets/ico/${f}.svg" alt="" width="200" height="200" loading="lazy" decoding="async">`;
 const duo = (cls, title, opts) => `<div class="duo ${cls}"><div class="duo-h"><b>${title}</b></div><div class="duo-opts">${opts.map(([t, k, art]) => `<a href="${B}/c/${k}/">${duoArt(art)}<span>${t}</span><em>Explore</em></a>`).join('')}</div></div>`;
 const asCol = (ico, h, html) => `<div class="as-c" style="--ico:url(${B}/assets/ico/${ico}.svg)"><h3>${h}</h3><p>${html}</p></div>`;
@@ -235,25 +235,31 @@ function bookPage(b, o) {
     <img class="stage-bg" src="${b.img}" alt="" aria-hidden="true" width="200" height="300">
     <div class="stage-ui">
       <img class="stage-thumb book-thumb" src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="200" height="300" fetchpriority="high">
-      <h1>${esc(b.title)}</h1>
-      <p class="indie-badge">${esc(o.badge)}</p>
-      <div class="stage-btns">${o.buttons}</div>
+      <div class="bh-txt">
+        <p class="indie-badge">${esc(o.badge)}</p>
+        <h1>${esc(b.title)}</h1>
+        <p class="bh-by">by ${authorLink(b.author)}</p>
+        <p class="bh-desc">${esc(o.about[0])}</p>
+        <div class="stage-btns">${o.buttons}</div>
+        <div class="bh-icons">
+          <button class="icon" data-fav aria-label="Add to favorites" title="Favorite">${ic('heart')}</button>
+          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up title="Like">${ic('up')} <b>${v.up}</b><span class="sr-only">I like this book</span></button><button class="icon down" data-down title="Dislike">${ic('down')} <b>${v.down}</b><span class="sr-only">Not for me</span></button></span>
+          <button class="icon" data-share aria-label="Share" title="Share">${ic('share')}</button>
+          <button class="icon" data-random data-cur="${b.slug}" aria-label="Random book" title="Random book">${ic('dice')}</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="bar">
     <strong>${esc(b.title)}</strong>
-    <span class="spacer"></span>
-    <button class="btn rnd-btn" type="button" data-random data-cur="${b.slug}" title="Random book">${ic('dice')} <span class="rnd-l">Random book</span></button>
-    <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up title="Like">${ic('up')} <b>${v.up}</b><span class="sr-only">I like this book</span></button><button class="icon down" data-down title="Dislike">${ic('down')} <b>${v.down}</b><span class="sr-only">Not for me</span></button></span>
-    <button class="icon" data-fav aria-label="Add to favorites" title="Favorite">${ic('heart')}</button>
-    <button class="icon" data-share aria-label="Share" title="Share">${ic('share')}</button>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
+    <span class="spacer"></span>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
   </div>
 </section>${o.listen || ''}
 <section class="rate" data-vote data-slug="${vs}">
   <div class="rate-score" data-pct${n ? '' : ' hidden'}><b data-pct-n>${n ? Math.round(v.up / n * 100) + '%' : ''}</b><small>liked it · <span data-pct-c>${n} ${n === 1 ? 'vote' : 'votes'}</span></small></div>
   <div class="rate-ask"><span class="rate-q">Did you enjoy this book?</span><button class="btn ghost up" type="button" data-up>${ic('up')} Yes <b>${v.up}</b></button><button class="btn ghost down" type="button" data-down>${ic('down')} No <b>${v.down}</b></button></div>
 </section>
-<section class="play-next"><h2>Read next</h2><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>
+<section class="play-next"><h2>Read next</h2><p class="muted">More books you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>
 <div class="game-cols">
   <article class="about">
     <h2>About ${esc(b.title)}</h2>
@@ -285,7 +291,7 @@ const OWN_WORDS = words(OWN_HTML), OWN_MIN = Math.round(OWN_AUDIO.reduce((t, c) 
 const hm = m => `${Math.floor(m / 60)} h ${m % 60} min`;
 const gmwOwn = { ...GMW, cat: 'ideas' };
 bookPage(gmwOwn, {
-  title: `${GMW.title} by ${GMW.author}: free eBook and audiobook | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online, listen to the audiobook or download the eBook, all free.`, crumb: [CATS.ideas, '/c/ideas/'], badge: `Book by ${GMW.author}`, reader: true,
+  title: `${GMW.title} by ${GMW.author}: free eBook and audiobook | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online, listen to the audiobook or download the eBook, all free.`, crumb: [CATS.ideas, '/c/ideas/'], badge: 'Christian living \u2022 Free eBook and audiobook', reader: true,
   buttons: `<div class="gm-btns"><button class="btn big" type="button" data-read="${B}/read/${GMW.slug}/">Read free</button><button class="btn big" type="button" data-to-listen>Listen free</button><a class="gm-alt" href="${B}/files/${GMW.slug}.epub" download>Download EPUB</a><a class="gm-alt" href="${GMW.site}" target="_blank" rel="noopener">Book website</a><p class="gm-print">In print on Amazon: ${GMW.amazon.map(([t, h]) => `<a href="${h}" rel="noopener" target="_blank">${t.replace(' on Amazon', '')}</a>`).join(' · ')}</p></div>`,
   listen: `<section class="listen" id="listen" data-listen="${GMW.slug}"><h2>Listen free</h2><p class="muted">The full audiobook, ${hm(OWN_MIN)}. Audio by Aleksandar Zavišin.</p><audio controls preload="none"></audio><div class="ln-row"><button class="btn ghost" type="button" data-step="-1" aria-label="Previous chapter">‹</button><select aria-label="Chapter">${OWN_AUDIO.map(([n, t, sec]) => `<option value="${B}/audio/gmw/${n}.mp3">${esc(t)} (${Math.max(1, Math.round(sec / 60))} min)</option>`).join('')}</select><button class="btn ghost" type="button" data-step="1" aria-label="Next chapter">›</button></div></section><script src="${B}/assets/listen.js" defer></script>`,
   about: [GMW.lead, 'It is written for readers who want Christian answers about relationships in everyday life, from the first date to raising a family.'],
@@ -300,11 +306,11 @@ for (const b of books) {
   const g = `https://www.gutenberg.org/ebooks/${b.id}`, { about, year: y } = ABOUT.books[b.id], t = TEXT[b.id];
   bookPage(b, {
     title: `${b.title} by ${b.author}: read free online | ${cfg.name}`, desc: `${about} Free to read online.`.slice(0, 200),
-    crumb: [CATS[b.cat], `/c/${b.cat}/`], badge: `Classic by ${b.author}`, reader: !!t,
-    buttons: t ? `<button class="btn big" type="button" data-read="${B}/read/${b.slug}/">Read now</button>` : `<a class="btn big" href="${g}" target="_blank" rel="noopener">Read free at Project Gutenberg</a>`,
+    crumb: [CATS[b.cat], `/c/${b.cat}/`], badge: `${CATS[b.cat]} \u2022 ${year(y)} \u2022 Public domain (US)`, reader: !!t,
+    buttons: t ? `<button class="btn big" type="button" data-read="${B}/read/${b.slug}/">Read free online</button><a class="btn big ghost bh-alt" href="${g}.epub3.images" rel="noopener">Download EPUB</a>` : `<a class="btn big" href="${g}" target="_blank" rel="noopener">Read free at Project Gutenberg</a>`,
     about: [about],
     howTitle: 'How to read it',
-    how: t ? `Press <strong>Read now</strong> and the book opens on this page. Your place is saved on your device. For an EPUB or Kindle file, use the <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a> of this book.`
+    how: t ? `Press <strong>Read free online</strong> and the book opens on this page. Your place is saved on your device. For an EPUB or Kindle file, use the <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a> of this book.`
       : `This book is public domain in the United States but may still be protected in other countries, so we do not host the text. Read or download it on its <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a>, and check the law where you live.`,
     chips: `<a class="chip" href="${B}/c/${b.cat}/">${esc(CATS[b.cat])}</a><a class="chip" href="${B}${authorPath(b.author)}">${esc(b.author)}</a><span class="chip ghost">Free</span><span class="chip ghost">Public domain (US)</span>`,
     info: [['Author', authorLink(b.author)], ['First published', year(y)], ...(t ? [['Length', `${(Math.round(t.words / 1000) * 1000).toLocaleString('en-US')} words`], ['Reading time', `${readTime(t.words)} at 250 words a minute`]] : []), ['Language', 'English'], ['Price', 'Free']],
@@ -374,7 +380,7 @@ page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: se
 const freeSlots = Math.max(0, FEAT.maxActive - SPONSORS.length);
 const INDIE = SPONSORS.map(b => ({ slug: b.slug || slug(b.title), title: b.title, author: b.author, img: b.img }));
 const PKGS = FEAT.packages.map(k => ({ ...k, now: PROMO ? k.promoPrice : k.price, pay: PROMO ? k.promoLink : k.link,
-  items: [`Your cover as the first slide in the large banner for ${k.days} days`, 'A place in the Sponsored row under the banner', 'A place in the Indie Spotlight row', 'Your own book page with your buy links'] }));
+  items: [`Your cover as the first slide in the large banner for ${k.days} days`, 'A place in the Sponsored row under the banner', 'A place in the Indie Spotlight row', "The front cover of Today's 10 books, shared in turns with other paid books", 'Your own book page with your buy links'] }));
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const pkgCards = PKGS.map((k, i) => `<label class="ft-pkg"><input type="radio" name="ft-pkg" value="${k.id}"${i === 0 ? ' checked' : ''}><span class="ft-pkg-in"><b class="ft-pkg-n">${k.name}</b><span class="ft-pkg-p">${PROMO ? `<s>${k.price}</s> ` : ''}<strong>${k.now}</strong> <small>/ ${k.days} days</small></span><ul>${k.items.map(t => `<li>${t}</li>`).join('')}</ul></span></label>`).join('');
 const buy = `<div class="ft-buy" id="ft-buy">
@@ -438,7 +444,7 @@ ${buy}
   ['Your own book page with buy links', `<div class="ms-page">${ftCover}<div><b>${esc(GMW.title)}</b><small>by ${esc(GMW.author)}</small><span>Buy on your store</span><span>Your website</span></div></div>`]
 ].map(([t, m], n) => `<figure><div class="ms"><div class="ms-bar"></div>${m}</div><figcaption>${n + 1}. ${t}</figcaption></figure>`).join('')}</div>
 <h2>What every package includes</h2>
-<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
+<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner and on the front of Today\'s 10 books, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
 <h2>Who can buy</h2>
 <ul class="dev-nots dev-yes"><li>Authors of books already listed on ${esc(cfg.name)}</li><li>Listing is free and checked first</li><li>Not listed yet? <a href="${B}/submit-book/">Submit your book</a></li></ul>
 <h2>What money does not buy</h2>

@@ -309,8 +309,8 @@ if (t10) {
   const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const list = d.pool.filter(playable).map(g => [rnd(), g]).sort((a, b) => a[0] - b[0]).slice(0, 10).map(x => x[1]);
   const spon = d.spon.filter(playable);
-  if (spon.length) list.splice(1, 0, [...spon[day10 % spon.length], 1]), list.length = 10;
-  box.querySelector('.tenbox-art').append(...list.slice(0, 3).map(g => Object.assign(new Image(), { src: g[1], alt: '', loading: 'lazy' })));
+  if (spon.length) { const ad = spon[day10 % spon.length]; const rest = list.filter(g => g[0] !== ad[0]).slice(0, 9); list.splice(0, list.length, [...ad, 0, 1], ...rest); box.classList.add('has-spon'); }
+  box.querySelector('.tenbox-art').append(...list.slice(0, 3).reverse().map(g => Object.assign(new Image(), { src: g[1], alt: '', loading: 'lazy' })));
   const start = box.querySelector('.tenbox-start');
   start.href = list[0][0];
   start.addEventListener('click', () => sessionStorage.setItem('t10', JSON.stringify({ day: day10, labels: d.labels, list: list.map(g => [g[0], g[4] || 0]) })));
