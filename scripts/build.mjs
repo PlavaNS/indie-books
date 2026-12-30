@@ -178,8 +178,8 @@ const TRENDING = pick(['the-wonderful-wizard-of-oz', 'anne-of-green-gables', 'mi
 const voteOf = b => VOTES[`book-${b.slug}`.slice(0, 80)] || { up: 0, down: 0 };
 const TOP_RATED = [GMW, ...SPONSORS, ...books].filter(b => voteOf(b).up > voteOf(b).down).sort((a, b) => (voteOf(b).up - voteOf(b).down) - (voteOf(a).up - voteOf(a).down) || a.title.localeCompare(b.title)).slice(0, 12);
 const catRow = (k, v) => { const list = books.filter(b => b.cat === k); return `<section class="row cat-row"><a class="cat-h" href="${B}/c/${k}/"><h2>${esc(v)}</h2><small>${list.length} books ›</small></a><div class="grid">${list.map(card).join('')}</div></section>`; };
-const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${ownSlide}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
-<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[GMW, ...SPONSORS].map(card).join('')}</div></section>
+const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
+<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW].map(card).join('')}</div></section>
 ${row('New', `${B}/new/`, START)}
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
@@ -372,7 +372,7 @@ page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: se
 const freeSlots = Math.max(0, FEAT.maxActive - SPONSORS.length);
 const INDIE = SPONSORS.map(b => ({ slug: b.slug || slug(b.title), title: b.title, author: b.author, img: b.img }));
 const PKGS = FEAT.packages.map(k => ({ ...k, now: PROMO ? k.promoPrice : k.price, pay: PROMO ? k.promoLink : k.link,
-  items: [`A large slide with your cover in the top banner for ${k.days} days`, 'Labelled Sponsored and shown first', 'Your own book page with your buy links'] }));
+  items: [`Your cover as the first slide in the large banner for ${k.days} days`, 'A place in the Sponsored row under the banner', 'A place in the Indie Spotlight row', 'Your own book page with your buy links'] }));
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const pkgCards = PKGS.map((k, i) => `<label class="ft-pkg"><input type="radio" name="ft-pkg" value="${k.id}"${i === 0 ? ' checked' : ''}><span class="ft-pkg-in"><b class="ft-pkg-n">${k.name}</b><span class="ft-pkg-p">${PROMO ? `<s>${k.price}</s> ` : ''}<strong>${k.now}</strong> <small>/ ${k.days} days</small></span><ul>${k.items.map(t => `<li>${t}</li>`).join('')}</ul></span></label>`).join('');
 const buy = `<div class="ft-buy" id="ft-buy">
@@ -422,13 +422,19 @@ const askQ = [
   ['How do you know which book I paid for?', `Reply to the PayPal receipt or email ${cfg.email} with the title.`],
   ['Can I pick the start date?', 'Yes. Write the date in your email. Without a date, the place starts within 24 hours of payment.'],
   ['What about refunds?', 'Each package is a one-time payment. If we cannot run your place, you get a full refund, and you can ask for a refund within 14 days of purchase.']];
-page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><h1>Feature your book</h1>
-<p>Already listed on ${esc(cfg.name)}? Put your book in the large banner at the top of our home page.</p>
+const ftCover = `<img src="${GMW.img}" alt="${esc(GMW.title)} by ${esc(GMW.author)}" width="600" height="900" loading="lazy" decoding="async">`;
+page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><section class="dev-hero ft-art-hero ft-top"><span class="eyebrow">For authors</span><h1>Promote</h1><p>Already listed on ${esc(cfg.name)}? Put your book in the large banner and in the <strong>Sponsored</strong> row at the top of our home page.</p><p class="ft-top-btns"><a class="btn" href="#ft-buy">Choose a package</a><a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></section>
 ${PROMO ? `<p class="ft-promo"><strong>${PROMO.label}:</strong> lower prices until 6 January 2027. The price on the button already includes it.</p>` : ''}
 <p class="ft-slots">${freeSlots ? `<strong>${freeSlots} of ${FEAT.maxActive}</strong> places free right now. Your place starts within 24 hours, or on the date you pick.` : 'All places are taken. New buyers start as soon as a place frees up, in the order they paid.'}</p>
 ${buy}
-<h2>How your place looks</h2>
-<div class="ft-look"><section class="pv-top"><div class="pv-track">${slide(SPONSORS[0] || heroClassics[0], SPONSORS[0] ? 'Sponsored' : 'Example', `${B}/books/${(SPONSORS[0] || heroClassics[0]).slug}/`)}</div><nav class="pv-dots" aria-label="Slides"></nav></section></div>
+<h2 id="ft-look">How your place looks</h2>
+<p>Example with a real book: <em>${esc(GMW.title)}</em>. Your cover goes in the same places.</p>
+<div class="ft-shots">${[
+  ['The large banner at the top', `<div class="ms-hero">${ftCover}<small>Sponsored</small><b>${esc(GMW.title)}</b></div>`],
+  ['The Sponsored row under it', `<b class="ms-h">Sponsored</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
+  ['The Indie Spotlight row', `<b class="ms-h">Indie Spotlight</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
+  ['Your own book page with buy links', `<div class="ms-page">${ftCover}<div><b>${esc(GMW.title)}</b><small>by ${esc(GMW.author)}</small><span>Buy on your store</span><span>Your website</span></div></div>`]
+].map(([t, m], n) => `<figure><div class="ms"><div class="ms-bar"></div>${m}</div><figcaption>${n + 1}. ${t}</figcaption></figure>`).join('')}</div>
 <h2>What every package includes</h2>
 <div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
 <h2>Who can buy</h2>
