@@ -2113,3 +2113,11 @@ html body .ft-buy .ft-pkg .ft-pkg-tag{left:50%;right:auto;transform:translateX(-
 @media(hover:hover){html body .ft-buy .ft-pkg:hover .ft-pkg-in{transform:translateY(-4px);border-color:#1a98ff}}
 html body .ft-promo{background:linear-gradient(90deg,#0b2b52,#0d3a6e)!important;border:1px solid #1a98ff66!important;color:#fff!important}
 html body .ft-promo *{color:#fff!important}
+
+/* Category rows: small heading with the book count next to it, the same size as on I Love Web Games (Marko 30.12.2026) */
+html body.home.home main section.cat-row .cat-h{display:flex;align-items:baseline;justify-content:flex-start;gap:10px;margin:0 0 6px;color:var(--text);text-decoration:none}
+html body.home.home main section.cat-row .cat-h h2{margin:0;font-family:var(--head)!important;font-size:18px!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:.06em!important;line-height:1.3!important}
+html body.home.home main section.cat-row .cat-h small{font-size:12px;font-weight:600;color:var(--muted)}
+@media(max-width:700px){html body.home.home main section.cat-row .cat-h h2{font-size:16px!important}}
+html body.home.home main section.cat-row{margin:0 0 24px!important;padding-top:0!important;padding-bottom:0!important}
+html body.home.home main a.bn-cats+section.cat-row{margin-top:14px!important}
