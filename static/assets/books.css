@@ -150,5 +150,16 @@ html body .ft-shots .ms-hero img{width:110px}
 html body .ft-shots .ms-page img{width:100%}
 .ms-page span{font-size:11px}
 @media(max-width:520px){.ft-shots{grid-template-columns:minmax(0,1fr)}}
-/* desktop: hero smaller so the sponsored books are in the first screen */
-@media(min-width:701px){html body :is(.home,.ft-look) .pv-top .pv-media,html body:is(.home,.ft-look) .pv-top .pv-media{width:min(280px,25vh);margin:0 auto}body.home main .pv-top+section{margin-top:8px!important}}
+/* desktop: wide hero panel like I Love Web Games: title left, big cover right, sponsored row stays in view */
+.pv-go{display:none}
+@media(min-width:701px){
+html body :is(.home,.ft-look) .pv-top,html body:is(.home,.ft-look) .pv-top{max-width:1365px;padding:14px 16px 0!important}
+html body .pv-top .pv-card{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:32px;box-sizing:border-box;height:clamp(340px,60vh,560px);padding:14px 9% 14px 6%;border-radius:16px;overflow:hidden;background:linear-gradient(100deg,#060a14,#111a2e 55%,#3a2e12)}
+html body .pv-top .pv-card .pv-media{flex:none;height:100%;width:auto;margin:0;aspect-ratio:2/3}
+html body .pv-top .pv-card .pv-meta{flex:1;min-width:0;align-items:flex-start;text-align:left;padding:0}
+html body .pv-top .pv-card .pv-txt p{margin:0;text-align:left}
+html body .pv-top .pv-card .pv-txt h2{font-size:clamp(28px,3vw,43px);line-height:1.08;text-align:left;margin:10px 0}
+html body .pv-top .pv-card .pv-txt h2 a,html body .pv-top .pv-card .pv-txt small{color:#fff}
+.pv-go{display:inline-flex;margin-top:8px}
+}
+@media(min-width:701px){body.home main .pv-top+section{margin-top:18px!important}html body.home .pv-top .pv-dots:not(:has(> :nth-child(2))){display:none}}
