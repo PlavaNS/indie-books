@@ -27,6 +27,9 @@
     });
   }
 
+  // translated pages (/es/ /pt/ /de/ /fr/ /zh/) carry their own prefix and the few phrases written here
+  const I18N = JSON.parse(document.getElementById('i18n')?.textContent || '{"pre":"","t":{}}');
+  const tx = s => I18N.t[s] || s;
   // header search: live list of matching books (title or author) while typing, as on I Love Web Games
   const hs = $('.top .search input');
   if (hs) {
@@ -44,8 +47,8 @@
       if (q.length < 2 || !rows) return close();
       const words = q.split(/\s+/);
       const hits = rows.filter(b => words.every(w => b.hay.includes(w))).sort((a, b) => b.t.startsWith(q) - a.t.startsWith(q)).slice(0, 6);
-      box.innerHTML = hits.map(b => `<li role="option"><a href="/books/${b.id}/"><img src="${h(b.img)}" alt="" width="32" height="48"><span><b>${h(b.title)}</b><small>${h(b.author)}</small></span></a></li>`).join('')
-        + `<li class="hs-all"><a href="${form.getAttribute('action')}?q=${encodeURIComponent(hs.value.trim())}">${hits.length ? 'See all results' : 'No exact match. Search all books'} \u203A</a></li>`;
+      box.innerHTML = hits.map(b => `<li role="option"><a href="${I18N.pre}/books/${b.id}/"><img src="${h(b.img)}" alt="" width="32" height="48"><span><b>${h(b.title)}</b><small>${h(b.author)}</small></span></a></li>`).join('')
+        + `<li class="hs-all"><a href="${form.getAttribute('action')}?q=${encodeURIComponent(hs.value.trim())}">${tx(hits.length ? 'See all results' : 'No exact match. Search all books')} \u203A</a></li>`;
       act = -1; box.hidden = false; hs.setAttribute('aria-expanded', 'true');
     };
     hs.addEventListener('focus', () => load().then(show));
@@ -225,9 +228,9 @@ document.addEventListener('click', async e => {
   if (share) {
     track('share', { page: location.pathname });
     if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch (err) {} }
-    else { await navigator.clipboard.writeText(location.href); share.title = 'Link copied'; share.classList.add('on'); }
+    else { await navigator.clipboard.writeText(location.href); share.title = tx('Link copied'); share.classList.add('on'); }
   }
-  if (copy) { await navigator.clipboard.writeText(document.querySelector('.bdg-code code').textContent); copy.textContent = 'Copied'; }
+  if (copy) { await navigator.clipboard.writeText(document.querySelector('.bdg-code code').textContent); copy.textContent = tx('Copied'); }
   if (!a) return;
   if (a.href.includes('paypal.com')) track('begin_checkout', { link: a.href });
   else if (a.href.includes('gutenberg.org/ebooks/')) track('book_open', { link: a.href });
@@ -267,7 +270,7 @@ document.addEventListener('click', async e => {
   $$('[data-random]').forEach(el => el.addEventListener('click', async () => {
     try {
       const list = (await (await fetch('/search.json')).json()).filter(b => b[0] !== el.dataset.cur);
-      location.href = `/books/${list[Math.floor(Math.random() * list.length)][0]}/`;
+      location.href = `${I18N.pre}/books/${list[Math.floor(Math.random() * list.length)][0]}/`;
     } catch (e) { console.error('random book', e); }
   }));
   // the like button in the hero
@@ -315,15 +318,15 @@ document.addEventListener('click', async e => {
       const name = el.name.value.trim(), body = el.body.value.trim();
       if (name.length < 2 || body.length < 3) return;
       const note = $('.talk-note', cf);
-      if (COMMENT_BLOCK.test(name + ' ' + body)) { note.textContent = 'Links and rude words are not allowed. Please change your comment.'; note.classList.add('bad'); return; }
+      if (COMMENT_BLOCK.test(name + ' ' + body)) { note.textContent = tx('Links and rude words are not allowed. Please change your comment.'); note.classList.add('bad'); return; }
       const btn = $('button', cf), label = btn.textContent; btn.disabled = true; btn.textContent = '\u2026';
       let row = null;
       try {
         const r = await fetch(SB, { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ slug: cf.dataset.slug, name, body }) });
         if (r.ok) { const j = await r.json().catch(() => null); row = (Array.isArray(j) && j[0]) || { name, body, created_at: new Date().toISOString() }; }
       } catch {}
-      if (row) { shown = [row, ...shown]; render(shown); cf.reset(); note.textContent = 'Posted. Thanks!'; note.classList.remove('bad'); }
-      else { note.textContent = 'That did not go through. Please try again in a minute.'; note.classList.add('bad'); }
+      if (row) { shown = [row, ...shown]; render(shown); cf.reset(); note.textContent = tx('Posted. Thanks!'); note.classList.remove('bad'); }
+      else { note.textContent = tx('That did not go through. Please try again in a minute.'); note.classList.add('bad'); }
       btn.disabled = false; btn.textContent = label;
     });
   }
@@ -331,6 +334,8 @@ document.addEventListener('click', async e => {
 })();
 
 // Today's 10 games: the home banner picks a daily set, game pages show "next game"
+// translated pages keep the reader inside their language
+const pre10 = JSON.parse(document.getElementById('i18n')?.textContent || '{"pre":""}').pre;
 const day10 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 const t10 = document.getElementById('tenData');
 if (t10) {
@@ -343,8 +348,8 @@ if (t10) {
   if (spon.length) { const ad = spon[day10 % spon.length]; const rest = list.filter(g => g[0] !== ad[0]).slice(0, 9); list.splice(0, list.length, rest[0], [...ad, 0, 1], ...rest.slice(1)); box.append(Object.assign(document.createElement('small'), { className: 'tenbox-spon', textContent: `${d.labels.spon}: ${ad[2]}` })); }
   box.querySelector('.tenbox-art').append(...list.slice(0, 3).reverse().map(g => Object.assign(new Image(), { src: g[1], alt: '', loading: 'lazy' })));
   const start = box.querySelector('.tenbox-start');
-  start.href = list[0][0];
-  start.addEventListener('click', () => sessionStorage.setItem('t10', JSON.stringify({ day: day10, labels: d.labels, list: list.map(g => [g[0], g[4] || 0]) })));
+  start.href = pre10 + list[0][0];
+  start.addEventListener('click', () => sessionStorage.setItem('t10', JSON.stringify({ day: day10, labels: d.labels, list: list.map(g => [pre10 + g[0], g[4] || 0]) })));
 }
 const run10 = JSON.parse(sessionStorage.getItem('t10') || 'null');
 if (run10 && run10.day === day10) {

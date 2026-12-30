@@ -1,6 +1,7 @@
 // Static site generator, same layout as I Love Web Games. No dependencies.  node scripts/build.mjs -> dist/
 import fs from 'node:fs';
 import { readable, textFile } from './texts.mjs';
+import { translate } from './i18n.mjs';
 
 const V = Date.now().toString(36); // cache buster, so visitors never see an old design
 const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
@@ -601,4 +602,5 @@ Classics are public domain in the United States and are served from Project Gute
 ${Object.entries(CATS).map(([k, v]) => `\n## ${v}\n` + books.filter(b => b.cat === k).map(b => `- [${b.title} by ${b.author}](${cfg.url}/books/${b.slug}/): ${ABOUT.books[b.id].about}`).join('\n')).join('\n')}
 `);
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${cfg.url}/sitemap.xml\n`);
+translate('dist', cfg.url);
 console.log(`built ${books.length + 1} books, ${urls.length} pages`);
