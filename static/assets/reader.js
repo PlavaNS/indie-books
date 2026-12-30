@@ -34,12 +34,15 @@
   const HUMAN = [['af_heart', 'Heart, woman, American'], ['af_bella', 'Bella, woman, American'], ['af_nicole', 'Nicole, soft woman, American'], ['am_michael', 'Michael, man, American'], ['am_fenrir', 'Fenrir, deep man, American'], ['am_puck', 'Puck, lively man, American'], ['bf_emma', 'Emma, woman, British'], ['bf_isabella', 'Isabella, woman, British'], ['bm_george', 'George, man, British'], ['bm_fable', 'Fable, storyteller man, British']];
   const group = (label, options) => { const g = document.createElement('optgroup'); g.label = label; g.append(...options); return g; };
   const human = () => sel.value.startsWith('k:');
+  // robotic voices are not offered: old Windows voices, eSpeak and Apple's novelty voices
+  const BAD = /^Microsoft (?!.*(Natural|Online))|eSpeak|^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Rocko|Sandy|Shelley|Eddy|Flo|Reed)\b/i;
+  const GOOD = /natural|neural|enhanced|premium|online|google|siri/i;
   const fill = () => {
-    voices = synth.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => /natural|neural|enhanced|premium|online/i.test(b.name) - /natural|neural|enhanced|premium|online/i.test(a.name));
+    voices = synth.getVoices().filter(v => /^en/i.test(v.lang) && !BAD.test(v.name)).sort((a, b) => GOOD.test(b.name) - GOOD.test(a.name) || (b.name === 'Google US English') - (a.name === 'Google US English'));
     const own = voices.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI));
-    sel.replaceChildren(group('Human voices (AI, one download of about 90 MB)', HUMAN.map(([id, name]) => new Option(name, 'k:' + id))), group('Voices on this device', own.length ? own : [new Option('Default voice', '')]));
-    const want = get('ttsVoice') || (voices.find(v => v.default) || voices[0])?.voiceURI || '';
-    sel.value = [...sel.options].some(o => o.value === want) ? want : sel.options[HUMAN.length].value;
+    sel.replaceChildren(...(own.length ? [group('Voices on this device, start at once', own)] : []), group('AI voices, more natural, slow on some computers (about 90 MB download)', HUMAN.map(([id, name]) => new Option(name, 'k:' + id))));
+    const want = get('ttsVoice') || voices[0]?.voiceURI || 'k:af_heart';
+    sel.value = [...sel.options].some(o => o.value === want) ? want : voices[0]?.voiceURI || 'k:af_heart';
   };
   fill();
   synth.addEventListener('voiceschanged', fill);
@@ -151,7 +154,7 @@
       cancelAnimationFrame(clock); tick();
     } catch (e) {
       if (id !== run) return;
-      console.error('voice', e.message); stop(); say('This voice could not start. Pick a voice on this device.');
+      console.error('voice', e.message); stop(); say('This voice could not start. Pick another voice.');
     } finally { clearTimeout(wait); }
   };
   const speak = id => {
