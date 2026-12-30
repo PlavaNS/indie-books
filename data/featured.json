@@ -1,13 +1,30 @@
 {
-  "rule": "Marko 30.12.2026: prices rise slowly as sponsorships sell, to find what authors will pay. Every 2 paid sales = one step up: Featured 9, 12, 15, 19 USD; Month 29, 36, 45, 55 USD (stay at the last step). Christmas offer until 2027-01-06 at the first step: 4.50 and 19 (same as ILWG); at a higher step during the offer use the same ratios (half for Featured, about two thirds for Month). Never lower a price without Marko. A step needs new PayPal payment links (account contact@ilovewebgames.com, currency USD), then update packages here.",
-  "maxActive": 4,
-  "promo": { "label": "Christmas offer", "until": "2027-01-06" },
-  "packages": [
-    { "id": "featured", "name": "Featured", "days": 7, "price": "$9", "promoPrice": "$4.50",
-      "link": "https://www.paypal.com/ncp/payment/9UMP556ZL27P8", "promoLink": "https://www.paypal.com/ncp/payment/N9TXUB6Z5M846" },
-    { "id": "month", "name": "Month", "days": 30, "price": "$29", "promoPrice": "$19",
-      "link": "https://www.paypal.com/ncp/payment/SMBJ5JRBL2AF8", "promoLink": "https://www.paypal.com/ncp/payment/XJPUKJR4DXYXU" }
-  ],
-  "sales": [],
-  "active": []
+ "rule": "Set by Marko 30.12.2026: prices go up one step only when ALL paid places (maxActive) are taken at the same time. The next step only after a place has freed up and all places are taken again. Steps: Featured 9,12,15,19; Month 29,36,45,55 (stay at the last step). Christmas offer until 2027-01-06 is 4.50 and 19 at the first step; at a higher step during the offer use half for Featured and about two thirds for Month. Never lower a price without Marko. A step needs new PayPal payment links (contact@ilovewebgames.com, USD), then update packages here.",
+ "maxActive": 4,
+ "promo": {
+  "label": "Christmas offer",
+  "until": "2027-01-06"
+ },
+ "packages": [
+  {
+   "id": "featured",
+   "name": "Featured",
+   "days": 7,
+   "price": "$9",
+   "promoPrice": "$4.50",
+   "link": "https://www.paypal.com/ncp/payment/9UMP556ZL27P8",
+   "promoLink": "https://www.paypal.com/ncp/payment/N9TXUB6Z5M846"
+  },
+  {
+   "id": "month",
+   "name": "Month",
+   "days": 30,
+   "price": "$29",
+   "promoPrice": "$19",
+   "link": "https://www.paypal.com/ncp/payment/SMBJ5JRBL2AF8",
+   "promoLink": "https://www.paypal.com/ncp/payment/XJPUKJR4DXYXU"
+  }
+ ],
+ "sales": [],
+ "active": []
 }
