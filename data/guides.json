@@ -10,7 +10,7 @@
   },
   "intro": [
    "Dating is easy to start and hard to judge. Feelings arrive first, and they say very little about how two people will live together for decades.",
-   "This guide is by Mark Faithborne, the pen name of Marko Plavšić from Novi Sad, author of [God, Man, and Woman](/books/god-man-and-woman/). We publish that book and run this site. The ideas below come from its chapters on dating and on love after the first spark."
+   "This guide is by Mark Faithborne, the pen name of Marko Plavšić from Novi Sad, author of [God, Man, and Woman](/books/god-man-and-woman/). He publishes the book himself and it is featured on this site as our book. The ideas below come from its chapters on dating and on love after the first spark."
   ],
   "sections": [
    {
@@ -82,6 +82,48 @@
    "emma"
   ],
   "outro": []
+ },
+ {
+  "slug": "story-games-for-book-lovers",
+  "title": "Read the Book, Then Play: Story Games for Readers",
+  "desc": "Four classic books you can read free, each paired with a story game in the same mood that you can play in your browser.",
+  "date": "2026-12-30",
+  "intro": [
+   "A good book leaves you wanting to stay in its world a little longer. A game with a story is one way to do that.",
+   "Below are four classics you can read here, each with a free browser game from [I Love Web Games](https://ilovewebgames.com/), our sister site. The games are not adaptations of the books. They share a mood."
+  ],
+  "sections": [
+   {
+    "h2": "The Adventures of Sherlock Holmes",
+    "body": [
+     "After a few of [Sherlock Holmes's cases](/books/the-adventures-of-sherlock-holmes/), try [Detective Max Mystery](https://ilovewebgames.com/games/detective-max-mystery-the-disappearance-of-mr-winters/). A neighbour has vanished, and you search his apartment for clues and solve puzzles."
+    ]
+   },
+   {
+    "h2": "Dracula",
+    "body": [
+     "Bram Stoker's [Dracula](/books/dracula/) pairs well with [Find the Vampire](https://ilovewebgames.com/games/find-the-vampire/), a 3D hunt for vampires hiding in a city in disguise."
+    ]
+   },
+   {
+    "h2": "The Turn of the Screw",
+    "body": [
+     "Henry James keeps you unsure in [The Turn of the Screw](/books/the-turn-of-the-screw/). For another house with a secret, play [Mystery of the Old House](https://ilovewebgames.com/games/mystery-of-the-old-house-hidden-objects/), a calm hidden object search."
+    ]
+   },
+   {
+    "h2": "The Hound of the Baskervilles",
+    "body": [
+     "If you like [the curse on the Baskervilles](/books/the-hound-of-the-baskervilles/), [Blackriver Mystery](https://ilovewebgames.com/games/blackriver-mystery-hidden-objects/) gives you a ruined town, object hunts and a storyline to follow."
+    ]
+   }
+  ],
+  "books": [
+   "the-adventures-of-sherlock-holmes",
+   "dracula",
+   "the-turn-of-the-screw",
+   "the-hound-of-the-baskervilles"
+  ]
  },
  {
   "slug": "short-classics",

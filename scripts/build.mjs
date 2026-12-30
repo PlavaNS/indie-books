@@ -183,7 +183,7 @@ ${asCol('upload', 'Written a book?', `Send it to us: free listing, your own stor
 </div></section>
 ${signup}`;
 page('/', `${cfg.name} — Free eBooks and Indie Books`, 'Read free classic eBooks online and discover books by independent authors.', homeBody, 'home',
-  { jsonld: { '@type': 'WebSite', name: cfg.name, url: `${cfg.url}/`, publisher: { '@type': 'Organization', name: 'Door 404', email: cfg.email }, potentialAction: { '@type': 'SearchAction', target: `${cfg.url}/all/?q={q}`, 'query-input': 'required name=q' } } });
+  { jsonld: { '@type': 'WebSite', name: cfg.name, url: `${cfg.url}/`, publisher: { '@type': 'Person', name: GMW.author, url: `${cfg.url}/authors/mark-faithborne/`, email: cfg.email }, potentialAction: { '@type': 'SearchAction', target: `${cfg.url}/all/?q={q}`, 'query-input': 'required name=q' } } });
 const bookLd = (b, extra) => ({ '@type': 'Book', name: b.title, author: { '@type': 'Person', name: b.author, url: cfg.url + authorPath(b.author) }, image: `${cfg.url}${b.img}`, url: `${cfg.url}/books/${b.slug}/`, ...extra });
 
 // book pages laid out like the game pages on I Love Web Games
@@ -274,7 +274,7 @@ bookPage(gmwOwn, {
   about: [GMW.lead, 'It is written for readers who want Christian answers about relationships in everyday life, from the first date to raising a family.'],
   howTitle: 'How to get it', how: `The eBook ($4.99), the audiobook ($9.99) and the bundle of both ($11.99) are sold on <a href="${GMW.url}" target="_blank" rel="noopener">godmanandwoman.com</a>. The paperback and hardcover are on Amazon.`,
   chips: `<a class="chip" href="${B}/our-book/">Our book</a><span class="chip ghost">Christian living</span><span class="chip ghost">Marriage</span><span class="chip ghost">Family</span>`,
-  info: [['Author', authorLink(GMW.author)], ['Formats', 'eBook, audiobook, paperback, hardcover'], ['Language', 'English'], ['Publisher', 'Door 404']],
+  info: [['Author', authorLink(GMW.author)], ['Formats', 'eBook, audiobook, paperback, hardcover'], ['Language', 'English'], ['Publisher', authorLink(GMW.author)]],
   faq: [['Is it free?', 'No. This is a book by a living author and it is sold, not given away.'], ['Is there an audiobook?', 'Yes, on godmanandwoman.com, alone or together with the eBook.']],
   jsonld: [bookLd(GMW, { description: GMW.lead, inLanguage: 'en' })] });
 
@@ -349,7 +349,7 @@ ${GMW.amazon.map(([t, h], i) => `<a class="dev-tile" data-ico="${i ? '🏅' : '�
 </div>
 <p>Start with our guide: <a href="${B}/guides/christian-dating-guide/">Christian dating, and how to tell if someone is right for marriage</a>.</p>
 <h2>Questions</h2>
-<div class="faq-list">${[['Who is it for?', 'Readers who want Christian answers about relationships, whether they are single, dating or married.'], ['Who published it?', 'Door 404 from Novi Sad, Serbia, which also runs this site. ISBN of the eBook: 978-86-908734-0-1.'], ['Is it free?', 'No. The classics on this site are free; this book is sold.']].map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+<div class="faq-list">${[['Who is it for?', 'Readers who want Christian answers about relationships, whether they are single, dating or married.'], ['Who published it?', 'Mark Faithborne. ISBN of the eBook: 978-86-908734-0-1.'], ['Is it free?', 'No. The classics on this site are free; this book is sold.']].map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
 <div class="dev-end"><p>Read a few free classics on faith too.</p><a class="btn" href="${B}/c/ideas/">Faith and philosophy shelf</a></div></article>`, '', { img: GMW.img, jsonld: [bookLd(GMW, { description: GMW.lead, isbn: '9788690873401' }), crumbs([['Home', '/'], ['Our book', '/our-book/']])] });
 
 page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1><section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);
@@ -440,7 +440,7 @@ for (const b of SPONSORS) page(`/books/${b.slug}/`, `${b.title} by ${b.author} |
   `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="600" height="900"><div><p>Sponsored</p><h1>${esc(b.title)}</h1><p>by ${authorLink(b.author)}</p><p>${esc(b.lead)}</p><div class="bk-buy">${b.buy.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="sponsored noopener" target="_blank">${esc(t)}</a>`).join('')}</div></div></article>`);
 const mail = `<a href="mailto:${cfg.email}">${cfg.email}</a>`;
 const textPage = (path, title, desc, html) => page(path, `${title} | ${cfg.name}`, desc, `<article class="text page"><h1>${title}</h1>${html}</article>`);
-textPage('/about/', 'About', `About ${cfg.name}.`, `<p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by Door 404 from Novi Sad, Serbia, the publisher of God, Man, and Woman.</p>
+textPage('/about/', 'About', `About ${cfg.name}.`, `<p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by Door 404 from Novi Sad, Serbia. God, Man, and Woman is published by <a href="${B}/authors/mark-faithborne/">Mark Faithborne</a>.</p>
 <h2>Readers</h2><p>The classics are free. You read them online or download them as EPUB or Kindle files from Project Gutenberg. No account is needed.</p>
 <h2>Authors</h2><p><a href="${B}/submit-book/">Submitting your book</a> is free. We check every book before it goes on the site. You keep all rights, and your buy buttons lead to your own store.</p>`);
 const FAQ = [
@@ -450,7 +450,7 @@ const FAQ = [
   ['How do I read an EPUB on my phone?', 'On iPhone and iPad open the file with Apple Books. On Android use Google Play Books or another EPUB reader.'],
   ['I wrote a book. How do I get it listed?', 'Send it through the Submit your book form. Listing is free, we check every book, and you keep all rights. Buy buttons lead to your own store.'],
   ['What does a paid place give me?', 'A slide with your cover at the top of the home page, labelled Sponsored, and a page with your buy links, for 7 or 30 days. We do not promise views or sales.'],
-  ['Who runs the site?', 'Door 404 from Novi Sad, Serbia, the publisher of God, Man, and Woman.']];
+  ['Who runs the site?', 'Door 404 from Novi Sad, Serbia.']];
 page('/faq/', `FAQ | ${cfg.name}`, 'Questions about free eBooks, formats and listing your book.', `<article class="text page"><h1>Questions and answers</h1>${FAQ.map(([q, a]) => `<h2>${q}</h2><p>${a}</p>`).join('')}</article>`, '',
   { jsonld: { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } });
 const BADGE = `<a href="${cfg.url}/" target="_blank" rel="noopener"><img src="${cfg.url}/assets/featured-badge.svg" alt="Featured on ${cfg.name}" width="230" height="56"></a>`;
