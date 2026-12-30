@@ -132,7 +132,7 @@ const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.tit
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
-const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:url('${art(b)}')" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">\u25B6 Play</a></div></article>`;
+const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:${b.art ? 'linear-gradient(#2c2218,#2c2218)' : `url('${b.img}')`}" href="${url}" aria-label="${esc(b.title)}"><img src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">\u25B6 Play</a></div></article>`;
 const hp = `<p class="sg-hp"><label>Leave empty <input name="nickname" tabindex="-1" autocomplete="off"></label></p>`;
 const signup = `<section class="signup"><h2>New free books in your inbox</h2><form data-lead="reader" data-ok="You are on the list. Thank you!" class="sg-form"><div class="sg-two"><input type="email" name="email" required maxlength="160" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Sign me up</button></div>${hp}<p class="sg-msg" role="status"></p></form></section>`;
 const field = (n, label, extra = '') => `<div class="sg-row"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" ${extra}></div>`;
@@ -236,7 +236,7 @@ function bookPage(b, o) {
   page(path, o.title, o.desc, `<nav class="crumbs"><a href="${B}/">Home</a> › ${o.crumb[1] === '/' ? '' : `<a href="${B}${o.crumb[1]}">${esc(o.crumb[0])}</a> › `}<span>${esc(b.title)}</span></nav>
 <section class="player book-player hero-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
   <div class="stage">
-    <img class="stage-bg" src="${art(b)}" alt="" aria-hidden="true">
+    ${b.art ? '' : `<img class="stage-bg" src="${b.img}" alt="" aria-hidden="true">`}
     <div class="stage-ui">
       <img class="stage-thumb${b.art ? '' : ' book-thumb'} hero-art" src="${art(b)}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
       <div class="bh-txt">
