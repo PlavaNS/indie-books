@@ -17,7 +17,7 @@ body.home .row .grid.car-track>.bk{width:clamp(130px,13vw,190px)!important;flex:
 .signup input[type=email]{flex:1;min-width:0}
 .sg-hp{position:absolute;left:-9999px}
 @media(max-width:700px){.bk-page{grid-template-columns:1fr}.bk-page img{max-width:240px;margin:auto}.signup .sg-two{flex-direction:column}}
-.home .pv-top{box-sizing:border-box;width:100%;max-width:min(272px,calc(30vh + 32px));margin:0 auto!important;padding:14px 16px 0!important}
+.home .pv-top{box-sizing:border-box;width:100%;max-width:min(320px,calc(37vh + 32px));margin:0 auto!important;padding:14px 16px 0!important}
 .home .pv-track{gap:16px!important}
 .home .pv-card{height:auto;background:none;border-radius:0;overflow:visible}
 .home .pv-card::after{content:none}
