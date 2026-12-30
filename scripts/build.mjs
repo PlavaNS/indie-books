@@ -272,6 +272,7 @@ function bookPage(b, o) {
     <p class="chips">${o.chips}</p>
     <h2>Book info</h2>
     <dl class="info">${o.info.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('')}</dl>
+    <p class="dev-cta">Written a book? <a href="${B}/submit-book/">Submit it for free</a>: your own store, your rights.</p>
     <h2>Questions</h2>${o.faq.map(([q, ans]) => `<h3>${esc(q)}</h3><p>${esc(ans)}</p>`).join('')}
     <section class="talk" id="comments">
       <h2>${ic('chat')} Comments <span class="talk-n"></span></h2>
@@ -283,7 +284,6 @@ function bookPage(b, o) {
       </form>
       <p class="talk-empty muted">No comments yet. Be the first.</p>
     </section>
-    <p class="dev-cta">Written a book? <a href="${B}/submit-book/">Submit it for free</a>: your own store, your rights.</p>
   </article>
   <aside class="similar"><h2>Similar books</h2><div class="grid small">${similar.map(card).join('')}</div></aside>
 </div>`, 'home book-page', { img: b.img, jsonld: [...o.jsonld, crumbs([['Home', '/'], ...(o.crumb[1] === '/' ? [] : [o.crumb]), [b.title, path]])] });
