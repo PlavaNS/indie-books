@@ -6,7 +6,7 @@ const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
 const B = cfg.base;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const CATS = { classics: 'Classics', mystery: 'Mystery & Detective', adventure: 'Adventure', horror: 'Horror', children: "Children's Books", ideas: 'Faith & Philosophy' };
+const CATS = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure', horror: 'Horror', children: "Children's Books", ideas: 'Faith & Philosophy' };
 const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(line => {
   const [cat, id, title, author] = line.split('|');
   if (!CATS[cat]) throw new Error('unknown category: ' + line);
@@ -160,8 +160,6 @@ const authorCount = [...new Set(books.map(b => b.author))].map(a => [a, books.fi
 const BANNERS = { classics: 'bn-indie-head', mystery: 'bn-new', adventure: 'bn-pop', horror: 'bn-feat-head', children: 'bn-cats', ideas: 'bn-own' };
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${[...SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)), slide(GMW, 'Featured book', `${B}/books/${GMW.slug}/`), ...heroClassics.map(b => slide(b, 'Free classic', `${B}/books/${b.slug}/`))].join('')}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
 <section class="row"><div class="row-h"><h2>Start here: 10 books</h2><a href="${B}/all/">All books ›</a></div><div class="grid">${pick(['pride-and-prejudice', 'the-adventures-of-sherlock-holmes', 'the-great-gatsby', 'dracula', 'the-count-of-monte-cristo', 'jane-eyre', 'alice-s-adventures-in-wonderland', 'crime-and-punishment', 'treasure-island', 'meditations']).map(card).join('')}</div></section>
-${banner('bn-own', `${B}/books/${GMW.slug}/`, 'Indie books', 'Books by independent authors')}
-<section class="feats">${[...SPONSORS.map(b => feat(b, 'feat-week', 'Sponsored', b.lead, `${B}/books/${b.slug}/`, 'See the book')), feat(GMW, 'feat-own', 'Our book', GMW.lead, `${B}/books/${GMW.slug}/`, 'See the book'), inviteFeat].join('')}</section>
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">\u25B6 Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 ${Object.entries(CATS).map(([k, v]) => banner(BANNERS[k], `${B}/c/${k}/`, v, INTRO[k]) + grid(books.filter(b => b.cat === k))).join('')}
 <section class="row"><div class="row-h"><h2>Shelves</h2></div>${shelves()}</section>
@@ -170,6 +168,8 @@ ${banner('bn-news', `${B}/news/`, 'News & Updates', 'What is new on the site')}
 <section class="row news">${NEWS.slice(0, 4).map(newsItem).join('')}</section>
 <section class="rnd" id="rnd"><div class="rnd-in"><b>\u{1F3B2} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>\u{1F500} Hit the button</button></div></section>
 <div class="duos">${duo('duo-friends', 'Stories for a dark evening', [['Mystery', 'mystery', 'puzzle'], ['Horror', 'horror', 'zombie']])}${duo('duo-kids', 'Books for the whole family', [['Children', 'children', 'kids'], ['Adventure', 'adventure', 'adventure']])}</div>
+${banner('bn-own', `${B}/books/${GMW.slug}/`, 'Indie books', 'Books by independent authors')}
+<section class="feats">${[...SPONSORS.map(b => feat(b, 'feat-week', 'Sponsored', b.lead, `${B}/books/${b.slug}/`, 'See the book')), feat(GMW, 'feat-own', 'Our book', GMW.lead, `${B}/books/${GMW.slug}/`, 'See the book'), inviteFeat].join('')}</section>
 <section class="row indie-row"><div class="row-h"><h2>New from indie authors</h2><a class="btn sg-cta" href="${B}/submit-book/">📤 Written a book? Submit it free</a></div><p class="indie-note">Books sent to us by independent authors, and our own. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}<a class="bk bk-invite" href="${B}/submit-book/"><i>＋</i><span>Your book</span><small>Free listing</small></a></div></section>
 <section class="row tagbox"><div class="tagbox-in"><b class="tagbox-h">Top authors</b>${authorCount.slice(0, 24).map(([a]) => `<a class="tag" href="${B}${authorPath(a)}">${esc(a)}</a>`).join('')}<a class="tag tag-all" href="${B}/authors/">All authors</a></div></section>
 <section class="seo-text about-site"><div class="as-head">${LOGO}<div><h2>Read free books on ${esc(cfg.name)}</h2><p class="as-sub">Classics you can open in one click. No downloads needed, no sign-up.</p></div></div><div class="as-cols">
