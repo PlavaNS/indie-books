@@ -19,6 +19,11 @@ const LOGO = `<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient 
 const NAV_LABEL = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure', horror: 'Horror', children: 'Children', ideas: 'Faith' };
 const NAV = [['/', 'Home'], ...Object.keys(CATS).map(k => [`/c/${k}/`, NAV_LABEL[k]]), ['/featured/', 'Promote']];
 const urls = [];
+const FEAT = JSON.parse(fs.readFileSync('data/featured.json', 'utf8'));
+const TODAY = new Date().toISOString().slice(0, 10);
+const PROMO = FEAT.promo && FEAT.promo.until >= TODAY ? FEAT.promo : null;
+// Paid places running today. Each entry: slug, title, author, cover (file in static/assets/covers), lead, buy [[label, url]], from, until.
+const SPONSORS = FEAT.active.filter(x => x.from <= TODAY && x.until >= TODAY).map(x => ({ ...x, img: `${B}/assets/covers/${x.cover}` }));
 
 function page(path, title, desc, body, bodyClass = '') {
   const links = NAV.map(([h, t]) => `<a${h === '/featured/' ? ' class="tn-hot"' : ''} href="${B}${h}">${esc(t)}</a>`).join('');
@@ -53,7 +58,7 @@ function page(path, title, desc, body, bodyClass = '') {
 </aside>
 <div class="wrap"><main id="main">${body}</main></div>
 <footer class="foot">
-  <p><a href="${B}/all/">All books</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About</a> · <a href="${B}/contact/">Contact</a> · <a href="${B}/privacy/">Privacy</a> · <a href="${B}/terms/">Terms</a></p>
+  <p><a href="${B}/all/">All books</a> · <a href="${B}/submit-book/">Submit your book</a> · <a href="${B}/featured/">Feature your book</a> · <a href="${B}/about/">About</a> · <a href="${B}/contact/">Contact</a> · <a href="${B}/privacy/">Privacy</a> · <a href="${B}/terms/">Terms</a> · <a href="${B}/refund-policy/">Refunds</a></p>
   <p class="muted">© ${new Date().getFullYear()} ${esc(cfg.name)} by Door 404. Free classics are public domain in the United States and are read and downloaded from Project Gutenberg. Check the law in your country.</p>
 </footer>
 <script src="${B}/assets/app.js" defer></script>
@@ -80,7 +85,7 @@ fs.cpSync('static', 'dist', { recursive: true });
 const bySlug = Object.fromEntries(books.map(b => [b.slug, b]));
 const heroClassics = ['pride-and-prejudice', 'dracula', 'the-adventures-of-sherlock-holmes', 'frankenstein'].map(s => bySlug[s]);
 page('/', `${cfg.name} — Free eBooks and Indie Books`, 'Read free classic eBooks online and discover books by independent authors.',
-  `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="vhero">${heroCard(GMW, 'Featured book', `${B}/books/${GMW.slug}/`, 'Get the book')}${heroClassics.map(b => heroCard(b, 'Free classic', `${B}/books/${b.slug}/`, 'Read free')).join('')}</section>`
+  `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="vhero">${heroCard(GMW, 'Featured book', `${B}/books/${GMW.slug}/`, 'Get the book')}${SPONSORS.map(b => heroCard(b, 'Sponsored', `${B}/books/${b.slug}/`, 'Get the book')).join('')}${heroClassics.slice(0, Math.max(0, 4 - SPONSORS.length)).map(b => heroCard(b, 'Free classic', `${B}/books/${b.slug}/`, 'Read free')).join('')}</section>`
   + Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k))).join('') + signup, 'home');
 
 page(`/books/${GMW.slug}/`, `${GMW.title} by ${GMW.author} | ${cfg.name}`, GMW.lead,
@@ -97,7 +102,11 @@ for (const [k, v] of Object.entries(CATS)) page(`/c/${k}/`, `Free ${v} eBooks | 
 page('/all/', `All free eBooks | ${cfg.name}`, `All ${books.length} free eBooks on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${books.map(card).join('')}</div><p id="none" hidden>No book matches your search.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim().toLowerCase();if(!q)return;var n=0;document.querySelectorAll('.page .bk').forEach(function(c){var hit=c.querySelector('img').alt.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. We check every book before it goes on the site and reply by email.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
-page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><h1>Feature your book</h1><p>A featured book gets a place among the large covers at the top of the home page, labelled Sponsored, and its own page with your buy links. Send us the details and we reply with the terms.</p>${leadForm('featured', 'Ask about featuring', 'Thank you! We will reply by email.')}</article>`);
+const full = SPONSORS.length >= FEAT.maxActive;
+const pkgs = FEAT.packages.map(k => `<div class="pkg"><h2>${k.name}</h2><p class="pkg-p">${PROMO ? `<s>${k.price}</s> <strong>${k.promoPrice}</strong>` : `<strong>${k.price}</strong>`} <small>/ ${k.days} days</small></p><ul><li>A large cover at the top of the home page for ${k.days} days, labelled Sponsored</li><li>Your own book page with your buy links</li><li>One payment, no subscription</li></ul>${full ? '<p>All places are taken right now.</p>' : `<a class="btn big" href="${PROMO ? k.promoLink : k.link}" rel="noopener" target="_blank">Pay with PayPal or card</a>`}</div>`).join('');
+page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><h1>Feature your book</h1>${PROMO ? `<p><strong>${PROMO.label}:</strong> lower prices until 6 January 2027.</p>` : ''}<p>${FEAT.maxActive - SPONSORS.length} of ${FEAT.maxActive} places are free. We are a new site, so we do not promise a number of views or sales.</p><div class="pkgs">${pkgs}</div><p>See <a href="${B}/refund-policy/">refunds</a> and <a href="${B}/terms/">terms</a>.</p><h2 id="details">After you pay, send us your book</h2>${leadForm('featured', 'Send my book', 'Thank you! We will reply by email.')}</article>`);
+for (const b of SPONSORS) page(`/books/${b.slug}/`, `${b.title} by ${b.author} | ${cfg.name}`, b.lead,
+  `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="600" height="900"><div><p>Sponsored</p><h1>${esc(b.title)}</h1><p>by ${esc(b.author)}</p><p>${esc(b.lead)}</p><div class="bk-buy">${b.buy.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="sponsored noopener" target="_blank">${esc(t)}</a>`).join('')}</div></div></article>`);
 const mail = `<a href="mailto:${cfg.email}">${cfg.email}</a>`;
 const textPage = (path, title, desc, html) => page(path, `${title} | ${cfg.name}`, desc, `<article class="text page"><h1>${title}</h1>${html}</article>`);
 textPage('/about/', 'About', `About ${cfg.name}.`, `<p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by Door 404 from Novi Sad, Serbia, the publisher of God, Man, and Woman.</p>
@@ -114,7 +123,10 @@ textPage('/terms/', 'Terms of Use', 'Terms of use.', `<p class="muted">Last upda
 <h2>1. The service</h2><p>${esc(cfg.name)} lists free public domain books and books by independent authors. Free classics are hosted by Project Gutenberg and are public domain in the United States; check the law in your country. Books of independent authors are sold by their own stores, under those stores' terms.</p>
 <h2>2. Submitting a book</h2><p>Submit only a book you wrote or have the right to promote. You allow us to show its title, cover, description and buy links on the site. We may decline or remove any listing. To remove your book, write to ${mail}.</p>
 <h2>3. No warranty</h2><p>The site is provided as is. To the extent permitted by law, we are not liable for damages arising from its use or from links to other sites.</p>
-<h2>4. Contact</h2><p>${mail}</p>`);
+<h2>4. Paid places</h2><p>Authors can buy a place for their book: a cover at the top of the home page, labelled Sponsored, and a book page with buy links, for the number of days in the chosen package. It is a one-time payment through PayPal. The place starts within 24 hours after we have your payment and book details. We may decline a book; you then get a full refund. We do not promise views or sales. Prices can change; you pay the price shown when you buy.</p>
+<h2>5. Contact</h2><p>${mail}</p>`);
+textPage('/refund-policy/', 'Refund Policy', 'Refunds for paid places.', `<p class="muted">Last updated: 30 December 2026</p>
+<p>If we cannot run your paid place, you get a full refund. You can also ask for a refund within 14 days of purchase. Write to ${mail} with the email address you paid with, or reply to your PayPal receipt. Refunds go back to the original payment method through PayPal.</p>`);
 page('/404.html', `Page not found | ${cfg.name}`, 'Page not found.', `<div class="page"><h1>Page not found</h1><p><a href="${B}/">Back to the home page</a></p></div>`);
 
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${u}</loc></url>`).join('')}</urlset>`);

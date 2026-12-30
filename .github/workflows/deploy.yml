@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 23 * * *' # daily, so ended promos and paid places come off by themselves
 permissions:
   contents: write
   pages: write
