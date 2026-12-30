@@ -18,6 +18,7 @@ const GMW = { slug: 'god-man-and-woman', title: 'God, Man, and Woman', author: '
 
 const LOGO = `<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="lga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fc2ff"/><stop offset="1" stop-color="#1686ff"/></linearGradient><linearGradient id="lgb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6ff"/><stop offset="1" stop-color="#00a2ff"/></linearGradient></defs><path fill="#006cf0" d="M32 14C35.5 8 41 4.5 47.5 4.5C56 4.5 62 11.5 62 21C62 28 59 33 54.500 37.500L32 60L9.500 37.500C5 33 2 28 2 21C2 11.500 8 4.500 16.500 4.500C23 4.500 28.500 8 32 14Z"/><path fill="#7fe4ff" stroke="#0b0f18" stroke-width="2.8" stroke-linejoin="round" d="M12.5 25L11.5 15.5Q25 13.5 32 26Q39 13.5 52.5 15.5L51.5 25Q39 22.5 32 34Q25 22.5 12.5 25Z"/><path fill="url(#lga)" d="M32 32Q24 20.500 8 23L13.5 41.500L32 60Z"/><path fill="url(#lgb)" d="M32 32Q40 20.500 56 23L50.5 41.500L32 60Z"/><path fill="none" stroke="#0b0f18" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round" d="M13.5 41.500L8 23Q24 20.500 32 32Q40 20.500 56 23L50.5 41.500"/></svg>`;
 const NAV_LABEL = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure', horror: 'Horror', children: 'Children', ideas: 'Faith' };
+const ic = n => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
 const NAV = [['/', 'Home'], ...Object.keys(CATS).map(k => [`/c/${k}/`, NAV_LABEL[k]]), ['/featured/', 'Promote']];
 const urls = [];
 const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date());
@@ -120,8 +121,8 @@ ${ANALYTICS}
 }
 
 const readJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-const SHELF_ICON = { classics: '📖', mystery: '🔎', adventure: '🧭', horror: '🕯️', children: '🧸', ideas: '✝️' };
-function shelves() { return `<div class="cats">${Object.entries(CATS).map(([k, v]) => `<a href="${B}/c/${k}/"><i>${SHELF_ICON[k]}</i>${esc(v)}<small>${books.filter(b => b.cat === k).length}</small></a>`).join('')}</div>`; }
+const SHELF_ICON = { classics: 'book', mystery: 'search', adventure: 'compass', horror: 'candle', children: 'kids', ideas: 'cross' };
+function shelves() { return `<div class="cats">${Object.entries(CATS).map(([k, v]) => `<a href="${B}/c/${k}/">${ic(SHELF_ICON[k])}${esc(v)}<small>${books.filter(b => b.cat === k).length}</small></a>`).join('')}</div>`; }
 function shelfGrid() { return `<section class="row cat-grid-wrap"><div class="row-h"><h2>Browse by shelf</h2><a href="${B}/all/">All books ›</a></div>${shelves()}</section>`; }
 const BIZ = readJson('data/sponsors.json');
 const CAT_SPON = Object.fromEntries(BIZ.category.active.filter(x => x.from <= TODAY && x.until >= TODAY).map(x => [x.cat, x]));
@@ -160,17 +161,17 @@ const authorCount = [...new Set(books.map(b => b.author))].map(a => [a, books.fi
 const BANNERS = { classics: 'bn-indie-head', mystery: 'bn-new', adventure: 'bn-pop', horror: 'bn-feat-head', children: 'bn-cats', ideas: 'bn-own' };
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${[...SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)), slide(GMW, 'Featured book', `${B}/books/${GMW.slug}/`), ...heroClassics.map(b => slide(b, 'Free classic', `${B}/books/${b.slug}/`))].join('')}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
 <section class="row"><div class="row-h"><h2>Start here: 10 books</h2><a href="${B}/all/">All books ›</a></div><div class="grid">${pick(['pride-and-prejudice', 'the-adventures-of-sherlock-holmes', 'the-great-gatsby', 'dracula', 'the-count-of-monte-cristo', 'jane-eyre', 'alice-s-adventures-in-wonderland', 'crime-and-punishment', 'treasure-island', 'meditations']).map(card).join('')}</div></section>
-<section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">\u25B6 Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
+<section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 ${Object.entries(CATS).map(([k, v]) => banner(BANNERS[k], `${B}/c/${k}/`, v, INTRO[k]) + grid(books.filter(b => b.cat === k))).join('')}
 <section class="row"><div class="row-h"><h2>Shelves</h2></div>${shelves()}</section>
-<section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">\u25B6 Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></div><div class="tenbox-art" aria-hidden="true">${[GMW, ...pick(['jane-eyre', 'walden'])].map(b => `<img src="${b.img}" alt="" loading="lazy" decoding="async">`).join('')}</div></section>
+<section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></div><div class="tenbox-art" aria-hidden="true">${[GMW, ...pick(['jane-eyre', 'walden'])].map(b => `<img src="${b.img}" alt="" loading="lazy" decoding="async">`).join('')}</div></section>
 ${banner('bn-news', `${B}/news/`, 'News & Updates', 'What is new on the site')}
 <section class="row news">${NEWS.slice(0, 4).map(newsItem).join('')}</section>
-<section class="rnd" id="rnd"><div class="rnd-in"><b>\u{1F3B2} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>\u{1F500} Hit the button</button></div></section>
+<section class="rnd" id="rnd"><div class="rnd-in"><b>${ic('dice')} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>Hit the button</button></div></section>
 <div class="duos">${duo('duo-friends', 'Stories for a dark evening', [['Mystery', 'mystery', 'puzzle'], ['Horror', 'horror', 'zombie']])}${duo('duo-kids', 'Books for the whole family', [['Children', 'children', 'kids'], ['Adventure', 'adventure', 'adventure']])}</div>
 ${banner('bn-own', `${B}/books/${GMW.slug}/`, 'Indie books', 'Books by independent authors')}
 <section class="feats">${[...SPONSORS.map(b => feat(b, 'feat-week', 'Sponsored', b.lead, `${B}/books/${b.slug}/`, 'See the book')), feat(GMW, 'feat-own', 'Our book', GMW.lead, `${B}/books/${GMW.slug}/`, 'See the book'), inviteFeat].join('')}</section>
-<section class="row indie-row"><div class="row-h"><h2>New from indie authors</h2><a class="btn sg-cta" href="${B}/submit-book/">📤 Written a book? Submit it free</a></div><p class="indie-note">Books sent to us by independent authors, and our own. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}<a class="bk bk-invite" href="${B}/submit-book/"><i>＋</i><span>Your book</span><small>Free listing</small></a></div></section>
+<section class="row indie-row"><div class="row-h"><h2>New from indie authors</h2><a class="btn sg-cta" href="${B}/submit-book/">Written a book? Submit it free</a></div><p class="indie-note">Books sent to us by independent authors, and our own. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}<a class="bk bk-invite" href="${B}/submit-book/"><i>＋</i><span>Your book</span><small>Free listing</small></a></div></section>
 <section class="row tagbox"><div class="tagbox-in"><b class="tagbox-h">Top authors</b>${authorCount.slice(0, 24).map(([a]) => `<a class="tag" href="${B}${authorPath(a)}">${esc(a)}</a>`).join('')}<a class="tag tag-all" href="${B}/authors/">All authors</a></div></section>
 <section class="seo-text about-site"><div class="as-head">${LOGO}<div><h2>Read free books on ${esc(cfg.name)}</h2><p class="as-sub">Classics you can open in one click. No downloads needed, no sign-up.</p></div></div><div class="as-cols">
 ${asCol('page', `${books.length} free classics`, `Novels, detective stories, adventures, horror, children's books and works on faith and philosophy. Open one and read, on a computer, tablet or phone. <a href="${B}/all/">See all books.</a>`)}
@@ -230,17 +231,17 @@ function bookPage(b, o) {
   <div class="bar">
     <strong>${esc(b.title)}</strong>
     <span class="spacer"></span>
-    <button class="btn rnd-btn" type="button" data-random data-cur="${b.slug}" title="Random book"><span aria-hidden="true">\u{1F3B2}</span> <span class="rnd-l">Random book</span></button>
-    <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up title="Like"><span aria-hidden="true">👍</span> <b>${v.up}</b><span class="sr-only">I like this book</span></button><button class="icon down" data-down title="Dislike"><span aria-hidden="true">👎</span> <b>${v.down}</b><span class="sr-only">Not for me</span></button></span>
-    <button class="icon" data-fav aria-label="Add to favorites" title="Favorite">♡</button>
-    <button class="icon" data-share aria-label="Share" title="Share">↗</button>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">⛶</button>' : ''}
+    <button class="btn rnd-btn" type="button" data-random data-cur="${b.slug}" title="Random book">${ic('dice')} <span class="rnd-l">Random book</span></button>
+    <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up title="Like">${ic('up')} <b>${v.up}</b><span class="sr-only">I like this book</span></button><button class="icon down" data-down title="Dislike">${ic('down')} <b>${v.down}</b><span class="sr-only">Not for me</span></button></span>
+    <button class="icon" data-fav aria-label="Add to favorites" title="Favorite">${ic('heart')}</button>
+    <button class="icon" data-share aria-label="Share" title="Share">${ic('share')}</button>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
   </div>
 </section>
 <section class="rate" data-vote data-slug="${vs}">
   <div class="rate-score" data-pct${n ? '' : ' hidden'}><b data-pct-n>${n ? Math.round(v.up / n * 100) + '%' : ''}</b><small>liked it · <span data-pct-c>${n} ${n === 1 ? 'vote' : 'votes'}</span></small></div>
-  <div class="rate-ask"><span class="rate-q">Did you enjoy this book?</span><button class="btn ghost up" type="button" data-up>👍 Yes <b>${v.up}</b></button><button class="btn ghost down" type="button" data-down>👎 No <b>${v.down}</b></button></div>
+  <div class="rate-ask"><span class="rate-q">Did you enjoy this book?</span><button class="btn ghost up" type="button" data-up>${ic('up')} Yes <b>${v.up}</b></button><button class="btn ghost down" type="button" data-down>${ic('down')} No <b>${v.down}</b></button></div>
 </section>
-<section class="play-next"><h2>▶ Read next</h2><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>
+<section class="play-next"><h2>Read next</h2><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>
 <div class="game-cols">
   <article class="about">
     <h2>About ${esc(b.title)}</h2>
@@ -251,7 +252,7 @@ function bookPage(b, o) {
     <dl class="info">${o.info.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('')}</dl>
     <h2>Questions</h2>${o.faq.map(([q, ans]) => `<h3>${esc(q)}</h3><p>${esc(ans)}</p>`).join('')}
     <section class="talk" id="comments">
-      <h2>\u{1F4AC} Comments <span class="talk-n"></span></h2>
+      <h2>${ic('chat')} Comments <span class="talk-n"></span></h2>
       <form class="talk-form" data-comment data-slug="${vs}" data-hide="${hidden}">
         <input type="text" name="name" required minlength="2" maxlength="24" placeholder="Your name" aria-label="Your name">
         <textarea name="body" required minlength="3" maxlength="800" placeholder="What did you think of the book?" aria-label="Your comment"></textarea>
@@ -282,7 +283,7 @@ for (const b of books) {
   bookPage(b, {
     title: `${b.title} by ${b.author}: read free online | ${cfg.name}`, desc: `${about} Free to read online.`.slice(0, 200),
     crumb: [CATS[b.cat], `/c/${b.cat}/`], badge: `Classic by ${b.author}`, reader: !!t,
-    buttons: t ? `<button class="btn big" type="button" data-read="${B}/read/${b.slug}/">▶ Read now</button>` : `<a class="btn big" href="${g}" target="_blank" rel="noopener">▶ Read free at Project Gutenberg</a>`,
+    buttons: t ? `<button class="btn big" type="button" data-read="${B}/read/${b.slug}/">Read now</button>` : `<a class="btn big" href="${g}" target="_blank" rel="noopener">Read free at Project Gutenberg</a>`,
     about: [about],
     howTitle: 'How to read it',
     how: t ? `Press <strong>Read now</strong> and the book opens on this page. Your place is saved on your device. For an EPUB or Kindle file, use the <a href="${g}" target="_blank" rel="noopener">Project Gutenberg page</a> of this book.`

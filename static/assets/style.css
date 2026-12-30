@@ -2105,10 +2105,10 @@ html body .ft-buy .ft-pkg .ft-pkg-p strong{font-size:40px;line-height:1.1}
 html body .ft-buy .ft-pkg .ft-pkg-p small{display:block;font-size:12px;color:var(--muted)}
 html body .ft-buy .ft-pkg ul{list-style:none;padding:0;margin:0 0 16px;text-align:left}
 html body .ft-buy .ft-pkg li{position:relative;padding:0 0 0 22px;margin:0 0 9px;font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:13.5px;line-height:1.45}
-html body .ft-buy .ft-pkg li::before{content:"✓";position:absolute;left:0;top:0;color:#1a98ff;font-weight:800}
+html body .ft-buy .ft-pkg li::before{content:"";position:absolute;left:0;top:.2em;width:14px;height:14px;background:#1a98ff;-webkit-mask:url(ico/check.svg) center/contain no-repeat;mask:url(ico/check.svg) center/contain no-repeat}
 html body .ft-buy .ft-pkg .ft-pkg-in::after{content:"Choose";margin-top:auto;display:block;text-align:center;padding:11px;border-radius:10px;border:1px solid #1a98ff;color:#1a98ff;font-family:var(--head);font-weight:900;text-transform:uppercase;font-size:13px}
 html body .ft-buy .ft-pkg input:checked+.ft-pkg-in,html[data-theme=light] body .ft-buy .ft-pkg input:checked+.ft-pkg-in{border-color:#1a98ff;box-shadow:0 0 0 2px #1a98ff,0 18px 40px -18px #1a98ffaa}
-html body .ft-buy .ft-pkg input:checked+.ft-pkg-in::after{content:"✓ Selected";background:#1a98ff;color:#fff}
+html body .ft-buy .ft-pkg input:checked+.ft-pkg-in::after{content:"Selected";background:#1a98ff;color:#fff}
 html body .ft-buy .ft-pkg .ft-pkg-tag{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
 @media(hover:hover){html body .ft-buy .ft-pkg:hover .ft-pkg-in{transform:translateY(-4px);border-color:#1a98ff}}
 html body .ft-promo{background:linear-gradient(90deg,#0b2b52,#0d3a6e)!important;border:1px solid #1a98ff66!important;color:#fff!important}

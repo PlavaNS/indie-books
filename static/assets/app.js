@@ -212,7 +212,7 @@ document.addEventListener('click', async e => {
       (document.fullscreenElement ? document.exitFullscreen() : p.requestFullscreen()).catch(e => console.error('fullscreen', e));
     });
     const fav = $('[data-fav]', p);
-    const paint = () => { const on = store.get('favs', []).includes(slug); fav.classList.toggle('on', on); fav.textContent = on ? '♥' : '♡'; };
+    const paint = () => { const on = store.get('favs', []).includes(slug); fav.classList.toggle('on', on); $('.ic', fav).className = `ic ic-heart${on ? '-on' : ''}`; };
     fav.addEventListener('click', () => { const f = store.get('favs', []); store.set('favs', f.includes(slug) ? f.filter(x => x !== slug) : [slug, ...f]); paint(); });
     paint();
   }
