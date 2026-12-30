@@ -114,3 +114,5 @@ html[data-theme=light] .top .burger span{background:#16212e}
 ol.top10{list-style:none;padding:0}
 ol.top10>li>.bk{display:block}
 .page .cats{margin-bottom:28px}
+/* Phone: a smaller hero cover, so the Sponsored row is on the first screen as on I Love Web Games (Marko 30.12.2026) */
+@media(max-width:700px){html body :is(.home,.ft-look) .pv-top .pv-media,html body:is(.home,.ft-look) .pv-top .pv-media{width:140px;margin:0 auto}}
