@@ -178,7 +178,7 @@ document.addEventListener('click', async e => {
   if (share) {
     track('share', { page: location.pathname });
     if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch (err) {} }
-    else { await navigator.clipboard.writeText(location.href); share.textContent = 'Link copied'; }
+    else { await navigator.clipboard.writeText(location.href); share.title = 'Link copied'; share.classList.add('on'); }
   }
   if (copy) { await navigator.clipboard.writeText(document.querySelector('.bdg-code code').textContent); copy.textContent = 'Copied'; }
   if (!a) return;
@@ -201,7 +201,7 @@ document.addEventListener('click', async e => {
     const open = () => {
       if ($('iframe', stage)) return;
       const f = document.createElement('iframe'); f.src = read.dataset.read; f.title = p.dataset.title;
-      stage.appendChild(f); p.classList.add('reading');
+      stage.appendChild(f); p.classList.add('reading', 'live');
       $('.bar', p).insertBefore($('.bh-icons', p), $('[data-fs]', p)); // favorite, votes and share stay reachable while reading
       if (window.gtag) window.gtag('event', 'book_read', { book: slug });
     };
@@ -213,7 +213,7 @@ document.addEventListener('click', async e => {
       (document.fullscreenElement ? document.exitFullscreen() : p.requestFullscreen()).catch(e => console.error('fullscreen', e));
     });
     const fav = $('[data-fav]', p);
-    const paint = () => { const on = store.get('favs', []).includes(slug); fav.classList.toggle('on', on); $('.ic', fav).className = `ic ic-heart${on ? '-on' : ''}`; };
+    const paint = () => { const on = store.get('favs', []).includes(slug); fav.classList.toggle('on', on); $('.ic', fav).className = `ic ic-h-heart${on ? '-on' : ''}`; };
     fav.addEventListener('click', () => { const f = store.get('favs', []); store.set('favs', f.includes(slug) ? f.filter(x => x !== slug) : [slug, ...f]); paint(); });
     paint();
   }
@@ -228,13 +228,13 @@ document.addEventListener('click', async e => {
   if (voteBlocks.length) {
     const slug = voteBlocks[0].dataset.slug, key = 'vote:' + slug;
     let up = +($('[data-up] b', voteBlocks[0]) || {}).textContent || 0;
-    let down = +($('[data-down] b', voteBlocks[0]) || {}).textContent || 0;
+    let down = +($('[data-down] b') || {}).textContent || 0;
     const paint = () => {
       const n = up + down, pct = n ? Math.round(up / n * 100) : null, mine = store.get(key, null);
       voteBlocks.forEach(v => {
         const ub = $('[data-up]', v), db = $('[data-down]', v), sc = $('[data-pct]', v);
-        if (ub) { $('b', ub).textContent = up; $('b', ub).hidden = !up && !!ub.closest('.bh-icons'); ub.classList.toggle('on', mine === 'up'); }
-        if (db) { $('b', db).textContent = down; $('b', db).hidden = !down && !!db.closest('.bh-icons'); db.classList.toggle('on', mine === 'down'); }
+        if (ub) { $('b', ub).textContent = up; $('b', ub).hidden = !!ub.closest('.bh-icons'); ub.classList.toggle('on', mine === 'up'); }
+        if (db) { $('b', db).textContent = down; db.classList.toggle('on', mine === 'down'); }
         if (sc) {
           if (pct === null) sc.hidden = true;
           else { sc.hidden = false; $('[data-pct-n]', v).textContent = pct + '%'; const c = $('[data-pct-c]', v); c.textContent = n + ' ' + (n === 1 ? (c.dataset.one || 'vote') : (c.dataset.many || 'votes')); }

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { readable, textFile } from './texts.mjs';
 
+const V = Date.now().toString(36); // cache buster, so visitors never see an old design
 const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
 const B = cfg.base;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -78,8 +79,8 @@ ${ANALYTICS}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <link rel="canonical" href="${cfg.url}${path}">
-<link rel="stylesheet" href="${B}/assets/style.css">
-<link rel="stylesheet" href="${B}/assets/books.css">
+<link rel="stylesheet" href="${B}/assets/style.css?v=${V}">
+<link rel="stylesheet" href="${B}/assets/books.css?v=${V}"><link rel="stylesheet" href="${B}/assets/hero.css?v=${V}">
 <link rel="icon" href="${B}/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${B}/assets/icon-180.png">
 <link rel="manifest" href="${B}/manifest.webmanifest">${jsonld ? '\n' + ld(jsonld) : ''}
@@ -109,7 +110,7 @@ ${ANALYTICS}
   <p>We use analytics cookies to count visits and improve the site. You can accept or reject them. <a href="${B}/privacy/">Privacy Policy</a></p>
   <div><button class="btn ghost" data-consent-reject>Reject</button><button class="btn" data-consent-accept>Accept</button></div>
 </div>
-<script src="${B}/assets/app.js" defer></script>
+<script src="${B}/assets/app.js?v=${V}" defer></script>
 <script src="${B}/assets/form.js" type="module"></script>
 </body>
 </html>`;
@@ -230,22 +231,22 @@ function bookPage(b, o) {
   const similar = [...more, ...pool.filter(x => x.author !== b.author)].slice(0, 12);
   const hidden = [...HIDDEN].join(',');
   page(path, o.title, o.desc, `<nav class="crumbs"><a href="${B}/">Home</a> › ${o.crumb[1] === '/' ? '' : `<a href="${B}${o.crumb[1]}">${esc(o.crumb[0])}</a> › `}<span>${esc(b.title)}</span></nav>
-<section class="player book-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
+<section class="player book-player hero-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
   <div class="stage">
     <img class="stage-bg" src="${b.img}" alt="" aria-hidden="true" width="200" height="300">
     <div class="stage-ui">
-      <div class="book3d"><img class="stage-thumb book-thumb" src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="200" height="300" fetchpriority="high"></div>
+      <img class="stage-thumb book-thumb hero-art" src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="200" height="300" fetchpriority="high">
       <div class="bh-txt">
         <p class="indie-badge">${esc(o.badge)}</p>
         <h1>${esc(b.title)}</h1>
         <p class="bh-by">by ${authorLink(b.author)}</p>
         <p class="bh-desc">${esc(o.about[0])}</p>
-        <div class="stage-btns">${o.buttons}</div>
+        <div class="bh-btns">${o.buttons}</div>
         <div class="bh-icons">
-          <button class="icon" data-fav aria-label="Add to favorites" title="Favorite">${ic('heart')}</button>
-          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up title="Like">${ic('up')} <b>${v.up}</b><span class="sr-only">I like this book</span></button><button class="icon down" data-down title="Dislike">${ic('down')} <b>${v.down}</b><span class="sr-only">Not for me</span></button></span>
-          <button class="icon" data-share aria-label="Share" title="Share">${ic('share')}</button>
-          <button class="icon" data-random data-cur="${b.slug}" aria-label="Random book" title="Random book">${ic('dice')}</button>
+          <button class="icon" data-fav aria-label="Add to favorites" title="Add to favorites"><i class="ic ic-h-heart" aria-hidden="true"></i></button>
+          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up aria-label="Like" title="Like"><i class="ic ic-h-like" aria-hidden="true"></i><b hidden>${v.up}</b></button></span>
+          <button class="icon" data-share aria-label="Share" title="Share"><i class="ic ic-h-share" aria-hidden="true"></i></button>
+          <a class="icon" href="#about" aria-label="About this book" title="About this book"><i class="ic ic-h-book" aria-hidden="true"></i></a>
         </div>
       </div>
     </div>
@@ -261,7 +262,7 @@ function bookPage(b, o) {
   <div class="rate-ask"><span class="rate-q">Did you enjoy this book?</span><button class="btn ghost up" type="button" data-up>${ic('up')} Yes <b>${v.up}</b></button><button class="btn ghost down" type="button" data-down>${ic('down')} No <b>${v.down}</b></button></div>
 </section>
 <div class="game-cols">
-  <article class="about">
+  <article class="about" id="about">
     <h2>About ${esc(b.title)}</h2>
     ${o.about.map(p => `<p>${esc(p)}</p>`).join('')}
     ${NOTES[b.slug] ? `<div class="g-note"><h2>From reading it</h2><p>${esc(NOTES[b.slug])}</p><p class="g-note-by">&mdash; ${esc(cfg.name)}</p></div>` : ''}
