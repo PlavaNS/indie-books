@@ -13,7 +13,7 @@ const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(l
   if (!CATS[cat]) throw new Error('unknown category: ' + line);
   return { cat, id, title, author, slug: slug(title), img: `${B}/assets/covers/${id}.jpg`, hd: fs.existsSync(`static/assets/covers/hd/${id}.jpg`) ? `${B}/assets/covers/hd/${id}.jpg` : '' };
 });
-const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, light: true, art: `${B}/assets/covers/god-man-and-woman-light-wide.jpg`, cardArt: `${B}/assets/covers/god-man-and-woman-card.jpg`,
+const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, light: true, art: `${B}/assets/covers/god-man-and-woman-light-wide.jpg`, cardArt: `${B}/assets/covers/god-man-and-woman-light-card.jpg`,
   lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
   amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
@@ -246,14 +246,16 @@ function bookPage(b, o) {
   const similar = [...more, ...pool.filter(x => x.author !== b.author)].slice(0, 12);
   const hidden = [...HIDDEN].join(',');
   const ads = books.includes(b) && b.cat !== 'children';
+  const scene = `covers/scene/${b.id}.jpg`;   // the cover on the light scene, in its own colour (make-art.py --scenes)
+  const panel = b.cardArt || (fs.existsSync(`static/assets/${scene}`) ? `${B}/assets/${scene}` : '');
   page(path, o.title, o.desc, `<nav class="crumbs"><a href="${B}/">Home</a> › ${o.crumb[1] === '/' ? '' : `<a href="${B}${o.crumb[1]}">${esc(o.crumb[0])}</a> › `}<span>${esc(b.title)}</span></nav>
 ${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></div>` : ''}
 <section class="player book-player card-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
   <div class="stage">
     <div class="stage-ui">
-      <div class="pc-media${b.cardArt ? ' wide' : ''}">
-        ${b.cardArt ? '' : `<img class="pc-back" src="${b.img}" alt="" aria-hidden="true">`}
-        <img class="pc-cover" src="${b.cardArt || b.hd || b.img}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
+      <div class="pc-media${panel ? ' wide' : ''}">
+        ${panel ? '' : `<img class="pc-back" src="${b.img}" alt="" aria-hidden="true">`}
+        <img class="pc-cover" src="${panel || b.hd || b.img}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
         ${o.play}
       </div>
       <div class="pc-info">
@@ -301,7 +303,7 @@ ${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></d
     </section>
   </article>
   <aside class="similar">${ads ? adSlot('side') : ''}<h2>Similar books</h2><div class="grid small">${similar.map(card).join('')}</div></aside>
-</div>`, 'home book-page', { img: b.img, jsonld: [...o.jsonld, crumbs([['Home', '/'], ...(o.crumb[1] === '/' ? [] : [o.crumb]), [b.title, path]])] });
+</div>`, 'home book-page', { img: panel || b.img, jsonld: [...o.jsonld, crumbs([['Home', '/'], ...(o.crumb[1] === '/' ? [] : [o.crumb]), [b.title, path]])] });
 }
 
 const OWN_HTML = fs.readFileSync(`data/own/${GMW.slug}.html`, 'utf8'), OWN_AUDIO = readJson(`data/own/${GMW.slug}.audio.json`);
@@ -437,7 +439,7 @@ const buy = `<div class="ft-buy" id="ft-buy">
   var box=document.getElementById('ft-buy'), msg=document.getElementById('ft-msg'), pay=document.getElementById('ft-pay'), find=document.getElementById('ft-find'), list=document.getElementById('ft-list');
   var items=[].slice.call(list.querySelectorAll('li[data-v]')), none=list.querySelector('.ft-none'), msg0=msg.textContent, chosen=null, act=-1;
   function pk(){ return P[box.querySelector('input[name=ft-pkg]:checked').value]; }
-  function label(){ pay.textContent='Pay '+pk().p+' with PayPal or card';
+  function label(){ pay.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Pay '+pk().p+'</b><i></i><small>PayPal or card</small>';
     var id=box.querySelector('input[name=ft-pkg]:checked').value;
     document.querySelectorAll('.ft-shots figure[data-for]').forEach(function(f){ f.hidden=f.dataset.for.split(' ').indexOf(id)<0; }); }
   function show(b){ document.querySelectorAll('.ft-shots img').forEach(function(i){ i.src=i.classList.contains('ms-wide')?b.art:b.img; });

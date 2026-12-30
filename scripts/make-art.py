@@ -3,6 +3,7 @@
 python3 scripts/make-art.py <cover.jpg> <out-name>   writes <out-name>-wide.jpg and <out-name>-card.jpg
 The darker the cover, the stronger the light behind it; the edges stay dark for the white banner text.
 """
+import colorsys
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -108,9 +109,47 @@ def scene_light(cover,height,top):
     img=Image.alpha_composite(img,s.filter(ImageFilter.GaussianBlur(24)))
     img.alpha_composite(book,(x,top))
     return img.convert('RGB')
+def dominant_tint(cover):
+    """Wall colour taken from the cover; None (keep cream) when the cover has no clear colour."""
+    a = np.asarray(cover.convert('RGB').resize((60, 90)), float).reshape(-1, 3) / 255
+    hsv = np.array([colorsys.rgb_to_hsv(*p) for p in a])
+    w = hsv[:, 1] * hsv[:, 2]
+    if w.mean() < .12:
+        return None
+    hist, edges = np.histogram(hsv[:, 0], bins=36, range=(0, 1), weights=w)
+    return np.array(colorsys.hsv_to_rgb(edges[hist.argmax()] + 1 / 72, .34, .90))
+
+
+def page_scene(cover, tint):
+    """Book-page panel (16:9): the light scene in the cover's colour, book placed above the Read button."""
+    img = scene_light(cover, 585, 45)
+    if tint is not None:
+        a = np.asarray(img, float) / 255
+        book = hardcover(cover, 585)
+        hi = np.clip((a.mean(2, keepdims=True) - .93) / .07, 0, 1) * .65   # the light beam stays near white
+        out = a * tint * 1.04 * (1 - hi) + a * hi
+        tinted = Image.fromarray((out * 255).clip(0, 255).astype(np.uint8)).convert('RGBA')
+        tinted.alpha_composite(book, ((W - book.width) // 2, 45))
+        img = tinted.convert('RGB')
+    return img.resize((1200, 675), Image.LANCZOS)
+
+
+if '--scenes' in sys.argv:   # one panel per public-domain cover: python3 scripts/make-art.py --scenes
+    from pathlib import Path
+    covers = Path('static/assets/covers')
+    (covers / 'scene').mkdir(exist_ok=True)
+    for f in sorted(covers.glob('[0-9]*.jpg')):
+        if (covers / 'scene' / f.name).exists():
+            continue
+        hd = covers / 'hd' / f.name
+        c = Image.open(hd if hd.exists() else f)
+        page_scene(c, dominant_tint(c)).save(covers / 'scene' / f.name, quality=85)
+    raise SystemExit
+
 cover = Image.open(sys.argv[1])
 if '--light' in sys.argv:   # cream wall, light beam, marble table; wide hero only
     scene_light(cover, 700, 90).save(sys.argv[2] + '-light-wide.jpg', quality=90)
+    page_scene(cover, None).save(sys.argv[2] + '-light-card.jpg', quality=88)
     raise SystemExit
 brightness = np.asarray(cover.convert('L'), float).mean() / 255
 power = 1.35 - .5 * brightness

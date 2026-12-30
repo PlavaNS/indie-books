@@ -93,7 +93,7 @@ html body .top .top-nav a:hover,html body .top .top-nav a.on,html body.home .top
 /* light theme: white menu on white page, the same as I Love Web Games (Marko 30.12.2026) */
 html[data-theme=light] .top{background:#fff!important;color:#16212e;border-bottom:1px solid #d8e1ec}
 html[data-theme=light] .top .logo,html[data-theme=light] .top .top-nav a,html[data-theme=light] .top .top-nav a:hover{color:#16212e!important}
-html[data-theme=light] .top .top-nav a.tn-hot{color:#0b6fd0!important}
+html[data-theme=light] .top .top-nav a.tn-hot{color:#1b73d8!important}
 html[data-theme=light] .top .theme-btn{background:#fff!important;border-color:#d8e1ec!important;color:#16212e!important}
 html[data-theme=light] .top .search input{background-color:#f2f5fa;color:#16212e;border-color:#d8e1ec}
 html[data-theme=light] .top .burger span{background:#16212e}

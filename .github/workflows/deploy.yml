@@ -22,6 +22,8 @@ jobs:
       - run: command -v identify || { sudo apt-get update && sudo apt-get install -y imagemagick; }
       - run: node scripts/fetch-covers.mjs
       - run: node scripts/fetch-texts.mjs
+      - run: pip install pillow numpy
+      - run: python3 scripts/make-art.py --scenes   # a new book gets its coloured panel by itself
       - run: node scripts/build.mjs
       - name: Keep downloaded covers
         run: |
