@@ -88,7 +88,41 @@
     const box = r.getBoundingClientRect();
     if (box.top < 110 || box.bottom > innerHeight - bar.offsetHeight - 20) scrollBy({ top: box.top - innerHeight * 0.3, behavior: 'smooth' });
     progress.style.width = 100 * (at + part / parts.length) / blocks.length + '%';
+    sentence();
   };
+  // effects while reading: the spoken word glows in the text, or the sentence shows as large subtitles
+  const subs = document.querySelector('.rd-subs'), line = subs.querySelector('p');
+  let fx = get('ttsFx') || 'words', words = [], word = -1, clock = 0;
+  const wordRange = w => {
+    const base = parts.slice(0, part).join('').length, lead = parts[part].length - parts[part].trimStart().length;
+    const from = base + lead + w.from, to = from + w.text.length;
+    const walk = document.createTreeWalker(blocks[at], NodeFilter.SHOW_TEXT), r = new Range();
+    for (let n, seen = 0; (n = walk.nextNode()); seen += n.length) {
+      if (from >= seen && from < seen + n.length) r.setStart(n, from - seen);
+      if (to > seen && to <= seen + n.length) r.setEnd(n, to - seen);
+    }
+    return r;
+  };
+  const show = i => {
+    if (i === word || !words[i]) return;
+    word = i;
+    if (fx === 'words' && window.Highlight) CSS.highlights.set('tts-word', new Highlight(wordRange(words[i])));
+    if (fx === 'subs') [...line.children].forEach((el, n) => { el.className = n < i ? 'said' : n === i ? 'now' : ''; });
+  };
+  // the spoken word at a given share (0 to 1) of the sentence, by letter count
+  const at01 = x => { const c = x * parts[part].trim().length; let i = 0; while (words[i + 1] && words[i + 1].from <= c) i++; show(i); };
+  const quiet = () => { word = -1; window.Highlight && CSS.highlights.delete('tts-word'); };
+  const sentence = () => {
+    quiet();
+    words = [...parts[part].trim().matchAll(/\S+/g)].map(m => ({ from: m.index, text: m[0] }));
+    subs.hidden = fx !== 'subs' || bar.hidden;
+    if (fx !== 'subs') return;
+    line.className = ''; void line.offsetWidth; line.className = words.length > 30 ? 'in long' : 'in';
+    line.replaceChildren(...words.flatMap(w => [Object.assign(document.createElement('span'), { textContent: w.text }), ' ']));
+  };
+  const fxButtons = () => bar.querySelectorAll('[data-fx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fx === fx));
+  bar.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { fx = b.dataset.fx; set('ttsFx', fx); fxButtons(); sentence(); }));
+  fxButtons();
   const label = () => { bar.classList.toggle('playing', playing); playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play'); };
   // moves one sentence forward or back; false at either end of the book
   const move = d => {
@@ -104,7 +138,7 @@
     next.forEach(t => audioFor(t.trim()).catch(e => console.error('voice', e.message)));
   };
   const speakHuman = async id => {
-    const done = () => { if (id !== run) return; if (move(1)) speak(id); else stop(); };
+    const done = () => { if (id !== run) return; cancelAnimationFrame(clock); if (move(1)) speak(id); else stop(); };
     const wait = setTimeout(() => { if (id === run && !hint.textContent.startsWith('Down')) say('Preparing the voice…'); }, 700);
     try {
       const url = await audioFor(parts[part].trim());
@@ -113,6 +147,8 @@
       if (!url) return done();
       player.src = url; player.playbackRate = +rate.value; player.onended = done;
       await player.play();
+      const tick = () => { if (id !== run) return; if (player.duration) at01(player.currentTime / player.duration); clock = requestAnimationFrame(tick); };
+      cancelAnimationFrame(clock); tick();
     } catch (e) {
       if (id !== run) return;
       console.error('voice', e.message); stop(); say('This voice could not start. Pick a voice on this device.');
@@ -124,13 +160,17 @@
     const u = new SpeechSynthesisUtterance(parts[part].trim()), v = voices.find(x => x.voiceURI === sel.value);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
     u.rate = +rate.value;
-    u.onend = () => { if (id !== run) return; if (move(1)) speak(id); else stop(); };
+    // some voices report each word; for the others the timing is estimated from the length of the sentence
+    let told = false;
+    u.onboundary = e => { if (id !== run || e.name === 'sentence') return; told = true; cancelAnimationFrame(clock); let i = 0; while (words[i + 1] && words[i + 1].from <= e.charIndex) i++; show(i); };
+    u.onstart = () => { const began = performance.now(), length = u.text.length / (15 * u.rate) * 1000; cancelAnimationFrame(clock); const tick = () => { if (id !== run || told) return; at01(Math.min(1, (performance.now() - began) / length)); clock = requestAnimationFrame(tick); }; tick(); };
+    u.onend = () => { if (id !== run) return; cancelAnimationFrame(clock); if (move(1)) speak(id); else stop(); };
     u.onerror = e => { if (id !== run) return; console.error('speech', e.error); stop(); };
     synth.speak(u);
   };
-  const stop = () => { playing = false; run++; synth.cancel(); player.pause(); drop(); say(); label(); };
+  const stop = () => { playing = false; run++; synth.cancel(); player.pause(); cancelAnimationFrame(clock); drop(); say(); label(); };
   const start = () => { stop(); wake(); playing = true; label(); mark(); speak(run); };
-  const close = () => { stop(); bar.hidden = true; document.body.classList.remove('tts-open'); document.querySelector('.tts-on')?.classList.remove('tts-on'); window.Highlight && CSS.highlights.delete('tts'); };
+  const close = () => { stop(); quiet(); subs.hidden = true; bar.hidden = true; document.body.classList.remove('tts-open'); document.querySelector('.tts-on')?.classList.remove('tts-on'); window.Highlight && CSS.highlights.delete('tts'); };
   openBtn.addEventListener('click', () => {
     if (!bar.hidden) return close();
     bar.hidden = false; document.body.classList.add('tts-open');
