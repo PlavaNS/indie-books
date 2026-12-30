@@ -438,12 +438,13 @@ const buy = `<div class="ft-buy" id="ft-buy">
   var P=${json(Object.fromEntries(PKGS.map(k => [k.id, { n: k.name, p: k.now, l: k.pay }])))}, B=${json(Object.fromEntries(INDIE.map(b => [b.slug, b])))}, mail=${json(cfg.email)};
   var box=document.getElementById('ft-buy'), msg=document.getElementById('ft-msg'), pay=document.getElementById('ft-pay'), find=document.getElementById('ft-find'), list=document.getElementById('ft-list');
   var items=[].slice.call(list.querySelectorAll('li[data-v]')), none=list.querySelector('.ft-none'), msg0=msg.textContent, chosen=null, act=-1;
+  function T(s){ var e=document.getElementById('i18n'); return (e&&JSON.parse(e.textContent).t[s])||s; }
   function pk(){ return P[box.querySelector('input[name=ft-pkg]:checked').value]; }
-  function label(){ pay.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Pay '+pk().p+'</b><i></i><small>PayPal or card</small>';
+  function label(){ pay.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>'+T('Pay')+' '+pk().p+'</b><i></i><small>'+T('PayPal or card')+'</small>';
     var id=box.querySelector('input[name=ft-pkg]:checked').value;
     document.querySelectorAll('.ft-shots figure[data-for]').forEach(function(f){ f.hidden=f.dataset.for.split(' ').indexOf(id)<0; }); }
   function show(b){ document.querySelectorAll('.ft-shots img').forEach(function(i){ i.src=i.classList.contains('ms-wide')?b.art:b.img; });
-    document.querySelectorAll('.ft-ex').forEach(function(e){ e.textContent=b.title; }); var by=document.querySelector('.ms-by'); if(by) by.textContent='by '+b.author; }
+    document.querySelectorAll('.ft-ex').forEach(function(e){ e.textContent=b.title; }); var by=document.querySelector('.ms-by'); if(by) by.textContent=T('by')+' '+b.author; }
   box.addEventListener('change', label); document.addEventListener('DOMContentLoaded', label); label();
   function vis(){ return items.filter(function(li){ return !li.hidden; }); }
   function open(o){ list.hidden=!o; find.setAttribute('aria-expanded', o?'true':'false'); }
@@ -460,12 +461,14 @@ const buy = `<div class="ft-buy" id="ft-buy">
   list.addEventListener('mousedown', function(e){ var li=e.target.closest('li[data-v]'); if(li){ e.preventDefault(); pick(li); } });
   document.addEventListener('click', function(e){ if(!e.target.closest('.ft-combo')) open(false); });
   pay.addEventListener('click', function(){
-    if(!chosen){ msg.textContent='Choose your book first. Not listed? Submit it for free first.'; return; }
+    if(!chosen){ msg.textContent=T('Choose your book first. Not listed? Submit it for free first.'); return; }
     var k=pk();
     if(window.gtag) window.gtag('event','begin_checkout',{link:k.l});
     window.open(k.l,'_blank','noopener');
     msg.innerHTML='PayPal opened in a new tab. After paying, reply to the PayPal receipt or <a href="mailto:'+mail+'?subject='+encodeURIComponent(k.n+': '+chosen)+'">email us</a> with <strong></strong> so we know which book it is.';
     msg.querySelector('strong').textContent=chosen;
+    var t='PayPal opened in a new tab. After paying, reply to the PayPal receipt or email us with the title, so we know which book it is:';
+    if(T(t)!==t){ msg.innerHTML=T(t)+' <strong></strong> (<a href="mailto:'+mail+'?subject='+encodeURIComponent(k.n+': '+chosen)+'">'+mail+'</a>)'; msg.querySelector('strong').textContent=chosen; }
   });
 })();
 </script>`;
