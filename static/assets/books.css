@@ -132,5 +132,19 @@ html body .ft-shots .ms-page img{width:100%}
 @media(min-width:701px){body.home main .pv-top+section{margin-top:18px!important}html body.home .pv-top .pv-dots:not(:has(> :nth-child(2))){display:none}}
 .tenbox.has-spon .tenbox-art{position:relative}
 .tenbox.has-spon .tenbox-art::after{content:"Sponsored";position:absolute;right:8px;bottom:-4px;z-index:5;background:#0b5fa8;color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;border-radius:99px;padding:3px 10px;box-shadow:0 2px 8px #0008}
-/* Home hero: the same one as on I Love Web Games (style.css). On a phone a book cover needs a taller box than a game picture. */
-@media(max-width:700px){.pv-top .pv-media{aspect-ratio:4/5}}
+/* Banners as on I Love Web Games, but the backdrop is the cover's own colour (--c, set by app.js): the book gets room and melts into it,
+   and the darkening under the text does the rest. */
+html body .pv-top .pv-card{background:var(--c,#111827)}
+html body .pv-top .pv-media::before,html body .book-player.hero-player:not(.live) .stage-bg{display:none}
+html body .pv-top .pv-card::after{background:linear-gradient(90deg,#000000f0,#000000c4 30%,#00000066 50%,transparent 70%)}
+html body .pv-top .pv-media img{top:4%;right:11%;height:92%;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+html body .book-player.hero-player:not(.live) .stage{background:var(--c,#111827)}
+html body .book-player.hero-player:not(.live) .hero-art{align-self:center;height:428px;margin-left:4%;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+html body .book-player.hero-player:not(.live) .stage-ui{gap:9%;background:linear-gradient(90deg,transparent 20%,#000000a6 29%,#000000e6 38%,#000000f2)}
+@media(max-width:700px){
+html body .pv-top .pv-media{aspect-ratio:4/5;background:var(--c,#111827)}
+html body .pv-top .pv-card{background:none}
+html body .pv-top .pv-media img{top:4%;left:0;right:0;height:92%;width:100%}
+html body .book-player.hero-player:not(.live) .hero-art{margin:16px 0 0;height:310px}
+html body .book-player.hero-player:not(.live) .stage-ui{gap:0;background:linear-gradient(180deg,transparent 34%,#000000b3 56%,#000000e6)}
+}
