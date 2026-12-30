@@ -63,7 +63,7 @@ if(d.readyState==='complete')after();else w.addEventListener('load',function(){s
 const adSlot = kind => `<div class="ad ad-${kind}" data-ad="${kind}"></div>`;
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...(Array.isArray(o) ? { '@graph': o } : o) }).replace(/</g, '\\u003c')}</script>`;
 
-function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v2.jpg`, jsonld } = {}) {
+function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v3.jpg`, jsonld } = {}) {
   const links = NAV.map(([h, t]) => `<a class="${[h === '/featured/' && 'tn-hot', h === path && h !== '/' && 'on'].filter(Boolean).join(' ')}" href="${B}${h}">${esc(t)}</a>`).join('');
   const html = `<!doctype html>
 <html lang="en">
