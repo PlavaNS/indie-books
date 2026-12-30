@@ -130,7 +130,7 @@ const bizBlock = (o, id, text, subject) => `<section class="dev-hero ft-art-hero
 const SHARE = `<button class="btn ghost" type="button" data-share>Share</button>`;
 const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" loading="lazy" decoding="async" width="200" height="300"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></a>`;
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
-const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:url('${b.img}')" href="${url}" aria-label="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="600" height="900" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p>${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-go" href="${url}">Read free</a></div></article>`;
+const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" style="--t:url('${b.img}')" href="${url}" aria-label="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" width="600" height="900" decoding="async"></a><div class="pv-meta"><div class="pv-txt"><p class="pv-spon">${label}</p><h2><a href="${url}">${esc(b.title)}</a></h2><small>by ${esc(b.author)}</small></div><a class="btn pv-play" href="${url}">\u25B6 Read free</a></div></article>`;
 const hp = `<p class="sg-hp"><label>Leave empty <input name="nickname" tabindex="-1" autocomplete="off"></label></p>`;
 const signup = `<section class="signup"><h2>New free books in your inbox</h2><form data-lead="reader" data-ok="You are on the list. Thank you!" class="sg-form"><div class="sg-two"><input type="email" name="email" required maxlength="160" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Sign me up</button></div>${hp}<p class="sg-msg" role="status"></p></form></section>`;
 const field = (n, label, extra = '') => `<div class="sg-row"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" ${extra}></div>`;
@@ -437,7 +437,7 @@ ${buy}
 <h2 id="ft-look">How your place looks</h2>
 <p>Example with a real book: <em>${esc(GMW.title)}</em>. Your cover goes in the same places.</p>
 <div class="ft-shots">${[
-  ['The large banner at the top', `<div class="ms-hero">${ftCover}<small>Sponsored</small><b>${esc(GMW.title)}</b></div>`],
+  ['The large banner at the top', `<div class="ms-hero">${ftCover}<div><small>Sponsored</small><b>${esc(GMW.title)}</b></div></div>`],
   ['The Sponsored row under it', `<b class="ms-h">Sponsored</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
   ['The Indie Spotlight row', `<b class="ms-h">Indie Spotlight</b><div class="ms-row">${ftCover}<i></i><i></i><i></i></div>`],
   ['Your own book page with buy links', `<div class="ms-page">${ftCover}<div><b>${esc(GMW.title)}</b><small>by ${esc(GMW.author)}</small><span>Buy on your store</span><span>Your website</span></div></div>`]
