@@ -136,7 +136,7 @@ const slide = (b, label, url) => `<article class="pv-card"><a class="pv-media" s
 const hp = `<p class="sg-hp"><label>Leave empty <input name="nickname" tabindex="-1" autocomplete="off"></label></p>`;
 const signup = `<section class="signup"><h2>New free books in your inbox</h2><form data-lead="reader" data-ok="You are on the list. Thank you!" class="sg-form"><div class="sg-two"><input type="email" name="email" required maxlength="160" placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Sign me up</button></div>${hp}<p class="sg-msg" role="status"></p></form></section>`;
 const field = (n, label, extra = '') => `<div class="sg-row"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" ${extra}></div>`;
-const leadForm = (kind, button, ok) => `<form data-lead="${kind}" data-ok="${ok}" class="sg-form">${field('title', 'Book title <b>*</b>', 'required maxlength="160"')}${field('link', 'Link to the book (Amazon, your site) <b>*</b>', 'type="url" required maxlength="300"')}<div class="sg-row"><label for="f-note">Short description</label><textarea id="f-note" name="note" rows="4" maxlength="1200"></textarea></div>${field('name', 'Your name <b>*</b>', 'required minlength="2" maxlength="100" autocomplete="name"')}${field('email', 'Your email <b>*</b>', 'type="email" required maxlength="160" autocomplete="email"')}${hp}<p><button class="btn big" type="submit">${button}</button></p><p class="sg-msg" role="status"></p></form>`;
+const leadForm = (kind, button, ok) => `<form data-lead="${kind}" data-ok="${ok}" class="sg-form">${field('title', 'Book title <b>*</b>', 'required maxlength="160"')}${field('link', 'Link to the book (Amazon, your site) <b>*</b>', 'type="url" required maxlength="300"')}${kind === 'author' ? field('ebook', 'Link to your eBook file (EPUB or PDF), to read free online', 'type="url" maxlength="300"') + field('audio', 'Link to your audiobook (MP3 folder), to listen free online', 'type="url" maxlength="300"') + '<p class="sg-row sg-ok"><label><input type="checkbox" name="permission" value="yes"> I own the rights and I allow free online reading and listening of the files above.</label></p>' : ''}<div class="sg-row"><label for="f-note">Short description</label><textarea id="f-note" name="note" rows="4" maxlength="1200"></textarea></div>${field('name', 'Your name <b>*</b>', 'required minlength="2" maxlength="100" autocomplete="name"')}${field('email', 'Your email <b>*</b>', 'type="email" required maxlength="160" autocomplete="email"')}${hp}<p><button class="btn big" type="submit">${button}</button></p><p class="sg-msg" role="status"></p></form>`;
 
 fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('static', 'dist', { recursive: true });
@@ -211,6 +211,10 @@ for (const b of books) if (readable(b.id, b.author)) {
   TEXT[b.id] = { html, words: words(html) };
 }
 
+const OWN_HTML = fs.readFileSync(`data/own/${GMW.slug}.html`, 'utf8'), OWN_AUDIO = readJson(`data/own/${GMW.slug}.audio.json`);
+const OWN_WORDS = words(OWN_HTML), OWN_MIN = Math.round(OWN_AUDIO.reduce((t, c) => t + c[2], 0) / 60);
+const hm = m => `${Math.floor(m / 60)} h ${m % 60} min`;
+
 function bookPage(b, o) {
   const path = `/books/${b.slug}/`, vs = `book-${b.slug}`.slice(0, 80), v = VOTES[vs] || { up: 0, down: 0 }, n = v.up + v.down;
   const pool = [...books.filter(x => x !== b && x.cat === b.cat), ...books.filter(x => x !== b && x.cat !== b.cat)];
@@ -236,7 +240,7 @@ function bookPage(b, o) {
     <button class="icon" data-fav aria-label="Add to favorites" title="Favorite">${ic('heart')}</button>
     <button class="icon" data-share aria-label="Share" title="Share">${ic('share')}</button>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
   </div>
-</section>
+</section>${o.listen || ''}
 <section class="rate" data-vote data-slug="${vs}">
   <div class="rate-score" data-pct${n ? '' : ' hidden'}><b data-pct-n>${n ? Math.round(v.up / n * 100) + '%' : ''}</b><small>liked it · <span data-pct-c>${n} ${n === 1 ? 'vote' : 'votes'}</span></small></div>
   <div class="rate-ask"><span class="rate-q">Did you enjoy this book?</span><button class="btn ghost up" type="button" data-up>${ic('up')} Yes <b>${v.up}</b></button><button class="btn ghost down" type="button" data-down>${ic('down')} No <b>${v.down}</b></button></div>
@@ -269,14 +273,16 @@ function bookPage(b, o) {
 
 const gmwOwn = { ...GMW, cat: 'ideas' };
 bookPage(gmwOwn, {
-  title: `${GMW.title} by ${GMW.author} | ${cfg.name}`, desc: GMW.lead, crumb: ['Our book', '/our-book/'], badge: `Our book by ${GMW.author}`,
-  buttons: `<a class="btn big" href="${GMW.url}" target="_blank" rel="noopener">eBook $4.99</a>${GMW.amazon.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="noopener" target="_blank">${t}</a>`).join('')}`,
+  title: `${GMW.title} by ${GMW.author}: read and listen free | ${cfg.name}`, desc: `${GMW.title} by ${GMW.author}: read it online or listen to the audiobook, free.`, crumb: ['Our book', '/our-book/'], badge: `Our book by ${GMW.author}`, reader: true,
+  buttons: `<button class="btn big" type="button" data-read="${B}/read/${GMW.slug}/">Read free</button><button class="btn big" type="button" data-to-listen>Listen free</button><a class="btn ghost" href="${GMW.url}" target="_blank" rel="noopener">Buy eBook $4.99</a>${GMW.amazon.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="noopener" target="_blank">${t}</a>`).join('')}`,
+  listen: `<section class="listen" id="listen" data-listen="${GMW.slug}"><h2>Listen free</h2><p class="muted">The full audiobook, ${hm(OWN_MIN)}. Audio by Aleksandar Zavišin.</p><audio controls preload="none"></audio><div class="ln-row"><button class="btn ghost" type="button" data-step="-1" aria-label="Previous chapter">‹</button><select aria-label="Chapter">${OWN_AUDIO.map(([n, t, sec]) => `<option value="${B}/audio/gmw/${n}.mp3">${esc(t)} (${Math.max(1, Math.round(sec / 60))} min)</option>`).join('')}</select><button class="btn ghost" type="button" data-step="1" aria-label="Next chapter">›</button></div></section><script src="${B}/assets/listen.js" defer></script>`,
   about: [GMW.lead, 'It is written for readers who want Christian answers about relationships in everyday life, from the first date to raising a family.'],
-  howTitle: 'How to get it', how: `The eBook ($4.99), the audiobook ($9.99) and the bundle of both ($11.99) are sold on <a href="${GMW.url}" target="_blank" rel="noopener">godmanandwoman.com</a>. The paperback and hardcover are on Amazon.`,
-  chips: `<a class="chip" href="${B}/our-book/">Our book</a><span class="chip ghost">Christian living</span><span class="chip ghost">Marriage</span><span class="chip ghost">Family</span>`,
-  info: [['Author', authorLink(GMW.author)], ['Formats', 'eBook, audiobook, paperback, hardcover'], ['Language', 'English'], ['Publisher', authorLink(GMW.author)]],
-  faq: [['Is it free?', 'No. This is a book by a living author and it is sold, not given away.'], ['Is there an audiobook?', 'Yes, on godmanandwoman.com, alone or together with the eBook.']],
-  jsonld: [bookLd(GMW, { description: GMW.lead, inLanguage: 'en' })] });
+  howTitle: 'Free online, or your own copy', how: `Read the whole book or listen to it on this page, free and with no account. If you want a copy to keep, the eBook ($4.99), the audiobook ($9.99) and the bundle of both ($11.99) are sold on <a href="${GMW.url}" target="_blank" rel="noopener">godmanandwoman.com</a>, and the paperback and hardcover are on Amazon.`,
+  chips: `<a class="chip" href="${B}/our-book/">Our book</a><span class="chip ghost">Christian living</span><span class="chip ghost">Marriage</span><span class="chip ghost">Family</span><span class="chip ghost">Free online</span>`,
+  info: [['Author', authorLink(GMW.author)], ['Formats', 'Online, eBook, audiobook, paperback, hardcover'], ['Length', `${(Math.round(OWN_WORDS / 1000) * 1000).toLocaleString('en-US')} words, ${hm(OWN_MIN)} of audio`], ['Language', 'English'], ['Publisher', authorLink(GMW.author)], ['Price', 'Free online']],
+  faq: [['Is it free?', 'Yes, reading and listening on this site are free. Copies to keep (eBook, audiobook, print) are sold separately.'], ['Is there an audiobook?', 'Yes. The full audiobook plays on this page.']],
+  jsonld: [bookLd(GMW, { description: GMW.lead, inLanguage: 'en', isAccessibleForFree: true })] });
+reader(gmwOwn, OWN_HTML);
 
 for (const b of books) {
   const g = `https://www.gutenberg.org/ebooks/${b.id}`, { about, year: y } = ABOUT.books[b.id], t = TEXT[b.id];
@@ -306,7 +312,7 @@ function reader(b, html) {
 <link rel="canonical" href="${cfg.url}/books/${b.slug}/">
 <link rel="stylesheet" href="${B}/assets/reader.css"></head>
 <body data-book-id="${b.slug}">
-<header class="rd-top"><a href="${B}/books/${b.slug}/" target="_top">‹ ${esc(b.title)}</a><span></span><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></header>
+<div class="rd-head"><header class="rd-top"><a href="${B}/books/${b.slug}/" target="_top">‹ ${esc(b.title)}</a><span></span><button type="button" data-tts hidden>Listen</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></header><div class="rd-tts" hidden><button type="button" data-play>Pause</button><select data-voice aria-label="Voice"></select><select data-rate aria-label="Speed"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.45">1.45×</option></select></div></div>
 <main class="rd">${html}<p class="rd-end"><a href="${B}/books/${b.slug}/" target="_top">Finished? Rate it and leave a comment ›</a></p></main>
 <script src="${B}/assets/reader.js" defer></script></body></html>`);
 }
@@ -332,9 +338,9 @@ page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.na
 
 // /our-book/ follows the "Our games" page on I Love Web Games
 page('/our-book/', `${GMW.title} by ${GMW.author}: our book | ${cfg.name}`, GMW.lead, `<article class="text page"><h1>Our book</h1>
-<div class="sg-proof"><div><b>4</b><span>formats</span></div><div><b>$4.99</b><span>eBook</span></div><a href="${B}/all/"><b>${books.length}</b><span>free classics on the site</span></a></div>
-<div class="ob"><a href="${B}/books/${GMW.slug}/"><img src="${GMW.img}" alt="${GMW.title} cover" width="600" height="900"></a><div><h2>${GMW.title}</h2><p class="muted">A Timeless Christian Guide to Relationships and Life · by ${authorLink(GMW.author)}</p><p>${GMW.lead}</p><div class="bk-buy"><a class="btn big" href="${GMW.url}" target="_blank" rel="noopener">Get the eBook, $4.99</a><a class="btn ghost" href="${B}/books/${GMW.slug}/">Book page</a></div></div></div>
-<h2>Which format?</h2>
+<div class="sg-proof"><div><b>Free</b><span>to read online</span></div><div><b>${OWN_AUDIO.length}</b><span>audio chapters</span></div><a href="${B}/all/"><b>${books.length}</b><span>free classics on the site</span></a></div>
+<div class="ob"><a href="${B}/books/${GMW.slug}/"><img src="${GMW.img}" alt="${GMW.title} cover" width="600" height="900"></a><div><h2>${GMW.title}</h2><p class="muted">A Timeless Christian Guide to Relationships and Life · by ${authorLink(GMW.author)}</p><p>${GMW.lead}</p><div class="bk-buy"><a class="btn big" href="${B}/books/${GMW.slug}/">Read or listen free</a><a class="btn ghost" href="${GMW.url}" target="_blank" rel="noopener">Buy eBook, $4.99</a></div></div></div>
+<h2>Want a copy to keep?</h2>
 <div class="dev-hub">
 <a class="dev-tile" data-ico="📱" href="${GMW.url}" rel="noopener" target="_blank"><b>eBook, $4.99</b><span>Sold on godmanandwoman.com. Read it on your phone, tablet or computer.</span></a>
 <a class="dev-tile" data-ico="🔊" href="${GMW.url}" rel="noopener" target="_blank"><b>Audiobook, $9.99</b><span>Listen on the go. The bundle with the eBook is $11.99.</span></a>
@@ -349,7 +355,7 @@ ${GMW.amazon.map(([t, h], i) => `<a class="dev-tile" data-ico="${i ? '🏅' : '�
 </div>
 <p>Start with our guide: <a href="${B}/guides/christian-dating-guide/">Christian dating, and how to tell if someone is right for marriage</a>.</p>
 <h2>Questions</h2>
-<div class="faq-list">${[['Who is it for?', 'Readers who want Christian answers about relationships, whether they are single, dating or married.'], ['Who published it?', 'Mark Faithborne. ISBN of the eBook: 978-86-908734-0-1.'], ['Is it free?', 'No. The classics on this site are free; this book is sold.']].map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+<div class="faq-list">${[['Who is it for?', 'Readers who want Christian answers about relationships, whether they are single, dating or married.'], ['Who published it?', 'Mark Faithborne. ISBN of the eBook: 978-86-908734-0-1.'], ['Is it free?', 'Yes, you can read it and listen to it on this site for free. Copies to keep are sold separately.']].map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
 <div class="dev-end"><p>Read a few free classics on faith too.</p><a class="btn" href="${B}/c/ideas/">Faith and philosophy shelf</a></div></article>`, '', { img: GMW.img, jsonld: [bookLd(GMW, { description: GMW.lead, isbn: '9788690873401' }), crumbs([['Home', '/'], ['Our book', '/our-book/']])] });
 
 page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1><section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);
@@ -362,7 +368,7 @@ ${g.books === 'short' ? `<ol class="guide-list">${g.list.map(b => `<li><a href="
   { jsonld: [{ '@type': 'Article', headline: g.title, description: g.desc, ...(g.date ? { datePublished: g.date } : {}), author: g.sections ? { '@type': 'Person', name: GMW.author } : { '@type': 'Organization', name: 'Door 404' }, url: `${cfg.url}/guides/${g.slug}/` }, crumbs([['Home', '/'], ['Guides', '/guides/'], [g.title, `/guides/${g.slug}/`]])] });
 page('/guides/', `Book guides | ${cfg.name}`, 'Short guides for readers and independent authors.', `<article class="text page"><h1>Book guides</h1>${GUIDES.map(g => `<h2><a href="${B}/guides/${g.slug}/">${esc(g.title)}</a></h2><p>${esc(g.desc)}</p>`).join('')}</article>`);
 
-page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. We check every book before it goes on the site and reply by email. Every listed author gets an author page with all of their books.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
+page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: send us your eBook for a free listing.', `<article class="text page"><h1>Submit your book</h1><p>Listing is free. Your readers can buy from your own store and, if you wish, read your book or listen to it online: add the links to your files below. We check every book before it goes on the site and reply by email. Every listed author gets an author page with all of their books.</p>${leadForm('author', 'Submit my book', 'Thank you! We will reply by email.')}</article>`);
 // /featured/ works like the same page on I Love Web Games: pick a package, pick your listed book, pay with one button.
 const freeSlots = Math.max(0, FEAT.maxActive - SPONSORS.length);
 const INDIE = [GMW, ...SPONSORS].map(b => ({ slug: b.slug || slug(b.title), title: b.title, author: b.author, img: b.img }));
@@ -475,6 +481,12 @@ textPage('/terms/', 'Terms of Use', 'Terms of use.', `<p class="muted">Last upda
 textPage('/refund-policy/', 'Refund Policy', 'Refunds for paid places.', `<p class="muted">Last updated: 30 December 2026</p>
 <p>If we cannot run your paid place, you get a full refund. You can also ask for a refund within 14 days of purchase. Write to ${mail} with the email address you paid with, or reply to your PayPal receipt. Refunds go back to the original payment method through PayPal.</p>`);
 page('/404.html', `Page not found | ${cfg.name}`, 'Page not found.', `<div class="page"><h1>Page not found</h1><p><a href="${B}/">Back to the home page</a></p></div>`);
+
+// /ask/ is a preview the owner is still judging: not in the menu, not in the sitemap, not indexed
+const askData = [gmwOwn, ...books].map(b => ({ s: b.slug, t: b.title, a: b.author, c: b.cat, d: b === gmwOwn ? GMW.lead : ABOUT.books[b.id].about, w: b === gmwOwn ? OWN_WORDS : TEXT[b.id]?.words }));
+page('/ask/', `Ask | ${cfg.name}`, 'Tell us what you feel like reading.', `<article class="text page"><h1>Ask for a book</h1><p>Tell me what you feel like reading.</p><div class="ask-log" aria-live="polite"></div><form class="ask-form" data-ask data-base="${B}"><input name="q" maxlength="200" placeholder="A short mystery, faith, the sea..." aria-label="Your question" autocomplete="off"><button class="btn" type="submit">Ask</button></form></article><script type="application/json" id="ask-data">${JSON.stringify(askData).replace(/</g, '\\u003c')}</script><script src="${B}/assets/ask.js" defer></script>`);
+urls.pop();
+fs.writeFileSync('dist/ask/index.html', fs.readFileSync('dist/ask/index.html', 'utf8').replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"'));
 
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${u}</loc></url>`).join('')}</urlset>`);
 // llms.txt: a plain summary for AI assistants and AI search (llmstxt.org)

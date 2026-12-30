@@ -15,3 +15,14 @@ body{margin:0;background:var(--bg);color:var(--text);font:var(--size,19px)/1.7 G
 .rd hr{border:0;border-top:1px solid var(--line);margin:2em 25%}
 .rd blockquote{margin:1em 0 1em 1.2em;color:var(--muted)}
 .rd-end{text-align:center;margin-top:3em;font-family:system-ui,sans-serif}
+.rd-head{position:sticky;top:0;z-index:2;background:var(--bg)}
+.rd-head .rd-top{position:static}
+.rd-top button[data-tts]{padding:0 12px;font-weight:700}
+.rd-top button[hidden],.rd-tts[hidden]{display:none}
+.rd-tts{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font:600 14px system-ui,sans-serif}
+.rd-tts select,.rd-tts button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;height:34px;cursor:pointer}
+.rd-tts select[data-voice]{flex:1;min-width:0}
+.rd-tts button{min-width:66px}
+.tts-on{background:rgba(90,184,255,.16);border-radius:4px}
+.rd h2,.rd h3{scroll-margin-top:110px}
+.rd blockquote{font-style:italic}
