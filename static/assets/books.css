@@ -27,7 +27,6 @@ body.home .row .grid.car-track>.bk{width:clamp(130px,13vw,190px)!important;flex:
 .home .pv-txt h2{white-space:normal;font-size:22px;text-align:center;text-shadow:none;margin:4px 0}
 .home .pv-txt h2 a{color:var(--text)}
 .home .pv-txt small{color:var(--muted)}
-.home .pv-play{margin:0}
 .pkgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:22px 0}
 .pkg{border:1px solid #5ab8ff55;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px}
 .pkg h2{margin:0}
