@@ -15,7 +15,7 @@ const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(l
 const LOGO = `<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="lga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fc2ff"/><stop offset="1" stop-color="#1686ff"/></linearGradient><linearGradient id="lgb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6ff"/><stop offset="1" stop-color="#00a2ff"/></linearGradient></defs><path fill="#006cf0" d="M32 14C35.5 8 41 4.5 47.5 4.5C56 4.5 62 11.5 62 21C62 28 59 33 54.500 37.500L32 60L9.500 37.500C5 33 2 28 2 21C2 11.500 8 4.500 16.500 4.500C23 4.500 28.500 8 32 14Z"/><path fill="#7fe4ff" stroke="#0b0f18" stroke-width="2.8" stroke-linejoin="round" d="M12.5 25L11.5 15.5Q25 13.5 32 26Q39 13.5 52.5 15.5L51.5 25Q39 22.5 32 34Q25 22.5 12.5 25Z"/><path fill="url(#lga)" d="M32 32Q24 20.500 8 23L13.5 41.500L32 60Z"/><path fill="url(#lgb)" d="M32 32Q40 20.500 56 23L50.5 41.500L32 60Z"/><path fill="none" stroke="#0b0f18" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round" d="M13.5 41.500L8 23Q24 20.500 32 32Q40 20.500 56 23L50.5 41.500"/></svg>`;
 const NAV_LABEL = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure', horror: 'Horror', children: 'Children', ideas: 'Faith' };
 const ic = n => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
-const NAV = [['/', 'Home'], ...Object.keys(CATS).map(k => [`/c/${k}/`, NAV_LABEL[k]]), ['/featured/', 'Promote']];
+const NAV = [['/', 'Home'], ['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote'], ...Object.keys(CATS).filter(k => k !== 'classics').map(k => [`/c/${k}/`, NAV_LABEL[k]])];
 const urls = [];
 const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date());
 const ABOUT = JSON.parse(fs.readFileSync('data/about.json', 'utf8'));
@@ -51,7 +51,7 @@ const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context
 
 function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og.jpg`, jsonld } = {}) {
   if (!bodyClass.includes('home')) body += shelfGrid();
-  const links = NAV.map(([h, t]) => `<a${h === '/featured/' ? ' class="tn-hot"' : ''} href="${B}${h}">${esc(t)}</a>`).join('');
+  const links = NAV.map(([h, t]) => `<a class="${[h === '/featured/' && 'tn-hot', h === path && h !== '/' && 'on'].filter(Boolean).join(' ')}" href="${B}${h}">${esc(t)}</a>`).join('');
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -314,6 +314,17 @@ for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.ca
 
 // the header search reads this list; /all/ shows the same books
 fs.writeFileSync('dist/search.json', JSON.stringify(listed.map(b => [b.slug, b.title, b.img, b.author])));
+// Menu pages, the same set as on I Love Web Games (30.12.2026).
+// Top 10: our classics in the order of Project Gutenberg's "last 30 days" download list, read 30.12.2026.
+const TOP10 = pick(['pride-and-prejudice', 'alice-s-adventures-in-wonderland', 'moby-dick', 'frankenstein', 'the-adventures-of-sherlock-holmes', 'a-christmas-carol', 'war-and-peace', 'the-count-of-monte-cristo', 'dracula', 'a-tale-of-two-cities']);
+page('/top-10/', `Top 10 free classic books | ${cfg.name}`, 'The ten most downloaded classics in our library, ready to read online for free.',
+  `<div class="page"><h1>Top 10</h1><p>The classics in our library that readers downloaded most on <a href="https://www.gutenberg.org/browse/scores/top" rel="noopener" target="_blank">Project Gutenberg</a> in the 30 days before 30 December 2026.</p><ol class="grid top10">${TOP10.map(b => `<li>${card(b)}</li>`).join('')}</ol></div>`, '', { jsonld: [itemList(TOP10), crumbs([['Home', '/'], ['Top 10', '/top-10/']])] });
+page('/new/', `New books | ${cfg.name}`, 'The newest books and features on I Love All Books.',
+  `<div class="page"><h1>New</h1><h2>New from indie authors</h2><div class="grid">${indieAll.map(card).join('')}</div><h2>New on the site</h2><section class="row news">${NEWS.slice(0, 8).map(newsItem).join('')}</section><p><a href="${B}/news/">All news ›</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['New', '/new/']]) });
+page('/indie-spotlight/', `Indie Spotlight: books by independent authors | ${cfg.name}`, 'Books by independent authors, checked by a real person before they are listed.',
+  `<div class="page"><h1>Indie Spotlight</h1><p>Books sent to us by independent authors, and our own. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}</div><p><a class="btn" href="${B}/submit-book/">Submit your book free</a> <a class="btn ghost" href="${B}/featured/">Promote your book</a></p></div>`, '', { jsonld: [itemList(indieAll), crumbs([['Home', '/'], ['Indie Spotlight', '/indie-spotlight/']])] });
+page('/categories/', `Book categories | ${cfg.name}`, 'Browse free books by category: classics, mystery, adventure, horror, children, faith and philosophy.',
+  `<div class="page"><h1>Categories</h1>${shelves()}${Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k).slice(0, 7))).join('')}</div>`, '', { jsonld: crumbs([['Home', '/'], ['Categories', '/categories/']]) });
 page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1><div class="grid">${listed.map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1><section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);

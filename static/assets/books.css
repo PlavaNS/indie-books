@@ -103,3 +103,16 @@ a.bk::after{content:"\25B6";position:absolute;left:50%;top:0;margin:calc(75% - 2
 }
 
 html body .top .top-nav a:hover,html body .top .top-nav a.on,html body.home .top .top-nav a:first-child{border-bottom-color:#1a98ff!important}
+
+/* light theme: white menu on white page, the same as I Love Web Games (Marko 30.12.2026) */
+html[data-theme=light] .top{background:#fff!important;color:#16212e;border-bottom:1px solid #d8e1ec}
+html[data-theme=light] .top .logo,html[data-theme=light] .top .top-nav a,html[data-theme=light] .top .top-nav a:hover{color:#16212e!important}
+html[data-theme=light] .top .top-nav a.tn-hot{color:#0b6fd0!important}
+html[data-theme=light] .top .theme-btn{background:#fff!important;border-color:#d8e1ec!important;color:#16212e!important}
+html[data-theme=light] .top .search input{background-color:#f2f5fa;color:#16212e;border-color:#d8e1ec}
+html[data-theme=light] .top .burger span{background:#16212e}
+ol.top10{list-style:none;padding:0;counter-reset:n}
+ol.top10>li{counter-increment:n;position:relative}
+ol.top10>li::before{content:counter(n);position:absolute;left:6px;top:6px;z-index:9;min-width:30px;height:30px;border-radius:99px;background:#0b5fa8;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none}
+ol.top10>li>.bk{display:block}
+.page .cats{margin-bottom:28px}
