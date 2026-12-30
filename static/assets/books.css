@@ -103,7 +103,6 @@ ol.top10>li>.bk{display:block}
 
 /* Promote page: header card and pictures of every paid place (Marko 30.12.2026) */
 .ft-top h1{margin:6px 0 10px;text-transform:uppercase;font-size:clamp(32px,5vw,52px)}
-.ft-top-btns{display:flex;flex-wrap:wrap;gap:10px}
 .ft-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 26px}
 .ft-shots figure{margin:0;display:flex;flex-direction:column}
 .ft-shots .ms{flex:1;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px;overflow:hidden}

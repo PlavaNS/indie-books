@@ -41,7 +41,9 @@ const FEAT = JSON.parse(fs.readFileSync('data/featured.json', 'utf8'));
 const TODAY = new Date().toISOString().slice(0, 10);
 const PROMO = FEAT.promo && FEAT.promo.until >= TODAY ? FEAT.promo : null;
 // Paid places running today. Each entry: slug, title, author, cover (file in static/assets/covers), lead, buy [[label, url]], from, until.
-const SPONSORS = FEAT.active.filter(x => x.from <= TODAY && x.until >= TODAY).map(x => {
+// Top spot books run first, as on I Love Web Games.
+const SPONSORS = FEAT.active.filter(x => x.from <= TODAY && x.until >= TODAY).sort((a, b) => (b.package === 'top') - (a.package === 'top')).map(x => {
+  if (!FEAT.packages.some(k => k.id === x.package)) throw new Error(`unknown package for ${x.title}: ${x.package}`);
   const art = x.cover.replace(/\.\w+$/, '-wide.jpg');
   if (!fs.existsSync(`static/assets/covers/${art}`)) throw new Error(`no banner art for ${x.title}, run scripts/make-art.py on ${x.cover}`);
   return { ...x, img: `${B}/assets/covers/${x.cover}`, art: `${B}/assets/covers/${art}` };
@@ -160,7 +162,7 @@ const grid = list => `<section class="row"><div class="grid">${list.map(card).jo
 const feat = (b, cls, eyebrow, lead, href, cta) => `<article class="feat ${cls} feat-book"><a class="feat-media" href="${href}" style="--t:url('${b.img}')"><img src="${b.img}" alt="${esc(b.title)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="feat-text"><p class="eyebrow">${esc(eyebrow)}</p><h2><a href="${href}">${esc(b.title)}</a></h2><p class="feat-by">by ${esc(b.author)}</p><p class="feat-desc">${esc(lead)}</p><a class="btn" href="${href}">${esc(cta)}</a></div></article>`;
 const inviteFeat = `<article class="feat feat-week feat-invite"><div class="feat-text"><p class="eyebrow">For authors</p><h2><a href="${B}/submit-book/">Your book here</a></h2><p class="feat-desc">Listing is free. We check every book, you keep all rights and your buy buttons lead to your own store.</p><a class="btn" href="${B}/submit-book/">Submit your book</a></div></article>`;
 const indieAll = [...SPONSORS.map(b => ({ ...b, tag: 'Sponsored' })), GMW];
-const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: (SPONSORS.length ? SPONSORS : [GMW]).map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), labels: { title: "Today's 10 books", spon: 'Sponsored', next: 'Next book', done: 'That was all 10' } };
+const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: (SPONSORS.some(b => b.package !== 'featured') ? SPONSORS.filter(b => b.package !== 'featured') : [GMW]).map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), labels: { title: "Today's 10 books", spon: 'Sponsored', next: 'Next book', done: 'That was all 10' } };
 const duoArt = f => `<img class="duo-art" src="${B}/assets/ico/${f}.svg" alt="" width="200" height="200" loading="lazy" decoding="async">`;
 const duo = (cls, title, opts) => `<div class="duo ${cls}"><div class="duo-h"><b>${title}</b></div><div class="duo-opts">${opts.map(([t, k, art]) => `<a href="${B}/c/${k}/">${duoArt(art)}<span>${t}</span><em>Explore</em></a>`).join('')}</div></div>`;
 const asCol = (ico, h, html) => `<div class="as-c" style="--ico:url(${B}/assets/ico/${ico}.svg)"><h3>${h}</h3><p>${html}</p></div>`;
@@ -399,10 +401,9 @@ page('/submit-book/', `Submit your book | ${cfg.name}`, 'Independent authors: se
 // /featured/ works like the same page on I Love Web Games: pick a package, pick your listed book, pay with one button.
 const freeSlots = Math.max(0, FEAT.maxActive - SPONSORS.length);
 const INDIE = SPONSORS.map(b => ({ slug: b.slug || slug(b.title), title: b.title, author: b.author, img: b.img }));
-const PKGS = FEAT.packages.map(k => ({ ...k, now: PROMO ? k.promoPrice : k.price, pay: PROMO ? k.promoLink : k.link,
-  items: [`Your cover as the first slide in the large banner for ${k.days} days`, 'A place in the Sponsored row under the banner', 'A place in the Indie Spotlight row', "The front cover of Today's 10 books, shared in turns with other paid books", 'Your own book page with your buy links'] }));
+const PKGS = FEAT.packages.map(k => { const sale = PROMO && k.promoPrice; return { ...k, sale, now: sale ? k.promoPrice : k.price, pay: sale ? k.promoLink : k.link }; });
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
-const pkgCards = PKGS.map((k, i) => `<label class="ft-pkg"><input type="radio" name="ft-pkg" value="${k.id}"${i === 0 ? ' checked' : ''}><span class="ft-pkg-in"><b class="ft-pkg-n">${k.name}</b><span class="ft-pkg-p">${PROMO ? `<s>${k.price}</s> ` : ''}<strong>${k.now}</strong> <small>/ ${k.days} days</small></span><ul>${k.items.map(t => `<li>${t}</li>`).join('')}</ul></span></label>`).join('');
+const pkgCards = PKGS.map((k, i) => `<label class="ft-pkg"><input type="radio" name="ft-pkg" value="${k.id}"${i === 0 ? ' checked' : ''}><span class="ft-pkg-in">${k.tag ? `<em class="ft-pkg-tag">${k.tag}</em>` : ''}<b class="ft-pkg-n">${k.name}</b><span class="ft-pkg-p">${k.sale ? `<s>${k.price}</s> ` : ''}<strong>${k.now}</strong> <small>/ ${k.days} days</small></span><ul>${k.items.map(t => `<li>${t}</li>`).join('')}</ul></span></label>`).join('');
 const buy = `<div class="ft-buy" id="ft-buy">
 <p class="ft-step"><strong>1. Pick a package</strong></p>
 <div class="ft-pkgs">${pkgCards}</div>
@@ -451,8 +452,8 @@ const askQ = [
   ['Can I pick the start date?', 'Yes. Write the date in your email. Without a date, the place starts within 24 hours of payment.'],
   ['What about refunds?', 'Each package is a one-time payment. If we cannot run your place, you get a full refund, and you can ask for a refund within 14 days of purchase.']];
 const ftCover = `<img src="${GMW.img}" alt="${esc(GMW.title)} by ${esc(GMW.author)}" width="600" height="900" loading="lazy" decoding="async">`;
-page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text page"><section class="dev-hero ft-art-hero ft-top"><span class="eyebrow">For authors</span><h1>Promote</h1><p>Already listed on ${esc(cfg.name)}? Put your book in the large banner and in the <strong>Sponsored</strong> row at the top of our home page.</p><p class="ft-top-btns"><a class="btn" href="#ft-buy">Choose a package</a><a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></section>
-${PROMO ? `<p class="ft-promo"><strong>${PROMO.label}:</strong> lower prices until 6 January 2027. The price on the button already includes it.</p>` : ''}
+page('/featured/', `Feature your book | ${cfg.name}`, 'Put your book at the top of our home page.', `<article class="text wide"><section class="dev-hero ft-art-hero ft-top"><span class="eyebrow">For authors</span><h1>Promote</h1><p>Already listed on ${esc(cfg.name)}? Put your book in the large banner and in the <strong>Sponsored</strong> row at the top of our home page.</p><div class="hero-cta"><a class="btn" href="#ft-buy">Choose a package</a><a class="ghost-cta" href="${B}/submit-book/">Submit your book</a></div></section>
+${PROMO ? `<p class="ft-promo"><strong>${PROMO.label}:</strong> lower prices on Featured, Boost and Month until 6 January 2027. The price on the button already includes it.</p>` : ''}
 <p class="ft-slots">${freeSlots ? `<strong>${freeSlots} of ${FEAT.maxActive}</strong> places free right now. Your place starts within 24 hours, or on the date you pick.` : 'All places are taken. New buyers start as soon as a place frees up, in the order they paid.'}</p>
 ${buy}
 <h2 id="ft-look">How your place looks</h2>
@@ -464,7 +465,7 @@ ${buy}
   ['Your own book page with buy links', `<div class="ms-page">${ftCover}<div><b>${esc(GMW.title)}</b><small>by ${esc(GMW.author)}</small><span>Buy on your store</span><span>Your website</span></div></div>`]
 ].map(([t, m], n) => `<figure><div class="ms"><div class="ms-bar"></div>${m}</div><figcaption>${n + 1}. ${t}</figcaption></figure>`).join('')}</div>
 <h2>What every package includes</h2>
-<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner and on the front of Today\'s 10 books, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
+<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner and the Sponsored row, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
 <h2>Who can buy</h2>
 <ul class="dev-nots dev-yes"><li>Authors of books already listed on ${esc(cfg.name)}</li><li>Listing is free and checked first</li><li>Not listed yet? <a href="${B}/submit-book/">Submit your book</a></li></ul>
 <h2>What money does not buy</h2>

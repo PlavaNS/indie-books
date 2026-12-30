@@ -13,7 +13,32 @@
    "price": "$9",
    "promoPrice": "$4.50",
    "link": "https://www.paypal.com/ncp/payment/9UMP556ZL27P8",
-   "promoLink": "https://www.paypal.com/ncp/payment/N9TXUB6Z5M846"
+   "promoLink": "https://www.paypal.com/ncp/payment/N9TXUB6Z5M846",
+   "items": [
+    "7 days at the top of our home page: a slide in the large banner and a place in the Sponsored row",
+    "A place in the Indie Spotlight row",
+    "A YouTube Short of your book on our channel",
+    "3 posts about your book on our X account",
+    "Your own book page with your buy links"
+   ]
+  },
+  {
+   "id": "boost",
+   "name": "Boost",
+   "tag": "Most reach",
+   "days": 7,
+   "price": "$15",
+   "promoPrice": "$9",
+   "link": "https://www.paypal.com/ncp/payment/CJEG54LMB3KSN",
+   "promoLink": "https://www.paypal.com/ncp/payment/CDQ3YUZHJLTKE",
+   "items": [
+    "Everything in Featured",
+    "A 4th X post that shares your YouTube Short",
+    "We promote your Short on YouTube",
+    "A search ad that sends readers to your book page",
+    "A Sponsored place in Today's 10 books on our home page, shared in turns with other Boost, Month and Top spot books",
+    "A report with the numbers when it ends"
+   ]
   },
   {
    "id": "month",
@@ -22,9 +47,33 @@
    "price": "$29",
    "promoPrice": "$19",
    "link": "https://www.paypal.com/ncp/payment/SMBJ5JRBL2AF8",
-   "promoLink": "https://www.paypal.com/ncp/payment/XJPUKJR4DXYXU"
+   "promoLink": "https://www.paypal.com/ncp/payment/XJPUKJR4DXYXU",
+   "items": [
+    "30 days at the top of our home page: large banner and Sponsored row",
+    "A place in the Indie Spotlight row and your own book page with buy links",
+    "2 YouTube Shorts of your book, both promoted",
+    "1 to 2 posts a week on X",
+    "A Sponsored place in Today's 10 books on our home page, shared in turns with other Boost, Month and Top spot books",
+    "Reports after 15 and 30 days"
+   ]
+  },
+  {
+   "id": "top",
+   "name": "Top spot",
+   "tag": "3 places",
+   "days": 7,
+   "price": "$25",
+   "link": "https://www.paypal.com/ncp/payment/XBJXUE6HZSC92",
+   "items": [
+    "First slide in the large banner at the very top of our home page, labelled Sponsored (up to 3 Top spot books)",
+    "Everything in Featured",
+    "Send us your own 1600×900 picture and it fills your slide",
+    "A Sponsored place in Today's 10 books on our home page, shared in turns with other Boost, Month and Top spot books",
+    "We start within 24 hours of payment; if we cannot accept your book, full refund"
+   ]
   }
  ],
  "sales": [],
- "active": []
+ "active": [],
+ "topRule": "Same four packages and prices as I Love Web Games (Marko 30.12.2026). Every entry in 'active' carries its package id. Top spot: at most 3 at a time, first in the banner. Boost and Month include a promoted Short and ads at USD 2 each, the same promoRule as I Love Web Games. Boost and Top spot prices do not move with the price steps."
 }
