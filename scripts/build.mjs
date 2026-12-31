@@ -140,9 +140,6 @@ const bizBlock = (o, id, text, subject) => `<section class="dev-hero ft-art-hero
 const SHARE = `<button class="btn ghost" type="button" data-share>Share</button>`;
 const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" loading="lazy" decoding="async" width="200" height="300"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></a>`;
 const bigCard = b => card(b).replace('class="bk"', 'class="bk bk-big"').replace('<img', '<em>Sponsored</em><img');
-// Marko 31.12.2026: one book of our own choice fills out the Sponsored row. It did not pay, so it says Our pick.
-const pickCard = b => card(b).replace('class="bk"', 'class="bk bk-pick"').replace('<img', '<em>Our pick</em><img');
-const OUR_PICK = books.find(b => b.slug === 'the-secret-garden');
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
@@ -157,6 +154,8 @@ fs.cpSync('static', 'dist', { recursive: true });
 fs.writeFileSync('dist/manifest.webmanifest', JSON.stringify({ name: cfg.name, short_name: 'ILoveAllBooks', start_url: `${B}/`, display: 'standalone', background_color: '#0f1720', theme_color: '#0f1720', icons: [192, 512].map(n => ({ src: `${B}/assets/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }));
 
 const bySlug = Object.fromEntries(books.map(b => [b.slug, b]));
+// Marko 31.12.2026: this book stands in the sponsor places as a paid one does (banner, Sponsored row, Today's 10, top of /all/).
+const HOUSE = { ...bySlug['the-secret-garden'], art: `${B}/assets/covers/113-wide.jpg` };
 const heroClassics = ['pride-and-prejudice', 'dracula', 'the-adventures-of-sherlock-holmes', 'frankenstein'].map(s => bySlug[s]);
 const pick = slugs => slugs.map(x => { if (!bySlug[x]) throw new Error('unknown book: ' + x); return bySlug[x]; });
 const NEWS = readJson('data/news.json');
@@ -167,7 +166,7 @@ const grid = list => `<section class="row"><div class="grid">${list.map(card).jo
 const feat = (b, cls, eyebrow, lead, href, cta) => `<article class="feat ${cls} feat-book"><a class="feat-media" href="${href}" style="--t:url('${b.img}')"><img src="${b.img}" alt="${esc(b.title)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="feat-text"><p class="eyebrow">${esc(eyebrow)}</p><h2><a href="${href}">${esc(b.title)}</a></h2><p class="feat-by">by ${esc(b.author)}</p><p class="feat-desc">${esc(lead)}</p><a class="btn" href="${href}">${esc(cta)}</a></div></article>`;
 const inviteFeat = `<article class="feat feat-week feat-invite"><div class="feat-text"><p class="eyebrow">For authors</p><h2><a href="${B}/submit-book/">Your book here</a></h2><p class="feat-desc">Listing is free. We check every book, you keep all rights and your buy buttons lead to your own store.</p><a class="btn" href="${B}/submit-book/">Submit your book</a></div></article>`;
 const indieAll = [...SPONSORS.map(b => ({ ...b, tag: 'Sponsored' })), GMW];
-const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: (SPONSORS.some(b => b.package !== 'featured') ? SPONSORS.filter(b => b.package !== 'featured') : [GMW]).map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), labels: { title: "Today's 10 books", spon: 'Sponsored', next: 'Next book', done: 'That was all 10' } };
+const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: (SPONSORS.some(b => b.package !== 'featured') ? SPONSORS.filter(b => b.package !== 'featured') : [GMW, HOUSE]).map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), labels: { title: "Today's 10 books", spon: 'Sponsored', next: 'Next book', done: 'That was all 10' } };
 const duoArt = (f, t) => `<img class="duo-art" src="${B}/assets/ico/${f}.svg" alt="${t}" width="200" height="200" loading="lazy" decoding="async">`;
 const duo = (cls, title, opts) => `<div class="duo ${cls}"><div class="duo-h"><b>${title}</b></div><div class="duo-opts">${opts.map(([t, k, art]) => `<a href="${B}/c/${k}/">${duoArt(art, t)}<span>${t}</span><em>Explore</em></a>`).join('')}</div></div>`;
 const asCol = (ico, h, html) => `<div class="as-c" style="--ico:url(${B}/assets/ico/${ico}.svg)"><h3>${h}</h3><p>${html}</p></div>`;
@@ -199,8 +198,8 @@ const TRENDING = pick(['the-wonderful-wizard-of-oz', 'anne-of-green-gables', 'mi
 const voteOf = b => VOTES[`book-${b.slug}`.slice(0, 80)] || { up: 0, down: 0 };
 const TOP_RATED = [GMW, ...SPONSORS, ...books].filter(b => voteOf(b).up > voteOf(b).down).sort((a, b) => (voteOf(b).up - voteOf(b).down) - (voteOf(a).up - voteOf(a).down) || a.title.localeCompare(b.title)).slice(0, 12);
 const catRow = (k, v) => { const list = books.filter(b => b.cat === k); return `<section class="row cat-row"><a class="cat-h" href="${B}/c/${k}/"><h2>${esc(v)}</h2><small>${list.length} books ›</small></a><div class="grid">${list.map(card).join('')}</div></section>`; };
-const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
-<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW].map(card).join('')}${pickCard(OUR_PICK)}</div></section>
+const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}${slide(HOUSE, 'Sponsored', `${B}/books/${HOUSE.slug}/`)}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
+<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW, HOUSE].map(card).join('')}</div></section>
 ${row('New', `${B}/new/`, START)}
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start reading</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
@@ -395,7 +394,7 @@ page('/authors/', `Authors | ${cfg.name}`, 'All authors on I Love All Books, fro
   `<article class="text page"><h1>Authors</h1><ul>${names.map(n => `<li>${authorLink(n)}</li>`).join('')}</ul></article>`);
 
 for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.cat === k);
-  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p>${k === 'children' ? '' : adSlot('lead')}<div class="grid">${[...SPONSORS.filter(b => b.cat === k), ...(k === 'ideas' ? [GMW] : [])].map(bigCard).join('')}${list.map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
+  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p>${k === 'children' ? '' : adSlot('lead')}<div class="grid">${[...SPONSORS.filter(b => b.cat === k), ...(k === 'ideas' ? [GMW] : []), ...(k === HOUSE.cat ? [HOUSE] : [])].map(bigCard).join('')}${list.filter(b => b.slug !== HOUSE.slug).map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
 
 // the header search reads this list; /all/ shows the same books
 fs.writeFileSync('dist/search.json', JSON.stringify(listed.map(b => [b.slug, b.title, b.img, b.author])));
@@ -408,7 +407,7 @@ page('/indie-spotlight/', `Indie Spotlight: books by independent authors | ${cfg
   `<div class="page"><h1>Indie Spotlight</h1><p>Books sent to us by independent authors. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p>${indieAll.length ? `<div class="grid">${indieAll.map(card).join('')}</div>` : `<p><b>No indie books listed yet. Yours can be the first.</b></p>`}<p><a class="btn" href="${B}/submit-book/">Submit your book free</a> <a class="btn ghost" href="${B}/featured/">Promote your book</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['Indie Spotlight', '/indie-spotlight/']]) });
 page('/categories/', `Book categories | ${cfg.name}`, 'Browse free books by category: classics, mystery, adventure, horror, children, faith and philosophy.',
   `<div class="page"><h1>Categories</h1>${adSlot('lead')}${Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k).slice(0, 7))).join('')}</div>`, '', { jsonld: crumbs([['Home', '/'], ['Categories', '/categories/']]) });
-page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${[...SPONSORS, GMW].map(bigCard).join('')}${books.map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
+page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${[...SPONSORS, GMW, HOUSE].map(bigCard).join('')}${books.filter(b => b.slug !== HOUSE.slug).map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1>${adSlot('lead')}<section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);
 
