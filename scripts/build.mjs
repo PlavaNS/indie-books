@@ -205,7 +205,9 @@ const sbJson = async (url, opts = {}) => {
 };
 // comments come from the counter shared with I Love Web Games; book slugs carry a "book-" prefix.
 // The pages also load them live in the browser, so a failed read at build time is only logged.
-let HIDDEN = new Set();
+let VOTES = {}, HIDDEN = new Set();
+try { VOTES = Object.fromEntries((await sbJson(`${SB}/rpc/game_votes`, { method: 'POST', body: '{}' })).map(v => [v.slug, { up: +v.up || 0, down: +v.down || 0 }])); }
+catch (e) { console.error('votes unavailable:', e.message); }
 try { HIDDEN = new Set(Object.entries(await (await fetch('https://raw.githubusercontent.com/PlavaNS/game-portal/main/data/comments-ok.json', { signal: AbortSignal.timeout(15000) })).json()).filter(([, ok]) => ok === false).map(([id]) => id)); }
 catch (e) { console.error('moderation list unavailable:', e.message); }
 // Trending: classics from Project Gutenberg's "downloaded yesterday" list (read 30.12.2026) that are not in the Top 10
@@ -256,7 +258,7 @@ for (const b of books) if (readable(b.id, b.author)) {
 
 
 function bookPage(b, o) {
-  const path = `/books/${b.slug}/`, vs = `book-${b.slug}`.slice(0, 80);
+  const path = `/books/${b.slug}/`, vs = `book-${b.slug}`.slice(0, 80), v = VOTES[vs] || { up: 0, down: 0 };
   const pool = [...books.filter(x => x !== b && x.cat === b.cat), ...books.filter(x => x !== b && x.cat !== b.cat)];
   const more = books.filter(x => x.author === b.author && x !== b);
   const similar = [...more, ...pool.filter(x => x.author !== b.author)].slice(0, 12);
@@ -274,6 +276,7 @@ ${ads ? `${adSlot('rail')}${adSlot('lead')}` : ''}
         <img class="pc-cover" src="${panel || b.hd || b.img}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
         ${o.play}
         <div class="bh-icons pc-acts">
+          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up aria-label="Like" title="Like"><i class="ic ic-h-heart" aria-hidden="true"></i><em>Like</em><b${v.up ? '' : ' hidden'}>${v.up}</b></button></span>
           <button class="icon" data-share aria-label="Share" title="Share"><i class="ic ic-h-share" aria-hidden="true"></i><em>Share</em></button>
           ${o.extra}
           <button class="icon" data-fav aria-label="Bookmark" title="Bookmark"><i class="ic ic-h-mark" aria-hidden="true"></i><em>Bookmark</em></button>
