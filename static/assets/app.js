@@ -169,9 +169,9 @@ document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => 
   const AD_HOST = 'https://bauval.org';
   const AD_BANNER = { lead_d: ['929811d1792508ec8ef77c6436ccb116', 728, 90], lead_m: ['323e055522b5bbd0bb20fe91ed1cfd93', 320, 50], side: ['b877517650290a2c10332076b0ee2978', 300, 250], rail: ['44bb9b82d4d3c4ea414acf80608e4e76', 160, 600] };
   const AD_NATIVE = 'b6b57af27e0f4050ed47c024b28bc414';
-  // On here only (Marko 31.12.2026: "Adsterra moze na sajt ako ga nece pokvariti"): banners, no native. Stays off on
-  // I Love Web Games, where Google Ads disapproved ads as "Compromised Site" the day Adsterra went up.
-  const ADS_ON = true;
+  // Off on both sites (Marko 31.12.2026: "ugasi"). On I Love Web Games, Google Ads disapproved ads as "Compromised
+  // Site" the day Adsterra went up.
+  const ADS_ON = false;
   let adsStarted = false;
   const loadAds = async () => {
     if (!ADS_ON || adsStarted || !document.querySelector('[data-ad]')) return;
