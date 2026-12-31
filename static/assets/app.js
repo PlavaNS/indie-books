@@ -186,7 +186,6 @@ document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => 
     });
     const wide = matchMedia('(min-width: 760px)').matches;
     for (const slot of document.querySelectorAll('[data-ad="lead"]')) {
-      if (slot.dataset.dev === (wide ? 'm' : 'd')) continue;
       await banner(slot, AD_BANNER[wide ? 'lead_d' : 'lead_m']);
     }
     const rail = document.querySelector('[data-ad="rail"]');
@@ -205,6 +204,8 @@ document.querySelectorAll('.home .car-track, .home .pv-track').forEach(track => 
     }
   };
   if (choice ? choice.includes('"all"') : !inEurope) {
+    const top = document.querySelector('[data-ad="lead"]');
+    if (ADS_ON && top) top.style.minHeight = matchMedia('(min-width: 760px)').matches ? '90px' : '50px';   // room first, so the page does not jump
     let asked = false;
     const go = () => { if (!asked) { asked = true; loadAds(); } };
     addEventListener('pointerdown', go, { once: true, passive: true }); addEventListener('scroll', go, { once: true, passive: true });

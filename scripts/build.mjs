@@ -77,6 +77,8 @@ const heroFans = (body, key) => {
 };
 function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v3.jpg`, jsonld } = {}) {
   body = heroFans(body, path);
+  const lead = adSlot('lead');   // the leaderboard always opens the page (Marko 31.12.2026)
+  if (body.includes(lead)) body = lead + body.replace(lead, '');
   const links = NAV.map(([h, t]) => `<a class="${[h === '/featured/' && 'tn-hot', h === path && h !== '/' && 'on'].filter(Boolean).join(' ')}" href="${B}${h}">${esc(t)}</a>`).join('');
   const html = `<!doctype html>
 <html lang="en">
@@ -269,7 +271,7 @@ function bookPage(b, o) {
   const scene = `covers/scene/${b.id}.jpg`;   // the cover on the light scene, in its own colour (make-art.py --scenes)
   const panel = b.cardArt || (fs.existsSync(`static/assets/${scene}`) ? `${B}/assets/${scene}` : '');
   page(path, o.title, o.desc, `<nav class="crumbs"><a href="${B}/">Home</a> › ${o.crumb[1] === '/' ? '' : `<a href="${B}${o.crumb[1]}">${esc(o.crumb[0])}</a> › `}<span>${esc(b.title)}</span></nav>
-${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></div>` : ''}
+${ads ? `${adSlot('rail')}${adSlot('lead')}` : ''}
 <section class="player book-player card-player" data-book data-slug="${b.slug}" data-title="${esc(b.title)}">
   <div class="stage">
     <div class="stage-ui">
@@ -298,7 +300,7 @@ ${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></d
     <span class="spacer"></span>${o.reader ? '\n    <button class="icon" data-fs aria-label="Full screen" title="Full screen">' + ic('full') + '</button>' : ''}
   </div>
 </section>
-<section class="play-next"><h2>Read next</h2><p class="muted">More ${esc(CATS[b.cat] || 'books')} you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>${ads ? '<div class="ad ad-lead" data-ad="lead" data-dev="m"></div>' : ''}${o.listen || ''}
+<section class="play-next"><h2>Read next</h2><p class="muted">More ${esc(CATS[b.cat] || 'books')} you might enjoy</p><div class="grid next">${similar.slice(0, 6).map(card).join('')}</div></section>${ads ? '' : ''}${o.listen || ''}
 <div class="game-cols">
   <article class="about" id="about">
     <h2>About ${esc(b.title)}</h2>
