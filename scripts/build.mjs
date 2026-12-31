@@ -64,7 +64,19 @@ if(d.readyState==='complete')after();else w.addEventListener('load',function(){s
 const adSlot = kind => `<div class="ad ad-${kind}" data-ad="${kind}"></div>`;
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...(Array.isArray(o) ? { '@graph': o } : o) }).replace(/</g, '\\u003c')}</script>`;
 
+// every blue hero with room carries fanned covers that pop up on hover (Marko 31.12.2026)
+const heroFans = (body, key) => {
+  let n = [...key].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return body.replace(/<(header|section) class="(dev-hero[^"]*)"([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, cls, attrs, inner) => {
+    if (inner.includes('hx-fan') || cls.includes('home-hero')) return m;
+    const pool = books.filter(b => b.img && b.slug !== GMW.slug);
+    const pick = [0, 1, 2, 3].map(i => pool[(n + i * 7) % pool.length]); n += 29;
+    const fan = [...pick.slice(0, 2), GMW, ...pick.slice(2)].map(b => `<img src="${b.img}" alt="" loading="lazy" decoding="async">`).join('');
+    return `<${tag} class="${cls}"${attrs}>${inner}<div class="hx-fan" aria-hidden="true">${fan}</div></${tag}>`;
+  });
+};
 function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v3.jpg`, jsonld } = {}) {
+  body = heroFans(body, path);
   const links = NAV.map(([h, t]) => `<a class="${[h === '/featured/' && 'tn-hot', h === path && h !== '/' && 'on'].filter(Boolean).join(' ')}" href="${B}${h}">${esc(t)}</a>`).join('');
   const html = `<!doctype html>
 <html lang="en">
