@@ -140,6 +140,9 @@ const bizBlock = (o, id, text, subject) => `<section class="dev-hero ft-art-hero
 const SHARE = `<button class="btn ghost" type="button" data-share>Share</button>`;
 const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" loading="lazy" decoding="async" width="200" height="300"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></a>`;
 const bigCard = b => card(b).replace('class="bk"', 'class="bk bk-big"').replace('<img', '<em>Sponsored</em><img');
+// Marko 31.12.2026: one book of our own choice fills out the Sponsored row. It did not pay, so it says Our pick.
+const pickCard = b => card(b).replace('class="bk"', 'class="bk bk-pick"').replace('<img', '<em>Our pick</em><img');
+const OUR_PICK = books.find(b => b.slug === 'the-secret-garden');
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
@@ -197,7 +200,7 @@ const voteOf = b => VOTES[`book-${b.slug}`.slice(0, 80)] || { up: 0, down: 0 };
 const TOP_RATED = [GMW, ...SPONSORS, ...books].filter(b => voteOf(b).up > voteOf(b).down).sort((a, b) => (voteOf(b).up - voteOf(b).down) - (voteOf(a).up - voteOf(a).down) || a.title.localeCompare(b.title)).slice(0, 12);
 const catRow = (k, v) => { const list = books.filter(b => b.cat === k); return `<section class="row cat-row"><a class="cat-h" href="${B}/c/${k}/"><h2>${esc(v)}</h2><small>${list.length} books ›</small></a><div class="grid">${list.map(card).join('')}</div></section>`; };
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
-<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW].map(card).join('')}</div></section>
+<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW].map(card).join('')}${pickCard(OUR_PICK)}</div></section>
 ${row('New', `${B}/new/`, START)}
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start reading</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
