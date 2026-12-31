@@ -242,7 +242,7 @@ ${asCol('stopwatch', 'Carry on where you stopped', 'The reader saves your place 
 ${asCol('house', 'Made by a real studio', `The site is run by Door 404 from Novi Sad, Serbia, an escape room and game studio. <a href="${B}/about/">About us.</a>`)}
 ${asCol('lock', 'Is it legal?', `The classics are public domain in the United States. Laws differ between countries, so books still protected elsewhere are linked, not hosted. <a href="${B}/faq/">More answers.</a>`)}
 ${asCol('upload', 'List your book', `Send it to us: free listing, your own store, your rights. <a href="${B}/submit-book/">Submit your book.</a>`)}
-</div></section>
+</div><p class="share-row"><a href="https://x.com/intent/tweet?url=https%3A%2F%2Filoveallbooks.com%2F" target="_blank" rel="noopener">Share on X</a> <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Filoveallbooks.com%2F" target="_blank" rel="noopener">Share on Facebook</a> <a href="https://www.reddit.com/submit?url=https%3A%2F%2Filoveallbooks.com%2F" target="_blank" rel="noopener">Share on Reddit</a> <a href="https://wa.me/?text=https%3A%2F%2Filoveallbooks.com%2F" target="_blank" rel="noopener">Share on WhatsApp</a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Filoveallbooks.com%2F" target="_blank" rel="noopener">Share on LinkedIn</a></p></section>
 ${signup}`;
 page('/', `${cfg.name} — Free eBooks and Indie Books`, 'Read free classic eBooks online and discover books by independent authors.', homeBody, 'home',
   { jsonld: { '@type': 'WebSite', name: cfg.name, url: `${cfg.url}/`, publisher: { '@type': 'Organization', name: 'Door 404', email: cfg.email, sameAs: ['https://www.youtube.com/@ILoveAllBooksCom', 'https://x.com/ILoveAllBooks_'] }, potentialAction: { '@type': 'SearchAction', target: `${cfg.url}/all/?q={q}`, 'query-input': 'required name=q' } } });
@@ -649,3 +649,17 @@ ${Object.entries(CATS).map(([k, v]) => `\n## ${v}\n` + books.filter(b => b.cat =
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${cfg.url}/sitemap.xml\n`);
 translate('dist', cfg.url);
 console.log(`built ${books.length + 1} books, ${urls.length} pages`);
+
+// Home page SEO guard (Marko 31.12.2026: keep the score up): the build fails if one of these slips
+{
+  const h = (await import('node:fs')).readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const title = h.match(/<title>(.*?)<\/title>/s)[1], desc = h.match(/name="description" content="([^"]*)"/)[1];
+  const bad = [
+    (h.match(/<h1[ >]/g) || []).length !== 1 && 'exactly one h1',
+    (title.length < 30 || title.length > 65) && `title length ${title.length}`,
+    (desc.length < 70 || desc.length > 160) && `description length ${desc.length}`,
+    (h.match(/<(b|strong)[ >]/g) || []).length > 49 && 'more than 49 bold tags',
+    (h.match(/<img [^>]*>/g) || []).some(i => !i.includes(' alt=')) && 'image without alt'
+  ].filter(Boolean);
+  if (bad.length) throw new Error(`Home SEO check failed: ${bad.join(', ')}`);
+}

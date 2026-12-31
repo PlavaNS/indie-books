@@ -2159,3 +2159,9 @@ html:lang(zh) .home main a.banner::after,html:lang(zh) body.home main a.banner::
 .sg-xmas .sg-feature-t strong{color:#ffd97a}
 .sg-xmas .btn{background:#ffd97a!important;color:#5a0710!important;box-shadow:0 8px 20px #0005;justify-content:center;min-width:180px}
 .sg-xmas .btn,.sg-xmas .btn.big{padding:11px 22px!important;font-size:14px!important}
+.share-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 0;font-size:14px}
+.share-row a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--text);text-decoration:none}
+/* Marko 31.12.2026: the see-through second button read as grey on the blue hero */
+.dev-hero .hero-cta a.ghost-cta,.home-hero .hero-cta a.ghost-cta{font-size:14px;letter-spacing:.03em}
+.dev-hero .hero-cta a.ghost-cta,.text .hero-cta a.ghost-cta,:root[data-theme=light] .dev-hero .hero-cta a.ghost-cta,:root[data-theme=light] .text .hero-cta a.ghost-cta{background:#fff!important;border-color:#fff!important;color:#0b4f8f!important}
+.dev-hero .hero-cta a.ghost-cta:hover,.text .hero-cta a.ghost-cta:hover{background:#dbeeff!important;border-color:#dbeeff!important}
