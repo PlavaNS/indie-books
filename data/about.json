@@ -259,6 +259,86 @@
   "35": {
    "year": 1895,
    "about": "A scientist travels to the year 802,701 and finds that humanity has split into two very different peoples."
+  },
+  "105": {
+   "year": 1817,
+   "about": "Eight years after she was talked out of marrying him, Anne Elliot meets Captain Wentworth again."
+  },
+  "141": {
+   "year": 1814,
+   "about": "Fanny Price grows up as the poor relation in a rich house and keeps her principles when everyone around her plays with theirs."
+  },
+  "730": {
+   "year": 1838,
+   "about": "A workhouse orphan runs away to London and falls in with a gang of young thieves."
+  },
+  "766": {
+   "year": 1850,
+   "about": "David tells his own life, from a hard childhood to his work as a writer."
+  },
+  "1399": {
+   "year": 1878,
+   "about": "Anna leaves her marriage for Count Vronsky, while Levin looks for a way to live well in the country."
+  },
+  "33": {
+   "year": 1850,
+   "about": "In Puritan Boston, Hester Prynne must wear a red letter A and refuses to name the father of her child."
+  },
+  "135": {
+   "year": 1862,
+   "about": "Jean Valjean, a former convict, tries to live an honest life while Inspector Javert keeps hunting him."
+  },
+  "996": {
+   "year": 1605,
+   "about": "A country gentleman reads too many tales of chivalry and rides out as a knight, with Sancho Panza at his side."
+  },
+  "28054": {
+   "year": 1880,
+   "about": "A father is murdered and suspicion falls on his sons, in a novel about faith, doubt and guilt."
+  },
+  "521": {
+   "year": 1719,
+   "about": "A shipwrecked sailor builds a life alone on an island for many years."
+  },
+  "829": {
+   "year": 1726,
+   "about": "Gulliver visits tiny people, giants and talking horses, and each voyage mocks his own world."
+  },
+  "215": {
+   "year": 1903,
+   "about": "Buck, a house dog stolen and sold as a sled dog in the Yukon, learns to survive in the wild."
+  },
+  "36": {
+   "year": 1898,
+   "about": "Martians land in southern England and human weapons barely slow them down."
+  },
+  "164": {
+   "year": 1870,
+   "about": "Three men are taken aboard the Nautilus, the submarine of the mysterious Captain Nemo."
+  },
+  "155": {
+   "year": 1868,
+   "about": "A great Indian diamond disappears from a country house the night it is given away."
+  },
+  "583": {
+   "year": 1860,
+   "about": "A night meeting with a woman dressed in white leads a young drawing teacher into a plot over identity and money."
+  },
+  "2097": {
+   "year": 1890,
+   "about": "Sherlock Holmes follows a missing father, a yearly pearl and a hidden treasure from India."
+  },
+  "834": {
+   "year": 1894,
+   "about": "Short cases of Sherlock Holmes, ending with his meeting with Professor Moriarty."
+  },
+  "41": {
+   "year": 1820,
+   "about": "Schoolmaster Ichabod Crane rides home at night and meets the Headless Horseman."
+  },
+  "1998": {
+   "year": 1883,
+   "about": "A prophet comes down from the mountain to speak of the overman, in Nietzsche's most poetic book."
   }
  },
  "authors": {
@@ -469,6 +549,38 @@
   "H. G. Wells": {
    "years": "1866–1946",
    "bio": "English writer whose early novels shaped modern science fiction."
+  },
+  "Nathaniel Hawthorne": {
+   "years": "1804–1864",
+   "bio": "American novelist who wrote about sin and guilt in Puritan New England."
+  },
+  "Victor Hugo": {
+   "years": "1802–1885",
+   "bio": "French poet, playwright and novelist, a leading voice of the Romantic movement."
+  },
+  "Miguel de Cervantes": {
+   "years": "1547–1616",
+   "bio": "Spanish writer, soldier and author of Don Quixote."
+  },
+  "Daniel Defoe": {
+   "years": "about 1660–1731",
+   "bio": "English merchant, journalist and early novelist."
+  },
+  "Jonathan Swift": {
+   "years": "1667–1745",
+   "bio": "Irish writer and clergyman known for sharp satire."
+  },
+  "Jack London": {
+   "years": "1876–1916",
+   "bio": "American writer of adventure stories drawn from his own hard travels."
+  },
+  "Wilkie Collins": {
+   "years": "1824–1889",
+   "bio": "English novelist and one of the first masters of the mystery story."
+  },
+  "Washington Irving": {
+   "years": "1783–1859",
+   "bio": "American writer of tales, histories and biographies."
   }
  }
 }
