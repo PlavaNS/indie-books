@@ -217,7 +217,7 @@ const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie bo
 <section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW, HOUSE].map(card).join('')}</div></section>
 ${row('New', `${B}/new/`, START)}
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start reading</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
-<div class="top10row">${row('Top 10', `${B}/top-10/`, TOP10)}</div>
+<div class="top10row ranked">${row('Top 10', `${B}/top-10/`, TOP10).split('</a><a class="bk"').join('</a>\u0000<a class="bk"').split('\u0000').map((h, i) => h.replace(/<\/small><\/a>/, `</small><i class="bignum" aria-hidden="true">${i + 1}</i></a>`)).join('')}</div>
 ${banner('bn-indie-head', `${B}/indie-spotlight/`, 'Indie Spotlight', 'Books by independent authors')}
 <section class="row"><div class="grid">${indieAll.map(card).join('')}</div></section>
 ${adSlot('lead')}
