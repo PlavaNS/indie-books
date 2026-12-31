@@ -10,9 +10,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const CATS = { classics: 'Classics', mystery: 'Mystery', adventure: 'Adventure', horror: 'Horror', children: "Children's Books", ideas: 'Faith & Philosophy' };
 const books = fs.readFileSync('data/books.txt', 'utf8').trim().split('\n').map(line => {
-  const [cat, id, title, author] = line.split('|');
+  const [cat, id, title, author, added = ''] = line.split('|');
   if (!CATS[cat]) throw new Error('unknown category: ' + line);
-  return { cat, id, title, author, slug: slug(title), img: `${B}/assets/covers/${id}.jpg`, hd: fs.existsSync(`static/assets/covers/hd/${id}.jpg`) ? `${B}/assets/covers/hd/${id}.jpg` : '' };
+  return { cat, id, title, author, added, slug: slug(title), img: `${B}/assets/covers/${id}.jpg`, hd: fs.existsSync(`static/assets/covers/hd/${id}.jpg`) ? `${B}/assets/covers/hd/${id}.jpg` : '' };
 });
 const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', title: 'God, Man, and Woman', author: 'Mark Faithborne', img: `${B}/assets/covers/god-man-and-woman.jpg`, light: true, art: `${B}/assets/covers/god-man-and-woman-light-wide.jpg`, cardArt: `${B}/assets/covers/god-man-and-woman-light-card.jpg`,
   lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
@@ -173,7 +173,8 @@ const BANNERS = { classics: 'bn-indie-head', mystery: 'bn-new', adventure: 'bn-p
 // Top 10: our classics in the order of Project Gutenberg's "last 30 days" download list, read 30.12.2026.
 const TOP10 = pick(['pride-and-prejudice', 'alice-s-adventures-in-wonderland', 'moby-dick', 'frankenstein', 'the-adventures-of-sherlock-holmes', 'a-christmas-carol', 'war-and-peace', 'the-count-of-monte-cristo', 'dracula', 'a-tale-of-two-cities']);
 // the New row shows no book that is already in Top 10 or Trending
-const START = pick(['the-great-gatsby', 'treasure-island', 'little-women', 'the-secret-garden', 'poirot-investigates', 'the-murder-of-roger-ackroyd', 'whose-body', 'the-secret-adversary', 'the-man-who-was-thursday', 'three-men-in-a-boat']);
+// Books with a date in data/books.txt (added later) come first, newest first.
+const START = [...new Set([...books.filter(b => b.added).sort((a, b) => b.added.localeCompare(a.added)), ...pick(['the-great-gatsby', 'treasure-island', 'little-women', 'the-secret-garden', 'poirot-investigates', 'the-murder-of-roger-ackroyd', 'whose-body', 'the-secret-adversary', 'the-man-who-was-thursday', 'three-men-in-a-boat'])])].slice(0, 10);
 // Marko 30.12.2026: his own book leads the large banner and sits in the Sponsored row; both open its page here.
 const ownSlide = slide(GMW, 'Sponsored', `${B}/books/${GMW.slug}/`);
 const SB = 'https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1', SB_KEY = 'sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k';

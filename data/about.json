@@ -239,6 +239,26 @@
   "4363": {
    "year": 1886,
    "about": "Nietzsche attacks the assumptions behind philosophy and morality in short, provocative sections."
+  },
+  "768": {
+   "year": 1847,
+   "about": "A foundling and the daughter of the house grow up together on the Yorkshire moors, and their love turns into revenge that reaches the next generation."
+  },
+  "1400": {
+   "year": 1861,
+   "about": "An orphan called Pip comes into money from a secret benefactor, goes to London to become a gentleman and learns who has really paid for it."
+  },
+  "161": {
+   "year": 1811,
+   "about": "Two sisters, one careful and one headlong, lose their home and are both disappointed in love."
+  },
+  "103": {
+   "year": 1872,
+   "about": "Phileas Fogg bets his fortune that he can circle the world in eighty days and sets off the same evening with his new valet."
+  },
+  "35": {
+   "year": 1895,
+   "about": "A scientist travels to the year 802,701 and finds that humanity has split into two very different peoples."
   }
  },
  "authors": {
@@ -437,6 +457,18 @@
   "Mark Faithborne": {
    "years": "",
    "bio": "Author of God, Man, and Woman, a Christian guide to dating, marriage and family. Mark Faithborne is a pen name."
+  },
+  "Emily Brontë": {
+   "years": "1818–1848",
+   "bio": "English novelist and poet who wrote one novel, set on the Yorkshire moors."
+  },
+  "Jules Verne": {
+   "years": "1828–1905",
+   "bio": "French writer of adventure novels built on the science and travel of his time."
+  },
+  "H. G. Wells": {
+   "years": "1866–1946",
+   "bio": "English writer whose early novels shaped modern science fiction."
   }
  }
 }

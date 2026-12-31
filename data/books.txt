@@ -58,3 +58,8 @@ ideas|205|Walden|Henry David Thoreau
 ideas|34901|On Liberty|John Stuart Mill
 ideas|1232|The Prince|Niccolò Machiavelli
 ideas|4363|Beyond Good and Evil|Friedrich Nietzsche
+classics|768|Wuthering Heights|Emily Brontë|2026-12-31
+classics|1400|Great Expectations|Charles Dickens|2026-12-31
+classics|161|Sense and Sensibility|Jane Austen|2026-12-31
+adventure|103|Around the World in Eighty Days|Jules Verne|2026-12-31
+adventure|35|The Time Machine|H. G. Wells|2026-12-31
