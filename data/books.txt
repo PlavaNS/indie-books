@@ -83,3 +83,6 @@ mystery|2097|The Sign of the Four|Arthur Conan Doyle|2026-12-31
 mystery|834|The Memoirs of Sherlock Holmes|Arthur Conan Doyle|2026-12-31
 horror|41|The Legend of Sleepy Hollow|Washington Irving|2026-12-31
 ideas|1998|Thus Spake Zarathustra|Friedrich Nietzsche|2026-12-31
+classics|1727|The Odyssey|Homer|2026-12-31
+adventure|1257|The Three Musketeers|Alexandre Dumas|2026-12-31
+horror|5230|The Invisible Man|H. G. Wells|2026-12-31

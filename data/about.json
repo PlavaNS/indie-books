@@ -339,6 +339,18 @@
   "1998": {
    "year": 1883,
    "about": "A prophet comes down from the mountain to speak of the overman, in Nietzsche's most poetic book."
+  },
+  "1727": {
+   "year": -700,
+   "about": "After the fall of Troy, Odysseus spends ten years trying to get home while suitors crowd his house and press his wife to marry again. Samuel Butler's prose translation."
+  },
+  "1257": {
+   "year": 1844,
+   "about": "Young d'Artagnan arrives in Paris, befriends Athos, Porthos and Aramis, and is drawn into the plots of Cardinal Richelieu and the dangerous Milady."
+  },
+  "5230": {
+   "year": 1897,
+   "about": "A scientist makes himself invisible and cannot turn back. His isolation turns into theft, violence and a plan to rule by fear."
   }
  },
  "authors": {
@@ -581,6 +593,10 @@
   "Washington Irving": {
    "years": "1783–1859",
    "bio": "American writer of tales, histories and biographies."
+  },
+  "Homer": {
+   "years": "c. 8th century BC",
+   "bio": "The name handed down as the poet of the Iliad and the Odyssey, the oldest great epics of Greek literature."
   }
  }
 }
