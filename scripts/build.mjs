@@ -220,7 +220,7 @@ ${asCol('compass', 'Every kind of story', `${Object.entries(CATS).map(([k, v]) =
 ${asCol('stopwatch', 'Carry on where you stopped', 'The reader saves your place on your own device. There is no account to make.')}
 ${asCol('house', 'Made by a real studio', `The site is run by Door 404 from Novi Sad, Serbia, an escape room and game studio. <a href="${B}/about/">About us.</a>`)}
 ${asCol('lock', 'Is it legal?', `The classics are public domain in the United States. Laws differ between countries, so books still protected elsewhere are linked, not hosted. <a href="${B}/faq/">More answers.</a>`)}
-${asCol('upload', 'Written a book?', `Send it to us: free listing, your own store, your rights. <a href="${B}/submit-book/">Submit your book.</a>`)}
+${asCol('upload', 'List your book', `Send it to us: free listing, your own store, your rights. <a href="${B}/submit-book/">Submit your book.</a>`)}
 </div></section>
 ${signup}`;
 page('/', `${cfg.name} — Free eBooks and Indie Books`, 'Read free classic eBooks online and discover books by independent authors.', homeBody, 'home',
