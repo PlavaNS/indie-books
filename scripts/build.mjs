@@ -387,7 +387,6 @@ function reader(b, html) {
 // one page per author: the layout of the studio page on I Love Web Games
 const listed = [GMW, ...SPONSORS, ...books];
 const names = [...new Set(listed.map(b => b.author))].sort((a, b) => a.localeCompare(b));
-const catTiles = `<section class="row cat-grid-wrap"><div class="row-h"><h2>Browse by category</h2><a href="${B}/all/">All books ›</a></div><div class="cat-grid">${Object.entries({ classics: 265, mystery: 215, adventure: 130, horror: 0, children: 150, ideas: 25 }).map(([k, h]) => `<a class="cat-tile" href="${B}/c/${k}/" style="--h:${h}"><img class="ct-art" src="${B}/assets/cat/${k}.svg" alt="${k} books" width="200" height="200" loading="lazy" decoding="async"><span class="ct-text"><b>${esc(CATS[k])}</b><small>${books.filter(b => b.cat === k).length} books</small></span></a>`).join('')}</div></section>`;
 {
   const SHOW = 40;
   const items = [...NEWS.map(n => ({ k: 'site', date: n.date, n })), ...NEW_BOOKS.map(b => ({ k: 'book', date: b.added, b }))].sort((a, b) => b.date.localeCompare(a.date));
@@ -408,7 +407,7 @@ ${items.length > SHOW ? '<p class="nw-more-p"><button type="button" class="btn" 
   [].forEach.call(document.querySelectorAll('.nw-filter button'), function(b){ b.addEventListener('click', function(){ f=b.dataset.f; [].forEach.call(document.querySelectorAll('.nw-filter button'), function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); }); show(); }); });
   if(more) more.addEventListener('click', function(){ open=true; show(); });
 })();
-</script></article>${catTiles}`);
+</script></article>`);
 }
 for (const name of names) {
   const list = listed.filter(b => b.author === name), info = ABOUT.authors[name] || { years: '', bio: '' };
@@ -427,7 +426,7 @@ for (const name of names) {
   const badge = `<a href="${cfg.url}${authorPath(name)}" target="_blank" rel="noopener"><img src="${cfg.url}/assets/featured-badge.svg" alt="Featured on ${cfg.name}" width="230" height="56"></a>`;
   const forAuthor = classic ? '' : `<section class="st-for"><h2>For ${esc(name)}</h2><p>This page is yours as much as ours. If you want to point at it from your own site or press kit, here is the badge:</p><p><img src="${B}/assets/featured-badge.svg" alt="Featured on ${esc(cfg.name)}" width="230" height="56"></p><pre class="bdg-code"><code>${esc(badge)}</code></pre><p>Written something new? <a href="${B}/submit-book/">Send it over</a>: listing is free and you keep all rights.</p></section>`;
   page(authorPath(name), `${name}: books | ${cfg.name}`, info.bio || `Books by ${name} on ${cfg.name}.`,
-    `<article class="text wide"><header class="dev-hero"><span class="eyebrow">${classic ? 'Classic author' : 'Indie author'}</span><h1>${esc(name)}</h1><p>${lead}</p><div class="hero-cta">${cta}</div></header><div class="sg-proof">${stats.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>${info.bio ? `<div class="g-note g-dev"><h2>About ${esc(name)}</h2><p>${esc(info.bio)}</p>${info.years ? `<p class="g-note-by">${info.years}</p>` : ''}</div>` : ''}<h2>${n === 1 ? 'The book' : 'The books'}</h2><div class="il-grid au-grid${n === 1 ? ' au-one' : ''}">${tiles}</div>${forAuthor}</article>${catTiles}`, '',
+    `<article class="text wide"><header class="dev-hero"><span class="eyebrow">${classic ? 'Classic author' : 'Indie author'}</span><h1>${esc(name)}</h1><p>${lead}</p><div class="hero-cta">${cta}</div></header><div class="sg-proof">${stats.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>${info.bio ? `<div class="g-note g-dev"><h2>About ${esc(name)}</h2><p>${esc(info.bio)}</p>${info.years ? `<p class="g-note-by">${info.years}</p>` : ''}</div>` : ''}<h2>${n === 1 ? 'The book' : 'The books'}</h2><div class="il-grid au-grid${n === 1 ? ' au-one' : ''}">${tiles}</div>${forAuthor}</article>`, '',
     { img: first.img, jsonld: [{ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name, ...(info.bio ? { description: info.bio } : {}), url: cfg.url + authorPath(name) } }, crumbs([['Home', '/'], ['Authors', '/authors/'], [name, authorPath(name)]])] });
 }
 page('/authors/', `Authors | ${cfg.name}`, 'All authors on I Love All Books, from Jane Austen to new independent writers.',
