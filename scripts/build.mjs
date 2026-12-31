@@ -203,18 +203,13 @@ const sbJson = async (url, opts = {}) => {
   if (!r.ok) throw new Error(`HTTP ${r.status} from ${url}`);
   return r.json();
 };
-// votes and comments come from the counter shared with I Love Web Games; book slugs carry a "book-" prefix.
+// comments come from the counter shared with I Love Web Games; book slugs carry a "book-" prefix.
 // The pages also load them live in the browser, so a failed read at build time is only logged.
-let VOTES = {}, HIDDEN = new Set();
-try { VOTES = Object.fromEntries((await sbJson(`${SB}/rpc/game_votes`, { method: 'POST', body: '{}' })).map(v => [v.slug, { up: +v.up || 0, down: +v.down || 0 }])); }
-catch (e) { console.error('votes unavailable:', e.message); }
+let HIDDEN = new Set();
 try { HIDDEN = new Set(Object.entries(await (await fetch('https://raw.githubusercontent.com/PlavaNS/game-portal/main/data/comments-ok.json', { signal: AbortSignal.timeout(15000) })).json()).filter(([, ok]) => ok === false).map(([id]) => id)); }
 catch (e) { console.error('moderation list unavailable:', e.message); }
 // Trending: classics from Project Gutenberg's "downloaded yesterday" list (read 30.12.2026) that are not in the Top 10
 const TRENDING = pick(['the-wonderful-wizard-of-oz', 'anne-of-green-gables', 'middlemarch', 'jane-eyre', 'walden', 'meditations', 'the-picture-of-dorian-gray', 'the-king-in-yellow', 'crime-and-punishment', 'the-jungle-book']);
-// Top rated: only books that readers have really voted for, best first
-const voteOf = b => VOTES[`book-${b.slug}`.slice(0, 80)] || { up: 0, down: 0 };
-const TOP_RATED = [GMW, ...SPONSORS, ...books].filter(b => voteOf(b).up > voteOf(b).down).sort((a, b) => (voteOf(b).up - voteOf(b).down) - (voteOf(a).up - voteOf(a).down) || a.title.localeCompare(b.title)).slice(0, 12);
 const catRow = (k, v) => { const list = books.filter(b => b.cat === k); return `<section class="row cat-row"><a class="cat-h" href="${B}/c/${k}/"><h2>${esc(v)}</h2><small>${list.length} books ›</small></a><div class="grid">${list.map(card).join('')}</div></section>`; };
 const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}${slide(HOUSE, 'Sponsored', `${B}/books/${HOUSE.slug}/`)}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
 <section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW, HOUSE].map(card).join('')}</div></section>
@@ -225,7 +220,6 @@ ${banner('bn-indie-head', `${B}/indie-spotlight/`, 'Indie Spotlight', 'Books by 
 <section class="row"><div class="grid">${indieAll.map(card).join('')}</div></section>
 ${adSlot('lead')}
 ${row('Trending', '', TRENDING)}
-${TOP_RATED.length ? row('Top rated by readers', '', TOP_RATED) : ''}
 ${banner('bn-cats', `${B}/categories/`, 'Browse by category', 'Free books on every shelf')}
 ${Object.entries(CATS).map(([k, v]) => catRow(k, v)).join('')}
 <section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></div><div class="tenbox-art" aria-hidden="true">${pick(['jane-eyre', 'walden', 'emma']).map(b => `<img src="${b.img}" alt="${esc(b.title)}" loading="lazy" decoding="async">`).join('')}</div></section>
@@ -262,7 +256,7 @@ for (const b of books) if (readable(b.id, b.author)) {
 
 
 function bookPage(b, o) {
-  const path = `/books/${b.slug}/`, vs = `book-${b.slug}`.slice(0, 80), v = VOTES[vs] || { up: 0, down: 0 }, n = v.up + v.down;
+  const path = `/books/${b.slug}/`, vs = `book-${b.slug}`.slice(0, 80);
   const pool = [...books.filter(x => x !== b && x.cat === b.cat), ...books.filter(x => x !== b && x.cat !== b.cat)];
   const more = books.filter(x => x.author === b.author && x !== b);
   const similar = [...more, ...pool.filter(x => x.author !== b.author)].slice(0, 12);
@@ -280,7 +274,6 @@ ${ads ? `${adSlot('rail')}${adSlot('lead')}` : ''}
         <img class="pc-cover" src="${panel || b.hd || b.img}" alt="${esc(b.title)} by ${esc(b.author)}" fetchpriority="high">
         ${o.play}
         <div class="bh-icons pc-acts">
-          <span class="vote" data-vote data-slug="${vs}"><button class="icon up" data-up aria-label="Like" title="Like"><i class="ic ic-h-heart" aria-hidden="true"></i><em>Like</em><b${v.up ? '' : ' hidden'}>${v.up}</b></button></span>
           <button class="icon" data-share aria-label="Share" title="Share"><i class="ic ic-h-share" aria-hidden="true"></i><em>Share</em></button>
           ${o.extra}
           <button class="icon" data-fav aria-label="Bookmark" title="Bookmark"><i class="ic ic-h-mark" aria-hidden="true"></i><em>Bookmark</em></button>
