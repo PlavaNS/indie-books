@@ -85,7 +85,7 @@ function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<script>try{if(localStorage.getItem('theme')!=='dark')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${ANALYTICS}
@@ -372,7 +372,7 @@ function reader(b, html) {
   fs.writeFileSync(`${dir}/index.html`, `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
-<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<script>try{if(localStorage.getItem('theme')!=='dark')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <title>Reading ${esc(b.title)} by ${esc(b.author)} | ${esc(cfg.name)}</title>
 <link rel="canonical" href="${cfg.url}/books/${b.slug}/">
 <link rel="stylesheet" href="${B}/assets/reader.css"></head>
