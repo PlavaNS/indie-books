@@ -10,6 +10,7 @@ const RULES = [
   [/^(.+) Free to read online\.$/, { es: '$1 Lectura gratis en línea.', pt: '$1 Leitura grátis online.', de: '$1 Kostenlos online lesen.', fr: '$1 Lecture gratuite en ligne.', zh: '$1免费在线阅读。' }],
   [/^\/ (\d+) days$/, { es: '/ $1 días', pt: '/ $1 dias', de: '/ $1 Tage', fr: '/ $1 jours', zh: '/ $1 天' }],
   [/^Is (.+) free\?$/, { es: '¿$1 es gratis?', pt: '$1 é grátis?', de: 'Ist $1 kostenlos?', fr: '$1 est-il gratuit ?', zh: '《$1》免费吗？' }],
+  [/^New book: (.+)$/, { es: 'Libro nuevo: $1', pt: 'Livro novo: $1', de: 'Neues Buch: $1', fr: 'Nouveau livre : $1', zh: '新书：$1' }],
   [/^About (.+)$/, { es: 'Sobre $1', pt: 'Sobre $1', de: 'Über $1', fr: 'À propos de $1', zh: '关于《$1》' }],
   [/^Sponsored: (.+)$/, { es: 'Patrocinado: $1', pt: 'Patrocinado: $1', de: 'Anzeige: $1', fr: 'Sponsorisé : $1', zh: '赞助：$1' }],
   [/^by ([A-Z].+)$/, { es: 'de $1', pt: 'de $1', de: 'von $1', fr: 'de $1', zh: '作者：$1' }],

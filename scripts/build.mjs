@@ -161,6 +161,10 @@ const pick = slugs => slugs.map(x => { if (!bySlug[x]) throw new Error('unknown 
 const NEWS = readJson('data/news.json');
 const dayText = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const newsItem = n => `<article class="news-item"><a class="news-thumb nw-ico" href="${B}${n.link}" tabindex="-1" aria-hidden="true"><img src="${B}/favicon.svg" alt="I Love All Books news" width="200" height="150" loading="lazy"></a><div class="news-text"><p class="news-h"><strong>${esc(n.title)}</strong></p><p class="news-date">${dayText(n.date)}</p><p class="news-desc">${esc(n.text)}</p></div><a class="btn ghost news-cta" href="${B}${n.link}">${esc(n.cta)}</a></article>`;
+// News as on I Love Web Games /news/ (Marko 31.12.2026): every book we add is a news item with its cover, plus site news from data/news.json.
+const NEW_BOOKS = books.filter(b => b.added).sort((a, b) => b.added.localeCompare(a.added));
+const bookNews = (b, tag, title, date = dayText(b.added)) => { const d = ABOUT.books[b.id].about, url = `${B}/books/${b.slug}/`;
+  return `<article class="news-item" data-k="book"><a class="news-thumb nw-book" href="${url}" style="--t:url('${b.img}')"><img src="${b.img}" alt="${esc(b.title)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="news-text"><p class="news-h"><i class="news-tag">${tag}</i> <strong>${title}</strong></p><p class="news-date">${date} · ${esc(b.author)}</p><p class="news-desc">${esc(d.length > 180 ? d.slice(0, 177) + '…' : d)}</p></div><a class="btn ghost news-cta" href="${url}">Read now</a></article>`; };
 const banner = (cls, href, title, sub) => `<a class="banner ${cls}" href="${href}"><span class="bn-text"><b>${esc(title)}</b><small>${esc(sub)}</small></span></a>`;
 const grid = list => `<section class="row"><div class="grid">${list.map(card).join('')}</div></section>`;
 const feat = (b, cls, eyebrow, lead, href, cta) => `<article class="feat ${cls} feat-book"><a class="feat-media" href="${href}" style="--t:url('${b.img}')"><img src="${b.img}" alt="${esc(b.title)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="feat-text"><p class="eyebrow">${esc(eyebrow)}</p><h2><a href="${href}">${esc(b.title)}</a></h2><p class="feat-by">by ${esc(b.author)}</p><p class="feat-desc">${esc(lead)}</p><a class="btn" href="${href}">${esc(cta)}</a></div></article>`;
@@ -212,7 +216,7 @@ ${banner('bn-cats', `${B}/categories/`, 'Browse by category', 'Free books on eve
 ${Object.entries(CATS).map(([k, v]) => catRow(k, v)).join('')}
 <section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></div><div class="tenbox-art" aria-hidden="true">${pick(['jane-eyre', 'walden', 'emma']).map(b => `<img src="${b.img}" alt="${esc(b.title)}" loading="lazy" decoding="async">`).join('')}</div></section>
 ${banner('bn-news', `${B}/news/`, 'News & Updates', 'What is new on the site')}
-<section class="row news">${NEWS.slice(0, 4).map(newsItem).join('')}</section>
+<section class="row news">${NEW_BOOKS.slice(0, 5).map(b => bookNews(b, 'NEW', esc(`New book: ${b.title}`), new Date(b.added + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }))).join('')}</section>
 <section class="rnd" id="rnd"><div class="rnd-in"><b>${ic('dice')} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>Hit the button</button></div>${adSlot('box')}</section>
 <div class="duos">${duo('duo-friends', 'Stories for a dark evening', [['Mystery', 'mystery', 'puzzle'], ['Horror', 'horror', 'zombie']])}${duo('duo-kids', 'Books for the whole family', [['Children', 'children', 'kids'], ['Adventure', 'adventure', 'adventure']])}</div>
 <section class="row indie-row"><div class="row-h"><h2>New from indie authors</h2><a class="btn sg-cta" href="${B}/submit-book/">Written a book? Submit it free</a></div><p class="indie-note">Books sent to us by independent authors. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}</div></section>
@@ -370,6 +374,28 @@ function reader(b, html) {
 const listed = [GMW, ...SPONSORS, ...books];
 const names = [...new Set(listed.map(b => b.author))].sort((a, b) => a.localeCompare(b));
 const catTiles = `<section class="row cat-grid-wrap"><div class="row-h"><h2>Browse by category</h2><a href="${B}/all/">All books ›</a></div><div class="cat-grid">${Object.entries({ classics: 265, mystery: 215, adventure: 130, horror: 0, children: 150, ideas: 25 }).map(([k, h]) => `<a class="cat-tile" href="${B}/c/${k}/" style="--h:${h}"><img class="ct-art" src="${B}/assets/cat/${k}.svg" alt="${k} books" width="200" height="200" loading="lazy" decoding="async"><span class="ct-text"><b>${esc(CATS[k])}</b><small>${books.filter(b => b.cat === k).length} books</small></span></a>`).join('')}</div></section>`;
+{
+  const SHOW = 40;
+  const items = [...NEWS.map(n => ({ k: 'site', date: n.date, n })), ...NEW_BOOKS.map(b => ({ k: 'book', date: b.added, b }))].sort((a, b) => b.date.localeCompare(a.date));
+  const html = items.map((x, i) => (x.k === 'book' ? bookNews(x.b, 'NEW BOOK', `<a href="${B}/books/${x.b.slug}/">${esc(x.b.title)}</a>`)
+    : newsItem(x.n).replace('class="news-item"', 'class="news-item nw-site" data-k="site"').replace('<strong>', '<i class="news-tag nw-tag-site">SITE NEWS</i> <strong>').replace('class="news-desc"', 'class="news-desc nw-full"'))
+    .replace('<article ', i >= SHOW ? '<article hidden ' : '<article ')).join('');
+  const chip = (f, label, n) => `<button type="button" class="chip${f === 'all' ? ' on' : ''}" data-f="${f}" aria-pressed="${f === 'all'}">${label}${n ? ` <span>${n}</span>` : ''}</button>`;
+  page('/news/', `News & Updates: new books and site news | ${cfg.name}`, `News from ${cfg.name}: new free books the day we add them and what changed on the site.`, `<article class="text wide"><header class="dev-hero"><span class="eyebrow">News</span><h1>News &amp; Updates</h1><p>New books, the day we add them, and everything new on ${esc(cfg.name)}.</p><div class="hero-cta"><a class="btn" href="${B}/new/">All new books</a><a class="ghost-cta" href="https://x.com/ILoveAllBooks" target="_blank" rel="noopener">Follow us on X</a></div></header><div class="nw-bar"><div class="nw-filter" role="group" aria-label="Show">${chip('all', 'All')}${chip('book', 'New books', NEW_BOOKS.length)}${chip('site', 'Site news', NEWS.length)}</div>
+<p class="nw-follow">Follow along: <a href="https://x.com/ILoveAllBooks" target="_blank" rel="noopener">X @ILoveAllBooks</a> · <a href="https://www.youtube.com/@ILoveAllBooksCom" target="_blank" rel="noopener">YouTube</a></p></div>
+${adSlot('lead')}<section class="nw-list" id="nw-list">${html}</section>
+${items.length > SHOW ? '<p class="nw-more-p"><button type="button" class="btn" id="nw-more">Show older news</button></p>' : ''}
+<div class="dev-end"><p>Written a book? Listing it on ${esc(cfg.name)} is free.</p><a class="btn" href="${B}/submit-book/">Submit your book</a></div>
+<script>
+(function(){
+  var list=document.getElementById('nw-list'), more=document.getElementById('nw-more'), f='all', open=false;
+  var all=[].slice.call(list.querySelectorAll('.news-item'));
+  function show(){ var n=0; all.forEach(function(a){ var ok=f==='all'||a.dataset.k===f; if(ok) n++; a.hidden=!ok||(!open&&n>${SHOW}); }); if(more) more.parentNode.hidden=open||n<=${SHOW}; }
+  [].forEach.call(document.querySelectorAll('.nw-filter button'), function(b){ b.addEventListener('click', function(){ f=b.dataset.f; [].forEach.call(document.querySelectorAll('.nw-filter button'), function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); }); show(); }); });
+  if(more) more.addEventListener('click', function(){ open=true; show(); });
+})();
+</script></article>${catTiles}`);
+}
 for (const name of names) {
   const list = listed.filter(b => b.author === name), info = ABOUT.authors[name] || { years: '', bio: '' };
   const classic = list.every(b => ABOUT.books[b.id]), n = list.length, first = list[0];
@@ -409,7 +435,6 @@ page('/categories/', `Book categories | ${cfg.name}`, 'Browse free books by cate
   `<div class="page"><h1>Categories</h1>${adSlot('lead')}${Object.entries(CATS).map(([k, v]) => row(v, `${B}/c/${k}/`, books.filter(b => b.cat === k).slice(0, 7))).join('')}</div>`, '', { jsonld: crumbs([['Home', '/'], ['Categories', '/categories/']]) });
 page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${[...SPONSORS, GMW, HOUSE].map(bigCard).join('')}${books.filter(b => b.slug !== HOUSE.slug).map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
-page('/news/', `News & Updates | ${cfg.name}`, `What is new on ${cfg.name}.`, `<div class="page"><h1>News &amp; Updates</h1>${adSlot('lead')}<section class="row news">${NEWS.map(newsItem).join('')}</section></div>`);
 
 const GUIDES = readJson('data/guides.json').map(g => ({ ...g, list: g.books === 'short' ? books.filter(b => TEXT[b.id] && TEXT[b.id].words < 50000).sort((a, b) => TEXT[a.id].words - TEXT[b.id].words) : g.books.map(s => pick([s])[0]) }));
 const md = t => esc(t).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, href) => href.startsWith('/') ? `<a href="${B}${href}">${label}</a>` : `<a href="${href}" target="_blank" rel="noopener">${label}</a>`);
