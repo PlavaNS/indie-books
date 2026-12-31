@@ -158,3 +158,5 @@ html body .il-grid.au-grid .il-own .il-body{text-align:center}
 @media(max-width:600px){html body .il-grid.au-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}html body .il-grid.au-grid.au-one{grid-template-columns:minmax(0,240px);justify-content:center}}
 /* book covers in the news keep their shape */
 html body .news-thumb.nw-book img{object-fit:contain}
+/* Narrower computer and tablet screens: a taller frame, so the top of the book is not cut off. */
+@media (min-width:701px) and (max-width:1200px){.book-player .pc-media.wide{aspect-ratio:4/3}}
