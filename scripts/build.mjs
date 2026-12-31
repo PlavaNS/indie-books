@@ -306,7 +306,7 @@ ${ads ? `${adSlot('rail')}<div class="ad ad-top" data-ad="lead" data-dev="d"></d
     ${NOTES[b.slug] ? `<div class="g-note"><h2>From reading it</h2><p>${esc(NOTES[b.slug])}</p><p class="g-note-by">&mdash; ${esc(cfg.name)}</p></div>` : ''}
     <h2>${o.howTitle}</h2><p>${o.how}</p>${o.get || ''}
     <p class="chips">${o.chips}</p>
-    ${ads ? adSlot('native') : ''}
+    
     <h2>Book info</h2>
     <dl class="info">${o.info.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('')}</dl>
     <p class="dev-cta">Written a book? <a href="${B}/submit-book/">Submit it for free</a>: your own store, your rights.</p>
