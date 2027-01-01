@@ -27,3 +27,7 @@ Marko: both sites sell what developers and authors send, paid to our PayPal (con
 Marko: every cover is always seen whole, never cut. Change only what he asked for: the rank numbers of the Top list stay where they are (he did not ask to move them). Cards use object-fit contain; static/assets/app.js fills the rest with a darkened copy. Check this after any layout change, wide and phone.
 
 Cover uploads (1.1.2027): see game-portal CLAUDE.md; both /sell/ pages keep the same field order and take a cover file.
+
+## Seller prices (1.1.2027)
+
+Marko: sellers set price and discount themselves in /seller/ (no requests). seller_items in the database is the source of the price shown and charged: app.js reads public_prices() for price tags and Buy buttons, and the BWA checkout on the escape site reads it too. Never draw a price into a cover. When you list an item, put the same price in data/shop.json and seller_items. A new sell upload mails the dashboard link by itself (database trigger seller_welcome).
