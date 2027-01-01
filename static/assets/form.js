@@ -18,7 +18,7 @@ document.querySelectorAll('form[data-lead]').forEach(f => f.addEventListener('su
   if ((v('sale') || v('sale_until')) && !(Number(v('sale')) >= 1 && Number(v('sale')) < Number(v('price')) && v('sale_until'))) return bad('A discount needs a price lower than your price, and a last day.');
   btn.disabled = true; msg.textContent = tx('Sending…'); msg.className = 'sg-msg';
   let path = '', art = '';
-  const note = () => [path && `file: ${path}`, art && `cover: ${art}`, ...['price', 'sale', 'sale_until', 'paypal', 'title', 'link', 'audio'].map(n => v(n) && `${n}: ${v(n)}`), allowed && (f.dataset.lead === 'seller' ? 'permission: sell the files' : 'permission: free online reading and listening'), v('note') && `note: ${v('note')}`].filter(Boolean).join('\n').slice(0, 2000);
+  const note = () => [path && `file: ${path}`, art && `cover: ${art}`, ...['price', 'sale', 'sale_until', 'paypal', 'title', 'link', 'video', 'audio'].map(n => v(n) && `${n}: ${v(n)}`), allowed && (f.dataset.lead === 'seller' ? 'permission: sell the files' : 'permission: free online reading and listening'), v('note') && `note: ${v('note')}`].filter(Boolean).join('\n').slice(0, 2000);
   try {
     if (file) {
       msg.textContent = tx('Uploading your book…');

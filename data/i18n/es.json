@@ -476,5 +476,6 @@
  "Cover image": "Imagen de portada",
  "JPG, PNG or WebP, 2 MB max.": "JPG, PNG o WebP, máx. 2 MB.",
  "The cover must be JPG, PNG or WebP.": "La portada debe ser JPG, PNG o WebP.",
- "The cover must be under 2 MB.": "La portada debe pesar menos de 2 MB."
+ "The cover must be under 2 MB.": "La portada debe pesar menos de 2 MB.",
+ "Trailer or video link (optional)": "Enlace a un tráiler o vídeo (opcional)"
 }
