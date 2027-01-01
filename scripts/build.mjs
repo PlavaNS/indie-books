@@ -152,8 +152,13 @@ const catSpon = k => { const x = CAT_SPON[k]; return x ? `<aside class="cat-spon
 const mailOrder = subject => `mailto:${cfg.email}?subject=${encodeURIComponent(subject + ' on ' + cfg.name)}`;
 const bizBlock = (o, id, text, subject) => `<section class="dev-hero ft-art-hero" id="${id}"><span class="eyebrow">For businesses</span><h2>${esc(o.name)}</h2><p>${text} <strong>${esc(o.price)}</strong>${o.days ? ` for ${o.days} days` : ''}.</p><ul class="ft-art-list">${o.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="hero-cta"><a class="btn" href="${mailOrder(subject)}">Email us to order</a><span class="ft-art-mail">${esc(cfg.email)}</span></div></section>`;
 const SHARE = `<button class="btn ghost" type="button" data-share>Share</button>`;
+// Marko 1.1.2027: sponsors take turns. Every page load starts the Sponsored places at a random one (the same one in
+// the banner and in the rows below), so each is first equally often. Paid Top spot games stay ahead of the others.
+const ROTATE = `<script>(function(c){var r=window.spR=window.spR||Math.random();['top','on'].forEach(function(k){var a=[].slice.call(c.querySelectorAll('[data-sp="'+k+'"]'));if(a.length<2)return;var m=a.map(function(e){var x=document.createTextNode('');e.replaceWith(x);return x}),n=Math.floor(r*a.length);m.forEach(function(x,i){x.replaceWith(a[(i+n)%a.length])})})})(document.currentScript.previousElementSibling)</script>`;
+// every place labelled Sponsored carries data-sp
+const sp = (html, b) => html.replace(/^<(a|article) /, (m, t) => `<${t} data-sp="${b.package === 'top' ? 'top' : 'on'}" `);
 const card = b => `<a class="bk" href="${B}/books/${b.slug}/" title="${esc(b.title)}"><img src="${b.img}" alt="${esc(b.title)} by ${esc(b.author)}" loading="lazy" decoding="async" width="200" height="300"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></a>`;
-const bigCard = b => card(b).replace('class="bk"', 'class="bk bk-big"').replace('<img', '<em>Sponsored</em><img');
+const bigCard = b => sp(card(b).replace('class="bk"', 'class="bk bk-big"').replace('<img', '<em>Sponsored</em><img'), b);
 const row = (title, href, list) => `<section class="row"><div class="row-h"><h2>${esc(title)}</h2>${href ? `<a href="${href}">See all ›</a>` : ''}</div><div class="grid">${list.map(card).join('')}</div></section>`;
 // art is the wide banner picture; a book that has none shows its cover in the same place
 const art = b => b.art || b.img;
@@ -196,7 +201,7 @@ const TOP10 = pick(['pride-and-prejudice', 'alice-s-adventures-in-wonderland', '
 // Books with a date in data/books.txt (added later) come first, newest first.
 const START = [...new Set([...books.filter(b => b.added).sort((a, b) => b.added.localeCompare(a.added)), ...pick(['the-great-gatsby', 'treasure-island', 'little-women', 'the-secret-garden', 'poirot-investigates', 'the-murder-of-roger-ackroyd', 'whose-body', 'the-secret-adversary', 'the-man-who-was-thursday', 'three-men-in-a-boat'])])].slice(0, 10);
 // Marko 30.12.2026: his own book leads the large banner and sits in the Sponsored row; both open its page here.
-const ownSlide = slide(GMW, 'Sponsored', `${B}/books/${GMW.slug}/`);
+const ownSlide = sp(slide(GMW, 'Sponsored', `${B}/books/${GMW.slug}/`), GMW);
 const SB = 'https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1', SB_KEY = 'sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k';
 const sbJson = async (url, opts = {}) => {
   const r = await fetch(url, { ...opts, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000) });
@@ -213,13 +218,13 @@ catch (e) { console.error('moderation list unavailable:', e.message); }
 // Trending: classics from Project Gutenberg's "downloaded yesterday" list (read 30.12.2026) that are not in the Top 10
 const TRENDING = pick(['the-wonderful-wizard-of-oz', 'anne-of-green-gables', 'middlemarch', 'jane-eyre', 'walden', 'meditations', 'the-picture-of-dorian-gray', 'the-king-in-yellow', 'crime-and-punishment', 'the-jungle-book']);
 const catRow = (k, v) => { const list = books.filter(b => b.cat === k); return `<section class="row cat-row"><a class="cat-h" href="${B}/c/${k}/"><h2>${esc(v)}</h2><small>${list.length} books ›</small></a><div class="grid">${list.map(card).join('')}</div></section>`; };
-const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => slide(b, 'Sponsored', `${B}/books/${b.slug}/`)).join('')}${ownSlide}${slide(HOUSE, 'Sponsored', `${B}/books/${HOUSE.slug}/`)}</div><nav class="pv-dots" aria-label="Slides"></nav></section>
-<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW, HOUSE].map(card).join('')}</div></section>
+const homeBody = `<h1 class="sr-only">${esc(cfg.name)}: free eBooks and indie books</h1><section class="pv-top"><div class="pv-track">${SPONSORS.map(b => sp(slide(b, 'Sponsored', `${B}/books/${b.slug}/`), b)).join('')}${ownSlide}${sp(slide(HOUSE, 'Sponsored', `${B}/books/${HOUSE.slug}/`), HOUSE)}</div><nav class="pv-dots" aria-label="Slides"></nav></section>${ROTATE}
+<section class="row"><div class="row-h"><h2>Sponsored</h2><a href="${B}/featured/">Your book here ›</a></div><div class="grid">${[...SPONSORS, GMW, HOUSE].map(b => sp(card(b), b)).join('')}</div></section>${ROTATE}
 ${row('New', `${B}/new/`, START)}
 <section class="tenbox"><div><h2>Today's 10 books</h2><p>Ten picks, one after another. A new set every day.</p><a class="btn tenbox-start" href="${B}/all/">Start reading</a></div><div class="tenbox-art" aria-hidden="true"></div><script type="application/json" id="tenData">${JSON.stringify(ten).replace(/</g, '\\u003c')}</script></section>
 <div class="top10row ranked">${row('Top 10', `${B}/top-10/`, TOP10).split('</a><a class="bk"').join('</a>\u0000<a class="bk"').split('\u0000').map((h, i) => h.replace(/<\/small><\/a>/, `</small><i class="bignum" aria-hidden="true">${i + 1}</i></a>`)).join('')}</div>
 ${banner('bn-indie-head', `${B}/indie-spotlight/`, 'Indie Spotlight', 'Books by independent authors')}
-<section class="row"><div class="grid">${indieAll.map(card).join('')}</div></section>
+<section class="row"><div class="grid">${indieAll.map(b => sp(card(b), b)).join('')}</div></section>${ROTATE}
 ${adSlot('lead')}
 ${row('Trending', '', TRENDING)}
 ${banner('bn-cats', `${B}/categories/`, 'Browse by category', 'Free books on every shelf')}
@@ -429,7 +434,7 @@ page('/authors/', `Authors | ${cfg.name}`, 'All authors on I Love All Books, fro
   `<article class="text page"><h1>Authors</h1><ul>${names.map(n => `<li>${authorLink(n)}</li>`).join('')}</ul></article>`);
 
 for (const [k, v] of Object.entries(CATS)) { const list = books.filter(b => b.cat === k);
-  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p>${k === 'children' ? '' : adSlot('lead')}<div class="grid">${[...SPONSORS.filter(b => b.cat === k), ...(k === 'ideas' ? [GMW] : []), ...(k === HOUSE.cat ? [HOUSE] : [])].map(bigCard).join('')}${list.filter(b => b.slug !== HOUSE.slug).map(card).join('')}</div></div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
+  page(`/c/${k}/`, `Free ${v} eBooks: read online or download | ${cfg.name}`, `${INTRO[k]} ${list.length} free eBooks to read online or download.`, `<div class="page">${catSpon(k)}<h1>${esc(v)}</h1><p>${INTRO[k]}</p>${k === 'children' ? '' : adSlot('lead')}<div class="grid">${[...SPONSORS.filter(b => b.cat === k), ...(k === 'ideas' ? [GMW] : []), ...(k === HOUSE.cat ? [HOUSE] : [])].map(bigCard).join('')}${list.filter(b => b.slug !== HOUSE.slug).map(card).join('')}</div>${ROTATE}</div>`, '', { jsonld: [itemList(list), crumbs([['Home', '/'], [v, `/c/${k}/`]])] }); }
 
 // the header search reads this list; /all/ shows the same books
 fs.writeFileSync('dist/search.json', JSON.stringify(listed.map(b => [b.slug, b.title, b.img, b.author])));
@@ -444,7 +449,7 @@ const catTile = (k, v) => `<a class="cat-tile" href="${B}/c/${k}/"><img class="c
 page('/categories/', `Book categories | ${cfg.name}`, 'Browse free books by category: classics, mystery, adventure, horror, children, faith and philosophy.',
   `<nav class="crumbs"><a href="${B}/">Home</a> › <span>Categories</span></nav>
 <header class="page-h"><h1>Categories</h1></header>${adSlot('lead')}<section class="row cat-grid-wrap"><div class="cat-grid">${Object.entries(CATS).map(([k, v]) => catTile(k, v)).join('')}</div></section>`, 'cats-page', { jsonld: crumbs([['Home', '/'], ['Categories', '/categories/']]) });
-page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${[...SPONSORS, GMW, HOUSE].map(bigCard).join('')}${books.filter(b => b.slug !== HOUSE.slug).map(card).join('')}</div><p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
+page('/all/', `All books | ${cfg.name}`, `All ${listed.length} books on ${cfg.name}.`, `<div class="page"><h1>All books</h1>${adSlot('lead')}<div class="grid">${[...SPONSORS, GMW, HOUSE].map(bigCard).join('')}${books.filter(b => b.slug !== HOUSE.slug).map(card).join('')}</div>${ROTATE}<p id="none" hidden>No book matches your search. <a href="${B}/submit-book/">Submit a book</a>.</p></div><script>(function(){var q=(new URLSearchParams(location.search).get('q')||'').trim();if(!q)return;document.querySelector('.top .search input').value=q;var w=q.toLowerCase().split(/\\s+/),n=0;document.querySelectorAll('.page .bk').forEach(function(c){var t=c.querySelector('img').alt.toLowerCase(),hit=w.every(function(x){return t.indexOf(x)>-1});c.style.display=hit?'':'none';n+=hit});document.getElementById('none').hidden=n>0})()</script>`);
 
 
 const GUIDES = readJson('data/guides.json').map(g => ({ ...g, list: g.books === 'short' ? books.filter(b => TEXT[b.id] && TEXT[b.id].words < 50000).sort((a, b) => TEXT[a.id].words - TEXT[b.id].words) : g.books.map(s => pick([s])[0]) }));
