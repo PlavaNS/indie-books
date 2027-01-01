@@ -74,10 +74,17 @@ const adSlot = kind => `<div class="ad ad-${kind}" data-ad="${kind}"></div>`;
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...(Array.isArray(o) ? { '@graph': o } : o) }).replace(/</g, '\\u003c')}</script>`;
 
 // every blue hero with room carries fanned covers that pop up on hover (Marko 31.12.2026)
+// the owl mascot at the top of every blue hero, posed for the page (Marko 1.1.2027)
+const OWL_POSE = [['sponsored-article', 'read'], ['category-top', 'chart'], ['game-review', 'search'], ['game-check', 'search'], ['submit', 'submit'], ['sell', 'sell'], ['shop', 'sell'],
+  ['seller', 'dashboard'], ['featured', 'promote'], ['jam', 'trophy'], ['top-', 'trophy'], ['developers', 'idea'], ['publish', 'send'], ['badge', 'badge'], ['about', 'chat'], ['contact', 'send'],
+  ['faq', 'question'], ['custom', 'settings'], ['news', 'chat'], ['guides', 'read'], ['state-of', 'stats'], ['mystery', 'mystery'], ['horror', 'horror'], ['children', 'kids'], ['adventure', 'adventure'], ['author', 'read']];
+const owlImg = (base, key) => `<img class="hx-owl" src="${base}/assets/owl/${(OWL_POSE.find(([k]) => key.includes(k)) || [0, 'play'])[1]}.webp" alt="" width="360" height="360">`;
 const heroFans = (body, key) => {
   let n = [...key].reduce((a, c) => a + c.charCodeAt(0), 0);
   return body.replace(/<(header|section) class="(dev-hero[^"]*)"([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, cls, attrs, inner) => {
-    if (inner.includes('hx-fan') || cls.includes('home-hero')) return m;
+    if (cls.includes('home-hero') || inner.includes('hx-owl')) return m;
+    inner = owlImg(B, (attrs.match(/id="([^"]+)"/) || [])[1] || key) + inner;
+    if (inner.includes('hx-fan')) return `<${tag} class="${cls}"${attrs}>${inner}</${tag}>`;
     const pool = books.filter(b => b.img && b.slug !== GMW.slug);
     const pick = [0, 1, 2, 3].map(i => pool[(n + i * 7) % pool.length]); n += 29;
     const fan = [...pick.slice(0, 2), GMW, ...pick.slice(2)].map(b => `<img src="${b.img}" alt="" loading="lazy" decoding="async">`).join('');
@@ -652,7 +659,7 @@ page('/sell/', `Sell your book | ${cfg.name}`, 'Sell your ebook here: upload it,
 <p class="muted">Questions: ${mail}</p></aside></div></article>`);
 textPage('/refund-policy/', 'Refund Policy', 'Refunds for paid places and books.', `<p class="muted">Last updated: 30 December 2026</p>
 <p>If we cannot run your paid place, you get a full refund. You can also ask for a refund within 14 days of purchase. Write to ${mail} with the email address you paid with, or reply to your PayPal receipt. Refunds go back to the original payment method through PayPal.</p>`);
-page('/404.html', `Page not found | ${cfg.name}`, 'Page not found.', `<div class="page"><h1>Page not found</h1><p><a href="${B}/">Back to the home page</a></p></div>`);
+page('/404.html', `Page not found | ${cfg.name}`, 'Page not found.', `<div class="page" style="text-align:center"><img class="owl-404" src="${B}/assets/owl/question.webp" alt="" width="360" height="360"><h1>Page not found</h1><p><a href="${B}/">Back to the home page</a></p></div>`);
 
 // /ask/ is a preview the owner is still judging: not in the menu, not in the sitemap, not indexed
 const askData = books.map(b => ({ s: b.slug, t: b.title, a: b.author, c: b.cat, d: ABOUT.books[b.id].about, w: TEXT[b.id]?.words }));
