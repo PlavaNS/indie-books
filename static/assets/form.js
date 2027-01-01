@@ -12,9 +12,10 @@ document.querySelectorAll('form[data-lead]').forEach(f => f.addEventListener('su
   if (f.elements.file && !file && !v('link')) return bad('Please add a link to your book or upload the file.');
   if (file && !['epub', 'pdf'].includes(ext)) return bad('Please choose an EPUB or PDF file.');
   if (file && file.size > 52428800) return bad('The file must be under 50 MB.');
+  if ((v('sale') || v('sale_until')) && !(Number(v('sale')) >= 1 && Number(v('sale')) < Number(v('price')) && v('sale_until'))) return bad('A discount needs a price lower than your price, and a last day.');
   btn.disabled = true; msg.textContent = tx('Sending…'); msg.className = 'sg-msg';
   let path = '';
-  const note = () => [path && `file: ${path}`, ...['price', 'paypal', 'title', 'link', 'audio'].map(n => v(n) && `${n}: ${v(n)}`), allowed && (f.dataset.lead === 'seller' ? 'permission: sell the files' : 'permission: free online reading and listening'), v('note') && `note: ${v('note')}`].filter(Boolean).join('\n').slice(0, 2000);
+  const note = () => [path && `file: ${path}`, ...['price', 'sale', 'sale_until', 'paypal', 'title', 'link', 'audio'].map(n => v(n) && `${n}: ${v(n)}`), allowed && (f.dataset.lead === 'seller' ? 'permission: sell the files' : 'permission: free online reading and listening'), v('note') && `note: ${v('note')}`].filter(Boolean).join('\n').slice(0, 2000);
   try {
     if (file) {
       msg.textContent = tx('Uploading your book…');

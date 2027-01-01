@@ -2207,3 +2207,6 @@ html body .cat-grid .ct-text small{font-size:11px;color:#8b97a8!important;opacit
 html[data-theme=light] body .cat-grid .ct-text b{color:#16212e!important}
 html[data-theme=light] body .cat-grid .ct-text small{color:#667488!important}
 @media (max-width:560px){html body .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+
+/* discount (Marko 1.1.2027) */
+.bk{position:relative}.bk .bk-price{position:absolute;top:8px;right:8px;z-index:1;background:#1a98ff;color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 9px;border-radius:999px}.bk-price s,.pc-buy s{opacity:.65;margin-right:3px}.sg-form input[type=date]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line,#ccd);border-radius:10px;background:transparent;color:inherit}
