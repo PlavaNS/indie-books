@@ -412,3 +412,6 @@ if (run10 && run10.day === day10) {
   document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fill(e.target); }, true);
   document.querySelectorAll('img').forEach(i => { if (i.complete) fill(i); });
 }
+
+// a whole cover in a card of another shape sits on a copy of itself (Marko 1.1.2027)
+document.querySelectorAll('.hx-fan:not(.ours) img, .tenbox-art img').forEach(i => { i.style.backgroundImage = `url("${i.src}")`; });
