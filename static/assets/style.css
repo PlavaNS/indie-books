@@ -2209,7 +2209,7 @@ html[data-theme=light] body .cat-grid .ct-text small{color:#667488!important}
 @media (max-width:560px){html body .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
 
 /* discount (Marko 1.1.2027) */
-.bk{position:relative}.bk .bk-price{position:absolute;top:8px;right:8px;z-index:1;background:#1a98ff;color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:2px 9px;border-radius:999px}.bk-price s,.pc-buy s{opacity:.65;margin-right:3px}.sg-form input[type=date]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line,#ccd);border-radius:10px;background:transparent;color:inherit}
+.bk{position:relative}.bk .bk-price{position:absolute;top:8px;right:8px;z-index:1;background:#0f2a1c;color:#3dff8a;border:1px solid #3dff8a66;font-style:normal;font-weight:800;font-size:12px;padding:2px 9px;border-radius:999px}.bk-price s,.pc-buy s{opacity:.65;margin-right:3px}.sg-form input[type=date]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line,#ccd);border-radius:10px;background:transparent;color:inherit}
 
 /* seller dashboard */
 .sl-login{min-height:44px;margin:14px 0}.sl-scroll{overflow-x:auto}.sl-dash table{width:100%;border-collapse:collapse;font-size:14px}.sl-dash th,.sl-dash td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(128,128,128,.25)}.sl-link{background:none;border:0;padding:0;color:#1a98ff;cursor:pointer;font:inherit;text-decoration:underline}
