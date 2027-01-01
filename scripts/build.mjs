@@ -18,7 +18,8 @@ const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', tit
   lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
   amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
-const LOGO = `<svg aria-hidden="true" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#1a98ff"/><path d="M122 92L164 122Q200 108 236 122L278 92Q290 150 282 200Q276 272 200 276Q124 272 118 200Q110 150 122 92Z" fill="#fff"/><path d="M200 222C152 196 134 172 140 150C148 126 188 128 200 150C212 128 252 126 260 150C266 172 248 196 200 222Z" fill="#1a98ff"/><circle cx="171" cy="164" r="17" fill="#fff"/><circle cx="229" cy="164" r="17" fill="#fff"/><circle cx="174" cy="166" r="9" fill="#1a98ff"/><circle cx="226" cy="166" r="9" fill="#1a98ff"/><path d="M190 188h20l-10 17z" fill="#fff"/><path d="M98 282Q155 268 200 296Q245 268 302 282V312Q245 298 200 326Q155 298 98 312Z" fill="#fff"/></svg>`;
+// the mascot logo lives in static/favicon.svg, as on I Love Web Games
+const LOGO = fs.readFileSync('static/favicon.svg', 'utf8').trim().replace('<svg ', '<svg aria-hidden="true" ');
 const ic = n => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
 // Games/books for sale (Marko 1.1.2027): price per slug in data/shop.json. The buyer pays our PayPal,
 // we email the download within 24 hours, the maker gets 80% of what is left after PayPal's fee.
@@ -100,7 +101,7 @@ const heroFans = (body, key) => {
     return `<${tag} class="${cls}"${attrs}>${inner}<div class="hx-fan" aria-hidden="true">${fan}</div></${tag}>`;
   });
 };
-function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v3.jpg`, jsonld } = {}) {
+function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v4.jpg`, jsonld } = {}) {
   body = heroFans(body, path);
   const lead = adSlot('lead');   // the leaderboard always opens the page (Marko 31.12.2026)
   if (body.includes(lead)) body = lead + body.replace(lead, '');
