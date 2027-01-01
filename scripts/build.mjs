@@ -591,7 +591,10 @@ const mail = `<a href="mailto:${cfg.email}">${cfg.email}</a>`;
 const textPage = (path, title, desc, html) => page(path, `${title} | ${cfg.name}`, desc, `<article class="text page"><h1>${title}</h1>${html}</article>`);
 textPage('/about/', 'About', `About ${cfg.name}.`, `<p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by Door 404 from Novi Sad, Serbia.</p>
 <h2>Readers</h2><p>The classics are free. You read them online or download them as EPUB or Kindle files from Project Gutenberg. No account is needed.</p>
-<h2>Authors</h2><p><a href="${B}/submit-book/">Submitting your book</a> is free. We check every book before it goes on the site. You keep all rights, and your buy buttons lead to your own store.</p>`);
+<h2>Authors</h2><p><a href="${B}/submit-book/">Submitting your book</a> is free. We check every book before it goes on the site. You keep all rights, and your buy buttons lead to your own store.</p>
+<h2>Our team</h2>
+<div class="ab-who"><div class="ab-badge" aria-hidden="true">MP</div><div class="ab-who-t"><p class="ab-name">Marko Plavšić <span>Founder, Door 404 · Novi Sad, Serbia</span></p></div></div>
+<div class="ab-who"><div class="ab-badge" aria-hidden="true">I</div><div class="ab-who-t"><p class="ab-name">Ivana <span>Games and books reviewer</span></p><p>Ivana reviews the books sent to us here and the games on <a href="https://ilovewebgames.com/" rel="noopener" target="_blank">I Love Web Games</a>.</p></div></div>`);
 const FAQ = [
   ['Are the books really free?', `Yes. The classics on ${cfg.name} are free to read and download, with no account and no payment.`],
   ['Is it legal to download them?', 'The classics are public domain in the United States and come from Project Gutenberg. Copyright rules differ between countries, so check the law where you live.'],
