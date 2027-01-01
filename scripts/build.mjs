@@ -125,6 +125,10 @@ ${ANALYTICS}
 <meta property="og:image" content="${cfg.url}${img}">
 <meta property="og:image:alt" content="${esc(title)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@ILoveAllBooks_">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${cfg.url}${img}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <link rel="canonical" href="${cfg.url}${path}">
@@ -260,7 +264,7 @@ ${banner('bn-news', `${B}/news/`, 'News & Updates', 'What is new on the site')}
 <section class="row news">${NEW_BOOKS.slice(0, 5).map(b => bookNews(b, 'NEW', esc(`New book: ${b.title}`), new Date(b.added + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }))).join('')}</section>
 <section class="rnd" id="rnd"><div class="rnd-in"><b>${ic('dice')} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>Hit the button</button></div>${adSlot('box')}</section>
 <div class="duos">${duo('duo-friends', 'Stories for a dark evening', [['Mystery', 'mystery', 'puzzle'], ['Horror', 'horror', 'zombie']])}${duo('duo-kids', 'Books for the whole family', [['Children', 'children', 'kids'], ['Adventure', 'adventure', 'adventure']])}</div>
-<section class="row indie-row"><div class="row-h"><h2>New from indie authors</h2><a class="btn sg-cta" href="${B}/submit-book/">Written a book? Submit it free</a></div><p class="indie-note">Books sent to us by independent authors. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}</div></section>
+<section class="row indie-row"><div class="row-h"><h2>New from indie authors</h2><a class="btn sg-cta" href="${B}/submit-book/">Written a book? Submit it free</a></div><p class="indie-note">Books sent to us by independent authors. Every one is checked by our team. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p><div class="grid">${indieAll.map(card).join('')}</div></section>
 <section class="row tagbox"><div class="tagbox-in"><b class="tagbox-h">Top authors</b>${authorCount.slice(0, 24).map(([a]) => `<a class="tag" href="${B}${authorPath(a)}">${esc(a)}</a>`).join('')}<a class="tag tag-all" href="${B}/authors/">All authors</a></div></section>
 <section class="seo-text about-site"><div class="as-head">${LOGO}<div><h2>Read free books on ${esc(cfg.name)}</h2><p class="as-sub">Classics you can open in one click. No downloads needed, no sign-up.</p></div></div><div class="as-cols">
 ${asCol('page', `${books.length} free classics`, `Novels, detective stories, adventures, horror, children's books and works on faith and philosophy. Open one and read, on a computer, tablet or phone. <a href="${B}/all/">See all books.</a>`)}
@@ -450,7 +454,7 @@ for (const name of names) {
   const siteHost = site.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
   const cta = classic ? `<a class="btn" href="${B}/books/${first.slug}/">Read now</a><a class="ghost-cta" href="${B}/authors/">All authors</a>`
     : `${site ? `<a class="btn" href="${esc(site)}" rel="noopener" target="_blank">Visit ${esc(siteHost)}</a>` : ''}<a class="ghost-cta" href="${B}/indie-spotlight/">All indie books</a>`;
-  const lead = `${n === 1 ? 'One book' : n + ' books'} by ${esc(name)}${classic ? ', free to read online.' : ', listed here and checked by a real person.'}`;
+  const lead = `${n === 1 ? 'One book' : n + ' books'} by ${esc(name)}${classic ? ', free to read online.' : ', listed here and checked by our team.'}`;
   const badge = `<a href="${cfg.url}${authorPath(name)}" target="_blank" rel="noopener"><img src="${cfg.url}/assets/featured-badge.svg" alt="Featured on ${cfg.name}" width="230" height="56"></a>`;
   const forAuthor = classic ? '' : `<section class="st-for"><h2>For ${esc(name)}</h2><p>This page is yours as much as ours. If you want to point at it from your own site or press kit, here is the badge:</p><p><img src="${B}/assets/featured-badge.svg" alt="Featured on ${esc(cfg.name)}" width="230" height="56"></p><pre class="bdg-code"><code>${esc(badge)}</code></pre><p>Written something new? <a href="${B}/submit-book/">Send it over</a>: listing is free and you keep all rights.</p></section>`;
   page(authorPath(name), `${name}: books | ${cfg.name}`, info.bio || `Books by ${name} on ${cfg.name}.`,
@@ -470,8 +474,8 @@ page('/top-10/', `Top 10 free classic books | ${cfg.name}`, 'The ten most downlo
   `<div class="page"><h1>Top 10</h1><p>The classics in our library that readers downloaded most on <a href="https://www.gutenberg.org/browse/scores/top" rel="noopener" target="_blank">Project Gutenberg</a> in the 30 days before 30 December 2026.</p>${adSlot('lead')}<ol class="grid top10">${TOP10.map(b => `<li>${card(b)}</li>`).join('')}</ol></div>`, '', { jsonld: [itemList(TOP10), crumbs([['Home', '/'], ['Top 10', '/top-10/']])] });
 page('/new/', `New books | ${cfg.name}`, 'The newest books and features on I Love All Books.',
   `<div class="page"><h1>New</h1>${adSlot('lead')}<div class="grid">${START.map(card).join('')}</div>${indieAll.length ? `<h2>New from indie authors</h2><div class="grid">${indieAll.map(card).join('')}</div>` : ''}<h2>New on the site</h2><section class="row news">${NEWS.slice(0, 8).map(newsItem).join('')}</section><p><a href="${B}/news/">All news ›</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['New', '/new/']]) });
-page('/indie-spotlight/', `Indie Spotlight: books by independent authors | ${cfg.name}`, 'Books by independent authors, checked by a real person before they are listed.',
-  `<div class="page"><h1>Indie Spotlight</h1><p>Books sent to us by independent authors. Every one is checked by a real person. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p>${indieAll.length ? `<div class="grid">${indieAll.map(card).join('')}</div>` : `<p><b>No indie books listed yet. Yours can be the first.</b></p>`}<p><a class="btn" href="${B}/submit-book/">Submit your book free</a> <a class="btn ghost" href="${B}/featured/">Promote your book</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['Indie Spotlight', '/indie-spotlight/']]) });
+page('/indie-spotlight/', `Indie Spotlight: books by independent authors | ${cfg.name}`, 'Books by independent authors, checked by our team before they are listed.',
+  `<div class="page"><h1>Indie Spotlight</h1><p>Books sent to us by independent authors. Every one is checked by our team. <a href="${B}/guides/how-indie-authors-get-listed/">How listing works ›</a></p>${indieAll.length ? `<div class="grid">${indieAll.map(card).join('')}</div>` : `<p><b>No indie books listed yet. Yours can be the first.</b></p>`}<p><a class="btn" href="${B}/submit-book/">Submit your book free</a> <a class="btn ghost" href="${B}/featured/">Promote your book</a></p></div>`, '', { jsonld: crumbs([['Home', '/'], ['Indie Spotlight', '/indie-spotlight/']]) });
 const catTile = (k, v) => `<a class="cat-tile" href="${B}/c/${k}/"><img class="ct-art" src="${B}/assets/cat/${k}.svg?v=${V}" alt="" width="38" height="38" decoding="async"><span class="ct-text"><b>${esc(v)}</b><small>${books.filter(b => b.cat === k).length} books</small></span></a>`;
 page('/categories/', `Book categories | ${cfg.name}`, 'Browse free books by category: classics, mystery, adventure, horror, children, faith and philosophy.',
   `<nav class="crumbs"><a href="${B}/">Home</a> › <span>Categories</span></nav>
