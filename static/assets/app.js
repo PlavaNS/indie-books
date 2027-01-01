@@ -65,6 +65,34 @@
     document.addEventListener('click', e => { if (!form.contains(e.target)) close(); });
   }
 
+  // sound button on a playing trailer (Marko 1.1.2027): videos start muted, one sound at a time
+  let loud = null;
+  const soundButton = (host, set) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'snd'; b.hidden = true;
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="x" d="M17 9l5 6M22 9l-5 6"/><path class="w" d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg>';
+    const paint = on => { b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Mute' : 'Unmute'); };
+    const api = {
+      mute() { set(false); paint(false); if (loud === api) loud = null; },
+      show(visible) {
+        b.hidden = !visible;
+        if (!visible) return api.mute();
+        // bottom right corner of the picture, wherever the layout puts it (phone rows have it on the left)
+        const m = host.querySelector('.pv-media, .trio-media') || host;
+        const box = m === host ? { l: 0, t: 0 } : { l: m.offsetLeft, t: m.offsetTop };
+        b.style.left = (box.l + m.offsetWidth - b.offsetWidth - 8) + 'px';
+        b.style.top = (box.t + m.offsetHeight - b.offsetHeight - 8) + 'px';
+      }
+    };
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (loud === api) return api.mute(); if (loud) loud.mute(); set(true); paint(true); loud = api; });
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    paint(false); host.appendChild(b); return api;
+  };
+  const videoSound = (v, host) => {
+    const s = soundButton(host, on => { v.muted = !on; });
+    v.addEventListener('playing', () => s.show(true));
+    v.addEventListener('pause', () => s.show(false));
+  };
+
   // Home top row, Prime Video layout: large cards, dots page through them (Marko 29.12.2026).
   const track = $('.pv-track');
   if (track) {
@@ -84,19 +112,21 @@
       f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.title = '';
       f.setAttribute('aria-hidden', 'true'); f.referrerPolicy = 'strict-origin-when-cross-origin';
       const say = (func, args) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
+      const sound = soundButton(box.parentElement, on => say(on ? 'unMute' : 'mute', []));
+      box.sound = sound;
       f.addEventListener('load', () => {
-        setTimeout(() => f.classList.add('on'), 2500);
+        setTimeout(() => { f.classList.add('on'); sound.show(true); }, 2500);
         setInterval(() => { say('seekTo', [from, true]); say('playVideo', []); }, (to - from) * 1000);
       });
       box.appendChild(f);
     };
     const seen = new IntersectionObserver(es => es.forEach(e => {
       const v = $('video', e.target);
-      if (!e.isIntersecting) { if (v) v.pause(); return; }
+      if (!e.isIntersecting) { if (v) v.pause(); if (e.target.sound) e.target.sound.mute(); return; }
       if (v && !calm) v.play().catch(() => {});
       if (e.target.dataset.yt) youtube(e.target);
     }), { threshold: .6 });
-    $$('.pv-media', track).forEach(m => seen.observe(m));
+    $$('.pv-media', track).forEach(m => { const v = $('video', m); if (v) videoSound(v, m.parentElement); seen.observe(m); });
     const mark = () => [...dots.children].forEach((d, n) => d.classList.toggle('on', n === page()));
     const build = () => {
       dots.textContent = '';
@@ -116,7 +146,7 @@
     let over = false;
     track.addEventListener('mouseenter', () => { over = true; });
     track.addEventListener('mouseleave', () => { over = false; });
-    if (!calm) setInterval(() => { if (!over && cards().length > 1 && document.visibilityState === 'visible' && scrollY < 200) go(page() + 1); }, 3000);
+    if (!calm) setInterval(() => { if (!over && !loud && cards().length > 1 && document.visibilityState === 'visible' && scrollY < 200) go(page() + 1); }, 3000);
   }
 
 })();
