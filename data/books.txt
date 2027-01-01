@@ -86,3 +86,6 @@ ideas|1998|Thus Spake Zarathustra|Friedrich Nietzsche|2026-12-31
 classics|1727|The Odyssey|Homer|2026-12-31
 adventure|1257|The Three Musketeers|Alexandre Dumas|2026-12-31
 horror|5230|The Invisible Man|H. G. Wells|2026-12-31
+classics|219|Heart of Darkness|Joseph Conrad|2027-01-01
+children|146|A Little Princess|Frances Hodgson Burnett|2027-01-01
+adventure|139|The Lost World|Arthur Conan Doyle|2027-01-01

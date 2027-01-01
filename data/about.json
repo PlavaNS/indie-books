@@ -351,6 +351,18 @@
   "5230": {
    "year": 1897,
    "about": "A scientist makes himself invisible and cannot turn back. His isolation turns into theft, violence and a plan to rule by fear."
+  },
+  "139": {
+   "year": 1912,
+   "about": "Professor Challenger leads an expedition to a remote South American plateau where dinosaurs still live. A reporter tells the story of the journey and the escape."
+  },
+  "146": {
+   "year": 1905,
+   "about": "Sara Crewe loses her father and her fortune and is made a servant at her boarding school. She holds on to her kindness and imagination until her luck turns."
+  },
+  "219": {
+   "year": 1899,
+   "about": "Marlow steams up an African river to find Kurtz, an ivory trader who has gone beyond all limits. A short, dark novel about empire and what it does to people."
   }
  },
  "authors": {
@@ -597,6 +609,10 @@
   "Homer": {
    "years": "c. 8th century BC",
    "bio": "The name handed down as the poet of the Iliad and the Odyssey, the oldest great epics of Greek literature."
+  },
+  "Joseph Conrad": {
+   "years": "1857–1924",
+   "bio": "Polish-born writer who spent years at sea before writing his novels in English."
   }
  }
 }
