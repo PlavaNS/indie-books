@@ -13,3 +13,7 @@ The submit forms upload to the private bucket `submissions` (Supabase of the Lov
 # Languages (30.12.2026)
 
 es, pt, de, fr, zh are built by scripts/i18n.mjs from data/i18n/<code>.json, keyed by the exact English text. When you add a book or change visible text on the home, list, book, featured or submit pages, add the five translations in the same session, or that text shows in English. Translate yourself; no paid translation API.
+
+# Sponsors take turns (1.1.2027)
+
+Marko: every page load starts the Sponsored places at a random one, so each sponsor is first equally often (banner, rows, tiles, Today's 10). Paid Top spot stays ahead of the other packages. Mark every new sponsored place with data-sp and follow it with ROTATE (scripts/build.mjs). On I Love All Books his own book takes turns too.
