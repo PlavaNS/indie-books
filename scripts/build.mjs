@@ -29,7 +29,7 @@ const deal = slug => { const it = SHOP.items[slug], s = it.sale; if (s && !(s.pr
 const priceHtml = slug => { const d = deal(slug); return `${d.was ? `<s>$${d.was.toFixed(2)}</s> ` : ''}$${d.now.toFixed(2)}`; };
 const saleUntil = slug => { const d = deal(slug); return d.until ? `Discount until ${new Date(d.until + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. ` : ''; };
 const buyLink = (slug, title) => `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=contact%40ilovewebgames.com&item_name=${encodeURIComponent(`${title} [${slug}]`)}&amount=${deal(slug).now.toFixed(2)}&currency_code=USD&no_shipping=1`;
-const NAV = [['/', 'Home'], ['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote'], ...(Object.keys(SHOP.items).length ? [['/shop/', 'Shop']] : []), ['/sell/', 'Sell your book']];
+const NAV = [['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote'], ...(Object.keys(SHOP.items).length ? [['/shop/', 'Shop']] : []), ['/sell/', 'Sell your book']];
 const urls = [];
 const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date());
 const ABOUT = JSON.parse(fs.readFileSync('data/about.json', 'utf8'));
@@ -141,14 +141,13 @@ ${ANALYTICS}
   <nav class="top-nav" aria-label="Menu">${links}</nav>
   <form class="search" action="${B}/all/" role="search"><input type="search" name="q" placeholder="Search" aria-label="Search books" autocomplete="off"></form>
   <div class="top-r"><button class="theme-btn" type="button" data-theme-toggle aria-label="Switch light / dark mode"><span class="t-dark">&#9790;</span><span class="t-light">&#9728;&#65038;</span></button>
-  ${cfg.googleClientId ? `<a class="login-link" href="${B}/seller/">Log in</a>` : ''}
   <a class="sg-btn" title="Submit your book" href="${B}/submit-book/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Submit</span></a>
   <button class="burger" type="button" data-menu aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </header>
 <div class="drawer-bg" data-menu-close hidden></div>
 <aside class="drawer" aria-label="Menu" hidden>
   <div class="drawer-top"><b>Menu</b><button class="icon" type="button" data-menu-close aria-label="Close">&#10005;</button></div>
-  <nav class="drawer-nav">${links}${cfg.googleClientId ? `<a href="${B}/seller/">Log in</a>` : ''}<a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/news/">News &amp; Updates</a><a href="${B}/guides/">Guides</a><a href="${B}/faq/">FAQ</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a></nav>
+  <nav class="drawer-nav">${links}<a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/news/">News &amp; Updates</a><a href="${B}/guides/">Guides</a><a href="${B}/faq/">FAQ</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a></nav>
 </aside>
 <div class="wrap"><main id="main">${body}</main></div>
 ${Object.keys(SHOP.items).length ? '<i hidden data-prices="https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1/rpc/public_prices" data-key="sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k"></i>' : ''}
@@ -544,7 +543,8 @@ const buy = `<div class="ft-buy" id="ft-buy">
   });
 })();
 </script>`;
-const tile = (ico, title, text) => `<div class="dev-tile" data-ico="${ico}"><b>${title}</b><span>${text}</span></div>`;
+const OWLS = { '\u{1F3E0}': 'badge', '\u{1F5BC}': 'approved', '\u{1F3AC}': 'play', '\u{1F4E2}': 'promote', '\u{23F1}': 'send', '\u{1F4CA}': 'chart', '\u{1F381}': 'trophy' };
+const tile = (ico, title, text, owl) => `<div class="dev-tile" data-ico="${ico}"${owl ? ` data-owl="${OWLS[ico]}"` : ''}><b>${title}</b><span>${text}</span></div>`;
 const askQ = [
   ['Do I need a PayPal account?', 'No. The PayPal page also takes a debit or credit card without an account.'],
   ['How do you know which book I paid for?', `Reply to the PayPal receipt or email ${cfg.email} with the title.`],
@@ -602,7 +602,7 @@ ${buy}
   ['', 'Your own book page with buy links', `<div class="ms-page">${ftCover}<div><b class="ft-ex">${esc(GMW.title)}</b><small class="ms-by">by ${esc(GMW.author)}</small><span>Buy on your store</span><span>Your website</span></div></div>`]
 ].map(([only, t, m]) => `<figure${only ? ` data-for="${only}"` : ''}><div class="ms"><div class="ms-bar"></div>${m}</div><figcaption>${t}</figcaption></figure>`).join('')}</div>
 <h2>What every package includes</h2>
-<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner and the Sponsored row, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.')}${tile('\u{1F3AC}', 'A YouTube Short of your book', 'Two with Month, on @ILoveAllBooksCom. Made from your cover and a passage of your book, or cut from your trailer if you send one.')}${tile('\u{1F4E2}', 'Posts on X', 'We post about your book on @ILoveAllBooks_ and tag you if you are on X: 3 posts with Featured, 4 with Boost (one shares your Short), 1 to 2 a week with Month.')}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick, and we email you when it is live.')}${tile('\u{1F4CA}', 'Real numbers', 'Boost and Month come with a report: views of your Short, clicks from the search ad and visits to your book page. No estimates.')}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.')}</div>
+<div class="dev-hub sg-get">${tile('\u{1F3E0}', 'The top of our home page', `7 days, or 30 with Month, in the banner and the Sponsored row, labelled Sponsored. At most ${FEAT.maxActive} paid books share it.`, true)}${tile('\u{1F5BC}', 'Your book, front and center', 'Cover, title and your buy links that lead to your own store.', true)}${tile('\u{1F3AC}', 'A YouTube Short of your book', 'Two with Month, on @ILoveAllBooksCom. Made from your cover and a passage of your book, or cut from your trailer if you send one.', true)}${tile('\u{1F4E2}', 'Posts on X', 'We post about your book on @ILoveAllBooks_ and tag you if you are on X: 3 posts with Featured, 4 with Boost (one shares your Short), 1 to 2 a week with Month.', true)}${tile('\u{23F1}', 'Live within 24 hours', 'Or on the date you pick, and we email you when it is live.', true)}${tile('\u{1F4CA}', 'Real numbers', 'Boost and Month come with a report: views of your Short, clicks from the search ad and visits to your book page. No estimates.', true)}${tile('\u{1F381}', 'The free listing stays free', 'Your author page and listing stay, paid or not.', true)}</div>
 <h2>Who can buy</h2>
 <ul class="dev-nots dev-yes"><li>Authors of books already listed on ${esc(cfg.name)}</li><li>Listing is free and checked first</li><li>Not listed yet? <a href="${B}/submit-book/">Submit your book</a></li></ul>
 <h2>What money does not buy</h2>
