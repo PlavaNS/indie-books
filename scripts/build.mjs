@@ -85,6 +85,15 @@ const heroFans = (body, key) => {
     if (cls.includes('home-hero') || inner.includes('hx-owl')) return m;
     inner = owlImg(B, (attrs.match(/id="([^"]+)"/) || [])[1] || key) + inner;
     if (inner.includes('hx-fan')) return `<${tag} class="${cls}"${attrs}>${inner}</${tag}>`;
+    // paid books (and our own, which takes turns too) take the fan (Marko 1.1.2027)
+    const paid = SPONSORS.filter(b => b.img).slice(0, 4);
+    if (paid.length) {
+      const list = [...paid, ...(paid.some(b => b.slug === GMW.slug) ? [] : [GMW])];
+      const slots = [2, 1, 3, 0, 4].slice(0, list.length), order = [];
+      list.forEach((b, i) => { order[slots[i]] = b; });
+      const imgs = order.filter(Boolean).map(b => `<img data-sp="${b.package === 'top' ? 'top' : 'on'}" data-href="${B}/books/${b.slug}/" src="${b.img}" alt="${esc(b.title)}" title="${esc(b.title)}" loading="lazy" decoding="async">`).join('');
+      return `<${tag} class="${cls}"${attrs}>${inner}<div class="hx-fan paid">${imgs}<small class="hx-spon">Sponsored</small></div>${ROTATE}</${tag}>`;
+    }
     const pool = books.filter(b => b.img && b.slug !== GMW.slug);
     const pick = [0, 1, 2, 3].map(i => pool[(n + i * 7) % pool.length]); n += 29;
     const fan = [...pick.slice(0, 2), GMW, ...pick.slice(2)].map(b => `<img src="${b.img}" alt="" loading="lazy" decoding="async">`).join('');
@@ -132,13 +141,14 @@ ${ANALYTICS}
   <nav class="top-nav" aria-label="Menu">${links}</nav>
   <form class="search" action="${B}/all/" role="search"><input type="search" name="q" placeholder="Search" aria-label="Search books" autocomplete="off"></form>
   <div class="top-r"><button class="theme-btn" type="button" data-theme-toggle aria-label="Switch light / dark mode"><span class="t-dark">&#9790;</span><span class="t-light">&#9728;&#65038;</span></button>
+  ${cfg.googleClientId ? `<a class="login-link" href="${B}/seller/">Log in</a>` : ''}
   <a class="sg-btn" title="Submit your book" href="${B}/submit-book/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Submit</span></a>
   <button class="burger" type="button" data-menu aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </header>
 <div class="drawer-bg" data-menu-close hidden></div>
 <aside class="drawer" aria-label="Menu" hidden>
   <div class="drawer-top"><b>Menu</b><button class="icon" type="button" data-menu-close aria-label="Close">&#10005;</button></div>
-  <nav class="drawer-nav">${links}<a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/news/">News &amp; Updates</a><a href="${B}/guides/">Guides</a><a href="${B}/faq/">FAQ</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a></nav>
+  <nav class="drawer-nav">${links}${cfg.googleClientId ? `<a href="${B}/seller/">Log in</a>` : ''}<a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/news/">News &amp; Updates</a><a href="${B}/guides/">Guides</a><a href="${B}/faq/">FAQ</a><a href="${B}/submit-book/">Submit your book</a><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a></nav>
 </aside>
 <div class="wrap"><main id="main">${body}</main></div>
 <footer class="foot">

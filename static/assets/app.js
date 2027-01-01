@@ -415,3 +415,6 @@ if (run10 && run10.day === day10) {
 
 // a whole cover in a card of another shape sits on a copy of itself (Marko 1.1.2027)
 document.querySelectorAll('.hx-fan:not(.ours) img, .tenbox-art img').forEach(i => { i.style.backgroundImage = `url("${i.src}")`; });
+
+// sponsored covers in the hero fans open the book
+document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('.hx-fan img[data-href]'); if (i) location.href = i.dataset.href; });
