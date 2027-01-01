@@ -472,5 +472,9 @@
  "free and non-exclusive, and you can sell it here too.": "gratuit et non exclusif, et vous pouvez aussi le vendre ici.",
  "Sell it here? Your price in US dollars (optional)": "Le vendre ici ? Votre prix en dollars (facultatif)",
  "Leave empty to keep it free. You get 80% after PayPal's fee.": "Laissez vide pour qu’il reste gratuit. Vous recevez 80 % après les frais PayPal.",
- "How selling works": "Comment fonctionne la vente"
+ "How selling works": "Comment fonctionne la vente",
+ "Cover image": "Image de couverture",
+ "JPG, PNG or WebP, 2 MB max.": "JPG, PNG ou WebP, 2 Mo max.",
+ "The cover must be JPG, PNG or WebP.": "La couverture doit être en JPG, PNG ou WebP.",
+ "The cover must be under 2 MB.": "La couverture doit faire moins de 2 Mo."
 }

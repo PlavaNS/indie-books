@@ -472,5 +472,9 @@
  "free and non-exclusive, and you can sell it here too.": "免费且非独家，你还可以在这里出售。",
  "Sell it here? Your price in US dollars (optional)": "在这里出售？你的美元价格（选填）",
  "Leave empty to keep it free. You get 80% after PayPal's fee.": "留空则保持免费。扣除 PayPal 手续费后你得 80%。",
- "How selling works": "出售方式"
+ "How selling works": "出售方式",
+ "Cover image": "封面图片",
+ "JPG, PNG or WebP, 2 MB max.": "JPG、PNG 或 WebP，最大 2 MB。",
+ "The cover must be JPG, PNG or WebP.": "封面必须是 JPG、PNG 或 WebP。",
+ "The cover must be under 2 MB.": "封面必须小于 2 MB。"
 }
