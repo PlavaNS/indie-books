@@ -20,6 +20,7 @@ const RULES = [
   [/^about (\d+) hours? at 250 words a minute$/, { es: 'unas $1 h a 250 palabras por minuto', pt: 'cerca de $1 h a 250 palavras por minuto', de: 'etwa $1 Std. bei 250 Wörtern pro Minute', fr: 'environ $1 h à 250 mots par minute', zh: '按每分钟 250 词约需 $1 小时' }],
   [/^First published (\d.*)$/, { es: 'Publicado en $1', pt: 'Publicado em $1', de: 'Erschienen $1', fr: 'Paru en $1', zh: '首次出版：$1' }],
   [/^(\d+) books ›$/, { es: '$1 libros ›', pt: '$1 livros ›', de: '$1 Bücher ›', fr: '$1 livres ›', zh: '$1 本 ›' }],
+  [/^(\d+) books$/, { es: '$1 libros', pt: '$1 livros', de: '$1 Bücher', fr: '$1 livres', zh: '$1 本' }],
   [/^More (.+) you might enjoy$/, { es: 'Más de $1 que te puede gustar', pt: 'Mais de $1 para você', de: 'Mehr aus $1 für dich', fr: 'Plus de $1 pour vous', zh: '更多$1推荐' }]
 ];
 // Phrases the browser script writes itself

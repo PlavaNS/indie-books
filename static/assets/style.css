@@ -2194,3 +2194,16 @@ html[data-theme=light] body .cat-grid .ct-text b{color:#16212e!important}
 html[data-theme=light] body .cat-grid .ct-text small{color:#667488!important}
 @media (max-width:560px){html body .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
 html body.home .ranked .car-track>.card,html body .ranked .grid>.card{order:0!important}
+/* Categories page as on I Love Web Games. */
+html body .text+.cat-grid-wrap{margin-top:28px}
+html body .cat-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+html body .cat-grid .cat-tile{flex-direction:column;justify-content:center;align-items:center;min-height:104px;padding:12px 6px;background:#121821!important;border:1px solid #263041;border-radius:18px}
+html[data-theme=light] body .cat-grid .cat-tile{background:#fff!important;border-color:#dbe6f3}
+html body .cat-grid .cat-tile:hover{border-color:#1b8ef2;box-shadow:0 8px 20px rgba(27,142,242,.22)}
+html body .cat-grid .ct-art{position:static;transform:none;width:38px;height:38px;margin:0 0 8px}
+html body .cat-grid .ct-text{width:auto;padding:0;background:none;text-align:center}
+html body .cat-grid .ct-text b{font-size:12px;letter-spacing:.01em;color:#f2f5fa!important;text-shadow:none}
+html body .cat-grid .ct-text small{font-size:11px;color:#8b97a8!important;opacity:1}
+html[data-theme=light] body .cat-grid .ct-text b{color:#16212e!important}
+html[data-theme=light] body .cat-grid .ct-text small{color:#667488!important}
+@media (max-width:560px){html body .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
