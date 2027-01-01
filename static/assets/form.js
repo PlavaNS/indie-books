@@ -14,7 +14,7 @@ document.querySelectorAll('form[data-lead]').forEach(f => f.addEventListener('su
   if (file && file.size > 52428800) return bad('The file must be under 50 MB.');
   btn.disabled = true; msg.textContent = tx('Sending…'); msg.className = 'sg-msg';
   let path = '';
-  const note = () => [path && `file: ${path}`, ...['price', 'title', 'link', 'audio'].map(n => v(n) && `${n}: ${v(n)}`), allowed && 'permission: free online reading and listening', v('note') && `note: ${v('note')}`].filter(Boolean).join('\n').slice(0, 2000);
+  const note = () => [path && `file: ${path}`, ...['price', 'paypal', 'title', 'link', 'audio'].map(n => v(n) && `${n}: ${v(n)}`), allowed && (f.dataset.lead === 'seller' ? 'permission: sell the files' : 'permission: free online reading and listening'), v('note') && `note: ${v('note')}`].filter(Boolean).join('\n').slice(0, 2000);
   try {
     if (file) {
       msg.textContent = tx('Uploading your book…');
