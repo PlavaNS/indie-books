@@ -160,3 +160,4 @@ html body .il-grid.au-grid .il-own .il-body{text-align:center}
 html body .news-thumb.nw-book img{object-fit:contain}
 /* Narrower computer and tablet screens: a taller frame, so the top of the book is not cut off. */
 @media (min-width:701px) and (max-width:1200px){.book-player .pc-media.wide{aspect-ratio:4/3}}
+.pc-buy{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0}.pc-buy small{opacity:.8}.badge.price{background:#1a98ff;color:#fff}

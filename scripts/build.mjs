@@ -20,7 +20,11 @@ const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', tit
 
 const LOGO = `<svg aria-hidden="true" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#1a98ff"/><path d="M122 92L164 122Q200 108 236 122L278 92Q290 150 282 200Q276 272 200 276Q124 272 118 200Q110 150 122 92Z" fill="#fff"/><path d="M200 222C152 196 134 172 140 150C148 126 188 128 200 150C212 128 252 126 260 150C266 172 248 196 200 222Z" fill="#1a98ff"/><circle cx="171" cy="164" r="17" fill="#fff"/><circle cx="229" cy="164" r="17" fill="#fff"/><circle cx="174" cy="166" r="9" fill="#1a98ff"/><circle cx="226" cy="166" r="9" fill="#1a98ff"/><path d="M190 188h20l-10 17z" fill="#fff"/><path d="M98 282Q155 268 200 296Q245 268 302 282V312Q245 298 200 326Q155 298 98 312Z" fill="#fff"/></svg>`;
 const ic = n => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
-const NAV = [['/', 'Home'], ['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote']];
+// Games/books for sale (Marko 1.1.2027): price per slug in data/shop.json. The buyer pays our PayPal,
+// we email the download within 24 hours, the maker gets 80% of what is left after PayPal's fee.
+const SHOP = JSON.parse(fs.readFileSync('data/shop.json', 'utf8'));
+const buyLink = (slug, title) => `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=contact%40ilovewebgames.com&item_name=${encodeURIComponent(`${title} [${slug}]`)}&amount=${SHOP.items[slug].price.toFixed(2)}&currency_code=USD&no_shipping=1`;
+const NAV = [['/', 'Home'], ['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote'], ...(Object.keys(SHOP.items).length ? [['/shop/', 'Shop']] : []), ['/sell/', 'Sell your book']];
 const urls = [];
 const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date());
 const ABOUT = JSON.parse(fs.readFileSync('data/about.json', 'utf8'));
@@ -126,7 +130,7 @@ ${ANALYTICS}
 </aside>
 <div class="wrap"><main id="main">${body}</main></div>
 <footer class="foot">
-  <div class="foot-cols"><div><b>Read</b><a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/news/">News</a><a href="${B}/guides/">Guides</a></div><div><b>For authors</b><a href="${B}/submit-book/">Submit your book</a><a href="${B}/badge/">Badge for authors</a><a href="${B}/featured/">Feature your book</a></div><div><b>About</b><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a><a href="${B}/faq/">FAQ</a><a href="https://ilovewebgames.com" target="_blank" rel="noopener">Free web games: I Love Web Games</a></div><div><b>Legal</b><a href="${B}/privacy/">Privacy</a><a href="${B}/terms/">Terms</a><a href="${B}/refund-policy/">Refunds</a><a href="#" data-consent-open>Cookie settings</a></div></div>
+  <div class="foot-cols"><div><b>Read</b><a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/news/">News</a><a href="${B}/guides/">Guides</a></div><div><b>For authors</b><a href="${B}/submit-book/">Submit your book</a><a href="${B}/sell/">Sell your book</a><a href="${B}/badge/">Badge for authors</a><a href="${B}/featured/">Feature your book</a></div><div><b>About</b><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a><a href="${B}/faq/">FAQ</a><a href="https://ilovewebgames.com" target="_blank" rel="noopener">Free web games: I Love Web Games</a></div><div><b>Legal</b><a href="${B}/privacy/">Privacy</a><a href="${B}/terms/">Terms</a><a href="${B}/refund-policy/">Refunds</a><a href="#" data-consent-open>Cookie settings</a></div></div>
   <p class="foot-social"><a href="https://www.youtube.com/@ILoveAllBooksCom" target="_blank" rel="noopener" aria-label="I Love All Books on YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a><a href="https://x.com/ILoveAllBooks_" target="_blank" rel="noopener" aria-label="I Love All Books on X" title="X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.8 2.3h7l4.8 6.4 5.6-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1L17 20.2z"/></svg></a></p>
   <p class="foot-studio"><a href="https://www.escaperoom.co.rs/" target="_blank" rel="noopener"><img src="${B}/assets/badge-door404.svg" alt="Made by Door 404" width="160" height="56" loading="lazy" decoding="async"></a></p>
   <p class="muted">© ${new Date().getFullYear()} ${esc(cfg.name)} by Door 404. Free classics are public domain in the United States. Texts and downloads come from Project Gutenberg. Check the law in your country.</p>
@@ -229,7 +233,7 @@ ${adSlot('lead')}
 ${row('Trending', '', TRENDING)}
 ${banner('bn-cats', `${B}/categories/`, 'Browse by category', 'Free books on every shelf')}
 ${Object.entries(CATS).map(([k, v]) => catRow(k, v)).join('')}
-<section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a></p></div><div class="tenbox-art" aria-hidden="true">${pick(['jane-eyre', 'walden', 'emma']).map(b => `<img src="${b.img}" alt="${esc(b.title)}" loading="lazy" decoding="async">`).join('')}</div></section>
+<section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a> <a class="btn ghost" href="${B}/sell/">Sell your book</a></p></div><div class="tenbox-art" aria-hidden="true">${pick(['jane-eyre', 'walden', 'emma']).map(b => `<img src="${b.img}" alt="${esc(b.title)}" loading="lazy" decoding="async">`).join('')}</div></section>
 ${banner('bn-news', `${B}/news/`, 'News & Updates', 'What is new on the site')}
 <section class="row news">${NEW_BOOKS.slice(0, 5).map(b => bookNews(b, 'NEW', esc(`New book: ${b.title}`), new Date(b.added + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }))).join('')}</section>
 <section class="rnd" id="rnd"><div class="rnd-in"><b>${ic('dice')} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>Hit the button</button></div>${adSlot('box')}</section>
@@ -291,7 +295,8 @@ ${ads ? `${adSlot('rail')}${adSlot('lead')}` : ''}
         <p class="pc-chips">${o.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>
         <h1>${esc(b.title)}</h1>
         <p class="pc-by">by ${authorLink(b.author)}</p>
-        <p class="pc-desc">${esc(o.about[0])}</p>
+        <p class="pc-desc">${esc(o.about[0])}</p>${SHOP.items[b.slug] ? `
+        <p class="pc-buy"><a class="btn big" href="${esc(buyLink(b.slug, b.title))}" rel="noopener" target="_blank">Buy the book &mdash; $${SHOP.items[b.slug].price.toFixed(2)}</a><small>PayPal or card. The download comes by email within 24 hours. <a href="${B}/sell/">How selling works</a></small></p>` : ''}
         <p class="pc-meta">${o.meta.map(esc).join(' <i>\u2022</i> ')}</p>
       </div>
     </div>
@@ -533,12 +538,12 @@ const SUB_FAQ = [
   ['Who keeps the rights?', 'You do. Free reading and listening happen only if you give us the files and tick the box in the form.'],
   ['Can I have my book removed?', `Yes. Email ${cfg.email} and we take it down.`],
   ['Is paying ever required?', 'No. A promoted place is optional and has no effect on whether your book is listed.']];
-page('/submit-book/', `Submit your book free | ${cfg.name}`, 'Independent authors: list your book for free. Your own store, your rights, your own author page.', `<article class="text wide"><header class="dev-hero"><span class="eyebrow">For authors</span><h1>Submit your book</h1><p>Wrote a book? Put it in front of the readers on <strong>${esc(cfg.name)}</strong>: free, non-exclusive, and you keep every cent it earns. We check every book before it goes on the site and reply by email.</p><div class="hero-cta"><a class="btn" href="#sg">Submit your book</a><a class="ghost-cta" href="${B}/authors/">See our authors</a></div><div class="hx-fan" aria-hidden="true">${[...books.slice(0, 2), GMW, ...books.slice(2, 4)].map(b => `<img src="${b === GMW ? GMW.img : b.img}" alt="">`).join('')}</div></header>
+page('/submit-book/', `Submit your book free | ${cfg.name}`, 'Independent authors: list your book for free. Your own store, your rights, your own author page.', `<article class="text wide"><header class="dev-hero"><span class="eyebrow">For authors</span><h1>Submit your book</h1><p>Wrote a book? Put it in front of the readers on <strong>${esc(cfg.name)}</strong>: free and non-exclusive, and you can sell it here too. We check every book before it goes on the site and reply by email.</p><div class="hero-cta"><a class="btn" href="#sg">Submit your book</a><a class="ghost-cta" href="${B}/authors/">See our authors</a></div><div class="hx-fan" aria-hidden="true">${[...books.slice(0, 2), GMW, ...books.slice(2, 4)].map(b => `<img src="${b === GMW ? GMW.img : b.img}" alt="">`).join('')}</div></header>
 <div class="sg-proof"><div><b>$0</b><span>listing fee</span></div><div><b>0%</b><span>of your sales</span></div><div><b>100%</b><span>of rights stay yours</span></div><div><b>${listed.length}</b><span>books on the site</span></div></div>
 <aside class="sg-feature${/christmas/i.test(PROMO?.label || '') ? ' sg-xmas' : ''}"><div>${/christmas/i.test(PROMO?.label || '') ? `<b class="sg-xmas-h">${PROMO.label}</b>` : ''}<p class="sg-feature-k">Already listed here?</p><p class="sg-feature-t">Put your book in the large banner and the <strong>Sponsored</strong> row at the top of the home page${PROMO ? `, from <s>${FEAT.packages[0].price}</s> <strong>${FEAT.packages[0].promoPrice || FEAT.packages[0].price}</strong>` : ''}. Never required, and never part of the review.</p></div><a class="btn" href="${B}/featured/">Promote</a></aside>
 <h2>What you get</h2>
 <div class="dev-hub sg-get">${[
-  ['\u{1F4B8}', 'It costs nothing', 'No listing fee, no review fee, and no share of what your book earns.'],
+  ['\u{1F4B8}', 'It costs nothing', 'No listing fee and no review fee. We take no share of what your book earns elsewhere. If you sell it here, you get 80%.'],
   ['\u{1F4C4}', 'Your own book page', 'Cover, description and your buy buttons, built to be found on Google.'],
   ['\u{1F3E0}', 'Your own author page', 'All your books in one place, with a link you can put in your press kit.'],
   ['\u{1F517}', 'Buyers go to your store', `Your buy buttons lead where you choose: your site, Amazon or any other shop.`],
@@ -623,7 +628,15 @@ textPage('/terms/', 'Terms of Use', 'Terms of use.', `<p class="muted">Last upda
 <h2>2. Submitting a book</h2><p>Submit only a book you wrote or have the right to promote. You allow us to show its title, cover, description and buy links on the site. We may decline or remove any listing. To remove your book, write to ${mail}.</p>
 <h2>3. No warranty</h2><p>The site is provided as is. To the extent permitted by law, we are not liable for damages arising from its use or from links to other sites.</p>
 <h2>4. Paid places</h2><p>Authors can buy a place for their book: a slide with its cover in the banner at the top of the home page, labelled Sponsored, and a book page with buy links, for the number of days in the chosen package. It is a one-time payment through PayPal. The place starts within 24 hours after we have your payment and book details. We may decline a book; you then get a full refund. We do not promise views or sales. Prices can change; you pay the price shown when you buy.</p>
+<h2>Books for sale</h2><p>Some books have a Buy button. We take the payment and deliver the download, and the author gets the share set out on <a href="${B}/sell/">Sell your book</a>.</p>
 <h2>5. Contact</h2><p>${mail}</p>`);
+if (Object.keys(SHOP.items).length) textPage('/shop/', 'Books for sale', 'Books you can buy here.', `<div class="bk-grid">${books.filter(b => SHOP.items[b.slug]).map(card).join('')}</div>`);
+textPage('/sell/', 'Sell your book', 'Sell your ebook here: you set the price and get 80%.', `<p class="lead">Put a price on your book. We sell it on the book page, you get 80%.</p>
+<h2>How it works</h2><ol><li>You send us the book name, your price in US dollars (from $2), the download link or keys, and the PayPal address for your money.</li><li>We add a Buy button to your book page.</li><li>The buyer pays with PayPal or a card. We email the download within 24 hours.</li></ol>
+<h2>Your money</h2><p>You get 80% of what we receive after PayPal's fee. We keep 20%. We pay you by PayPal once a month, when your balance is $10 or more. Refunds are taken out of that balance.</p>
+<h2>Your rights</h2><p>The book stays yours. This is not exclusive: sell it anywhere else too, and ask us to stop at any time. Sell only what you made or have the right to sell.</p>
+<h2>Buyers</h2><p>If the download does not arrive or does not work, write to us within 14 days for a full refund.</p>
+<p><a class="btn big" href="mailto:${cfg.email}?subject=Sell%20my%20book">Email us your book</a></p>`);
 textPage('/refund-policy/', 'Refund Policy', 'Refunds for paid places.', `<p class="muted">Last updated: 30 December 2026</p>
 <p>If we cannot run your paid place, you get a full refund. You can also ask for a refund within 14 days of purchase. Write to ${mail} with the email address you paid with, or reply to your PayPal receipt. Refunds go back to the original payment method through PayPal.</p>`);
 page('/404.html', `Page not found | ${cfg.name}`, 'Page not found.', `<div class="page"><h1>Page not found</h1><p><a href="${B}/">Back to the home page</a></p></div>`);

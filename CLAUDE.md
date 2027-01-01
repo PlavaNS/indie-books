@@ -17,3 +17,7 @@ es, pt, de, fr, zh are built by scripts/i18n.mjs from data/i18n/<code>.json, key
 # Sponsors take turns (1.1.2027)
 
 Marko: every page load starts the Sponsored places at a random one, so each sponsor is first equally often (banner, rows, tiles, Today's 10). Paid Top spot stays ahead of the other packages. Mark every new sponsored place with data-sp and follow it with ROTATE (scripts/build.mjs). On I Love All Books his own book takes turns too.
+
+# Selling games and books (1.1.2027)
+
+Marko: both sites sell what developers and authors send, paid to our PayPal (contact@ilovewebgames.com). data/shop.json {"items": {slug: {"price": 4.99}}} adds the Buy button, the card price, /shop/ and the Shop menu link. The maker gets 80% after PayPal's fee, monthly from $10 (/sell/). List an item only after the maker sent price, download link or keys and PayPal address, and confirmed the rights. Keep download links and addresses out of the repo. After a payment, email the download within 24 hours. Payouts and refunds need Marko's yes. Submissions with a price have `sell=` in referrer. Before the first sale Marko checks VAT and bookkeeping with an accountant.
