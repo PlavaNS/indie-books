@@ -645,7 +645,7 @@ page('/sell/', `Sell your book | ${cfg.name}`, 'Sell your ebook here: upload it,
 <aside>${cfg.googleClientId ? `<h3>Already selling?</h3><p><a href="${B}/seller/">Open your seller dashboard</a>: sales, earnings and payouts.</p>` : ''}<h3>How it works</h3>
 <ol class="dev-steps"><li>Upload your book and its cover, set the price and add your PayPal email.</li><li>We check the book and put a Buy button on its page.</li><li>The buyer pays with PayPal or a card. We email the download within 24 hours.</li><li>Once a month we send you your money, when your balance is $10 or more.</li></ol>
 <h3>What you get</h3>
-<ul><li>Your book page with your name, a Buy button and your price.</li><li>Your author page that lists your books.</li><li>A place for your book in our Shop, with the price on its card.</li><li>A <a href="${B}/badge/">badge</a> for your website.</li></ul>
+<ul><li>Your book page with your name, a Buy button and your price.</li><li>Your author page that lists your books.</li><li>Everything a free submission gets: a book page built to be found on Google and a place in our New list.</li><li>A place for your book in our Shop, with the price on its card.</li><li>A <a href="${B}/badge/">badge</a> for your website.</li></ul>
 <h3>Good to know</h3>
 <p>You get 80% of what we receive after PayPal's fee, and refunds are taken out of that balance. The book stays yours: sell it anywhere else too, and ask us to stop at any time. Sell only what you wrote or have the right to sell. To start or change a discount later, just email us the sale price and the last day.</p>
 <p>If a download does not arrive or does not work, the buyer gets a full refund within 14 days.</p>
