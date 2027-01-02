@@ -39,3 +39,7 @@ Marko: the owls looked like a site for kids. The owl appears only in the logo, o
 # Logo (2.1.2027)
 
 Marko chose A2: blue gradient heart with a white gamepad on I Love Web Games, with an open book on I Love All Books (static/favicon.svg, assets/icon-*.png, share image). No owl in the logo: he finds the owl childish. This replaces "the owl appears only in the logo" above.
+
+# Lettered shield logo (2.1.2027, 11:42)
+
+Marko chose the owl on a white shield: with headphones on I Love Web Games, without them and with an open book on I Love All Books. Header: static/assets/logo-shield.webp (same shield without the name banner, unreadable that small). The share image (og-v10.png / og-v8.jpg) carries the full lettered logo; favicon.svg holds the head. This replaces every earlier logo note. Header bar is 72px (Marko: "povecaj tu meni traku"). Do not run scripts/make-icons.mjs.

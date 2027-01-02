@@ -18,8 +18,8 @@ const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', tit
   lead: 'A practical Christian guide to dating, marriage, masculinity, femininity, family and faith, rooted in Scripture.',
   amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
-// the mascot logo lives in static/favicon.svg, as on I Love Web Games
-const LOGO = fs.readFileSync('static/favicon.svg', 'utf8').trim().replace('<svg ', '<svg aria-hidden="true" ');
+// header logo: the owl on a shield, as on I Love Web Games (favicon.svg holds the head only)
+const LOGO = `<img src="${B}/assets/logo-shield.webp" width="212" height="184" alt="">`;
 const ic = n => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
 // Games/books for sale (Marko 1.1.2027): price per slug in data/shop.json. The buyer pays our PayPal,
 // we email the download within 24 hours, the maker gets 80% of what is left after PayPal's fee.
@@ -95,7 +95,7 @@ const heroFans = (body, key) => {
     return `<${tag} class="${cls}"${attrs}>${inner}<div class="hx-fan" aria-hidden="true">${fan}</div></${tag}>`;
   });
 };
-function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v7.jpg`, jsonld } = {}) {
+function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v8.jpg`, jsonld } = {}) {
   body = heroFans(body, path);
   const lead = adSlot('lead');   // the leaderboard always opens the page (Marko 31.12.2026)
   if (body.includes(lead)) body = lead + body.replace(lead, '');
