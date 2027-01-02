@@ -19,7 +19,7 @@ const GMW = { slug: 'god-man-and-woman', site: 'https://godmanandwoman.com', tit
   amazon: [['Paperback on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873414/'], ['Hardcover on Amazon', 'https://www.amazon.com/GOD-MAN-WOMAN-Christian-Relationships/dp/8690873422/']] };
 
 // header logo: the owl on a shield, as on I Love Web Games (favicon.svg holds the head only)
-const LOGO = `<img src="${B}/assets/logo-full.webp" width="250" height="240" alt="I Love All Books">`;
+const LOGO = `<img src="${B}/assets/logo-full.webp?v=2" width="263" height="240" alt="I Love All Books">`;
 const ic = n => `<i class="ic ic-${n}" aria-hidden="true"></i>`;
 // Games/books for sale (Marko 1.1.2027): price per slug in data/shop.json. The buyer pays our PayPal,
 // we email the download within 24 hours, the maker gets 80% of what is left after PayPal's fee.
