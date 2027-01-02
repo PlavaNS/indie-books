@@ -95,7 +95,7 @@ const heroFans = (body, key) => {
     return `<${tag} class="${cls}"${attrs}>${inner}<div class="hx-fan" aria-hidden="true">${fan}</div></${tag}>`;
   });
 };
-function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v5.jpg`, jsonld } = {}) {
+function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v7.jpg`, jsonld } = {}) {
   body = heroFans(body, path);
   const lead = adSlot('lead');   // the leaderboard always opens the page (Marko 31.12.2026)
   if (body.includes(lead)) body = lead + body.replace(lead, '');
