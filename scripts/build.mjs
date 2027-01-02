@@ -655,6 +655,9 @@ textPage('/badge/', 'Badge for authors', 'A free badge for authors whose book is
 <p class="bdg-prev"><img src="${B}/assets/featured-badge.svg" alt="Featured on ${esc(cfg.name)}" width="230" height="56"></p>
 <pre class="bdg-code"><code>${esc(BADGE)}</code></pre>
 <p><button class="btn" type="button" data-copy>Copy code</button></p>
+<h2>Rather use a text link?</h2>
+<p>A plain link is just as welcome as a badge. No image needed.</p>
+<pre class="bdg-code"><code>${esc(`<a href="${cfg.url}/" target="_blank" rel="noopener">Find my book on ${cfg.name}</a>`)}</code></pre>
 <p>To send visitors straight to your author page, replace the address in <b>href</b> with the address of that page. Not listed yet? <a href="${B}/submit-book/">Submit your book for free</a>.</p>
 <script>[].slice.call(document.querySelectorAll('input[name="bdg-color"]')).forEach(function(r){r.addEventListener('change',function(){var swap=function(u){return u.replace(/(-white)?\\.svg/,r.value+'.svg')};var i=document.querySelector('.bdg-prev img'),c=document.querySelector('.bdg-code code');i.src=swap(i.getAttribute('src'));c.textContent=swap(c.textContent)})})</script>`);
 textPage('/contact/', 'Contact', `Contact ${cfg.name}.`, `<p>Email us at ${mail}. We answer questions from readers and authors, corrections and removal requests.</p>
