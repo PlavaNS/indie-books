@@ -95,7 +95,7 @@ const heroFans = (body, key) => {
     return `<${tag} class="${cls}"${attrs}>${inner}<div class="hx-fan" aria-hidden="true">${fan}</div></${tag}>`;
   });
 };
-function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v5.jpg`, jsonld } = {}) {
+function page(path, title, desc, body, bodyClass = '', { img = `${B}/assets/og-v6.jpg`, jsonld } = {}) {
   body = heroFans(body, path);
   const lead = adSlot('lead');   // the leaderboard always opens the page (Marko 31.12.2026)
   if (body.includes(lead)) body = lead + body.replace(lead, '');
@@ -129,7 +129,7 @@ ${ANALYTICS}
 <link rel="canonical" href="${cfg.url}${path}">
 <link rel="stylesheet" href="${B}/assets/style.css?v=${V}">
 <link rel="stylesheet" href="${B}/assets/books.css?v=${V}"><link rel="stylesheet" href="${B}/assets/hero.css?v=${V}">
-<link rel="icon" href="${B}/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${B}/assets/tab-icon.png" type="image/png">
 <link rel="apple-touch-icon" href="${B}/assets/icon-180.png">
 <link rel="manifest" href="${B}/manifest.webmanifest">${jsonld ? '\n' + ld(jsonld) : ''}
 </head>
