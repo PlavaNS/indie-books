@@ -2405,3 +2405,7 @@ html body .tenbox .tenbox-timer,:root[data-theme=light] body .tenbox .tenbox-tim
 .devbox .gold,:root[data-theme=light] .devbox .gold{color:#ffcf5a;font-size:1.15em}
 .devbox .devbox-note{margin:12px 0 0;font-size:13px;opacity:.85}
 @media(max-width:700px){.devbox .devbox-note{padding-right:64px}}
+
+/* continue reading: how far the reader got */
+.bk .prog{display:block;height:5px;border-radius:3px;background:rgba(127,140,165,.3);margin-top:8px;overflow:hidden}
+.bk .prog u{display:block;height:100%;background:#1a8cff}

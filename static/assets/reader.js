@@ -15,8 +15,19 @@
     size = Math.min(28, Math.max(15, size + 2 * +b.dataset.size)); set('readerSize', size); apply(); goTo(r);
   }));
   let t = 0;
-  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => set(key, share().toFixed(4)), 300); }, { passive: true });
-  addEventListener('pagehide', () => set(key, share().toFixed(4)));
+  // the "Continue reading" row on the home page: newest first, a finished book leaves it
+  const keep = () => {
+    const r = share(), { bookId: id, title, img } = document.body.dataset;
+    set(key, r.toFixed(4));
+    if (r < 0.01) return;
+    let list = [];
+    try { list = JSON.parse(get('reading')) || []; } catch (err) { console.error('reading list', err); }
+    list = list.filter(b => b.id !== id);
+    if (r < 0.98) list.unshift({ id, title, img, pct: Math.round(r * 100) });
+    set('reading', JSON.stringify(list.slice(0, 12)));
+  };
+  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(keep, 300); }, { passive: true });
+  addEventListener('pagehide', keep);
 })();
 
 // read aloud: the voices built into the reader's phone or computer, no server and no cost

@@ -456,3 +456,22 @@ document.addEventListener('click', e => { const i = e.target.closest && e.target
     })
     .catch(err => console.error('prices', err));
 })();
+
+// continue reading (Marko 2.1.2027): the books this visitor started, kept only on this device
+(() => {
+  const row = document.querySelector('[data-reading]');
+  if (!row) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem('reading')) || []; } catch (err) { console.error('reading list', err); }
+  if (!list.length) return;
+  const base = document.documentElement.dataset.base || '';
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  row.querySelector('.grid').append(...list.map(b => {
+    const a = el('a', { className: 'bk', href: `${base}/read/${b.id}/`, title: b.title });
+    const bar = el('i', { className: 'prog' });
+    bar.append(el('u', {})); bar.firstChild.style.width = b.pct + '%';
+    a.append(el('img', { src: b.img, alt: b.title, loading: 'lazy', width: 200, height: 300 }), bar, el('span', { textContent: b.title }), el('small', { textContent: `${b.pct}% read` }));
+    return a;
+  }));
+  row.hidden = false;
+})();
