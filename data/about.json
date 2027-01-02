@@ -363,6 +363,18 @@
   "219": {
    "year": 1899,
    "about": "Marlow steams up an African river to find Kurtz, an ivory trader who has gone beyond all limits. A short, dark novel about empire and what it does to people."
+  },
+  "2814": {
+   "year": 1914,
+   "about": "Fifteen stories of ordinary lives in Dublin, from childhood to old age. It ends with The Dead, set around a winter party."
+  },
+  "558": {
+   "year": 1915,
+   "about": "Richard Hannay finds a man murdered in his London flat and flees to Scotland, hunted by both the police and the spies who killed him."
+  },
+  "910": {
+   "year": 1906,
+   "about": "A wolf-dog born in the wild of the Yukon learns cruelty from people, and later learns trust."
   }
  },
  "authors": {
@@ -613,6 +625,14 @@
   "Joseph Conrad": {
    "years": "1857–1924",
    "bio": "Polish-born writer who spent years at sea before writing his novels in English."
+  },
+  "James Joyce": {
+   "years": "1882–1941",
+   "bio": "Irish writer who set nearly all his fiction in Dublin and changed how the modern novel is written."
+  },
+  "John Buchan": {
+   "years": "1875–1940",
+   "bio": "Scottish writer and statesman, known for fast spy thrillers. He became Governor General of Canada."
   }
  }
 }

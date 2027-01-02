@@ -89,3 +89,6 @@ horror|5230|The Invisible Man|H. G. Wells|2026-12-31
 classics|219|Heart of Darkness|Joseph Conrad|2027-01-01
 children|146|A Little Princess|Frances Hodgson Burnett|2027-01-01
 adventure|139|The Lost World|Arthur Conan Doyle|2027-01-01
+classics|2814|Dubliners|James Joyce|2027-01-02
+mystery|558|The Thirty-Nine Steps|John Buchan|2027-01-02
+adventure|910|White Fang|Jack London|2027-01-02
