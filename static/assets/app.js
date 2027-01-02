@@ -382,6 +382,11 @@ if (t10) {
   const spon = d.spon.filter(playable);
   if (spon.length) { const ad = spon[Math.floor(Math.random() * spon.length)]; const rest = list.filter(g => g[0] !== ad[0]).slice(0, 9); list.splice(0, list.length, rest[0], [...ad, 0, 1], ...rest.slice(1)); box.append(Object.assign(document.createElement('small'), { className: 'tenbox-spon', textContent: `${d.labels.spon}: ${ad[2]}` })); }
   box.querySelector('.tenbox-art').append(...list.slice(0, 3).reverse().map(g => Object.assign(new Image(), { src: g[1], alt: '', loading: 'lazy' })));
+  const timer = Object.assign(document.createElement('small'), { className: 'tenbox-timer' });
+  const tick = () => { const now = new Date(), left = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+    timer.textContent = `${d.labels.in} ${[left / 36e5, left / 6e4 % 60, left / 1e3 % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':')}`; };
+  tick(); setInterval(tick, 1000);
+  box.querySelector('p').after(timer);
   const start = box.querySelector('.tenbox-start');
   start.href = pre10 + list[0][0];
   start.addEventListener('click', () => sessionStorage.setItem('t10', JSON.stringify({ day: day10, labels: d.labels, list: list.map(g => [pre10 + g[0], g[4] || 0]) })));
