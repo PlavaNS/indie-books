@@ -318,7 +318,7 @@ ${ads ? `${adSlot('rail')}${adSlot('lead')}` : ''}
         <h1>${esc(b.title)}</h1>
         <p class="pc-by">by ${authorLink(b.author)}</p>
         <p class="pc-desc">${esc(o.about[0])}</p>${SHOP.items[b.slug] ? `
-        <p class="pc-buy"><a class="btn big" data-buy="${esc(b.slug)}" href="${esc(buyLink(b.slug, b.title))}" rel="noopener" target="_blank">Buy the book &mdash; <span data-price="${esc(b.slug)}">${priceHtml(b.slug)}</span></a><small>${saleUntil(b.slug)}PayPal or card. The download comes by email within 24 hours. <a href="${B}/sell/">How selling works</a></small></p>` : ''}
+        <p class="pc-buy"><a class="btn big" data-buy="${esc(b.slug)}" href="${esc(buyLink(b.slug, b.title))}" rel="noopener" target="_blank">Buy the book &mdash; <span data-price="${esc(b.slug)}">${priceHtml(b.slug)}</span></a><img class="pay-marks" src="https://www.paypalobjects.com/webstatic/mktg/Logo/AM_mc_vs_ms_ae_UK.png" alt="PayPal, Visa, Mastercard, Maestro and American Express accepted" loading="lazy" decoding="async"><small>${saleUntil(b.slug)}PayPal or card. The download comes by email within 24 hours. <a href="${B}/sell/">How selling works</a></small></p>` : ''}
         <p class="pc-meta">${o.meta.map(esc).join(' <i>\u2022</i> ')}</p>
       </div>
     </div>
@@ -501,6 +501,7 @@ const buy = `<div class="ft-buy" id="ft-buy">
 <div class="ft-combo"><input id="ft-find" type="search" placeholder="Type your book or name, or pick from the list" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ft-list" aria-label="Find your book">
 <ul class="ft-list" id="ft-list" role="listbox" hidden>${INDIE.map(b => `<li role="option" data-v="${b.slug}" data-n="${esc(b.title)}" data-s="${esc((b.title + ' ' + b.author).toLowerCase())}"><img src="${b.img}" alt="" width="48" height="36" loading="lazy" decoding="async"><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></span></li>`).join('')}<li class="ft-none" hidden>No listed book matches. Not listed? <a href="${B}/submit-book/">Submit it for free first</a>.</li></ul></div>
 <button class="btn big" id="ft-pay" type="button">Pay with PayPal or card</button>
+<img class="pay-marks" src="https://www.paypalobjects.com/webstatic/mktg/Logo/AM_mc_vs_ms_ae_UK.png" alt="PayPal, Visa, Mastercard, Maestro and American Express accepted" loading="lazy" decoding="async">
 <p class="muted small" id="ft-msg">One-time payment, no subscription. Secure checkout by PayPal, card accepted without an account.</p>
 <p class="muted small"><a href="#ft-look">See where your book appears with this package</a></p>
 </div>
