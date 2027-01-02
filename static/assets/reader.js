@@ -223,3 +223,12 @@
   rate.value = get('ttsRate') || '1';
   addEventListener('pagehide', stop);
 })();
+
+// "Leave a comment" at the end: inside the book page, leave full screen and scroll to the comments instead of reloading
+document.querySelector('.rd-end a').addEventListener('click', async e => {
+  const talk = window.parent !== window && window.parent.document.getElementById('comments');
+  if (!talk) return;
+  e.preventDefault();
+  if (window.parent.document.fullscreenElement) await window.parent.document.exitFullscreen();
+  talk.scrollIntoView({ behavior: 'smooth' });
+});
