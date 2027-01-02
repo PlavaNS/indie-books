@@ -151,6 +151,7 @@ ${ANALYTICS}
 <div class="wrap"><main id="main">${body}</main></div>
 ${Object.keys(SHOP.items).length ? '<i hidden data-prices="https://pxjlcbjwdalctlyeljql.supabase.co/rest/v1/rpc/public_prices" data-key="sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k"></i>' : ''}
 <footer class="foot">
+  <p><strong>${esc(cfg.name)}</strong> — Free classics and books by independent authors. Read online, no sign-up.</p>
   <div class="foot-cols"><div><b>Read</b><a href="${B}/all/">All books</a><a href="${B}/authors/">Authors</a><a href="${B}/news/">News</a><a href="${B}/guides/">Guides</a></div><div><b>For authors</b><a href="${B}/submit-book/">Submit your book</a><a href="${B}/sell/">Sell your book</a><a href="${B}/badge/">Badge for authors</a><a href="${B}/featured/">Feature your book</a></div><div><b>About</b><a href="${B}/about/">About</a><a href="${B}/contact/">Contact</a><a href="${B}/faq/">FAQ</a><a href="https://ilovewebgames.com" target="_blank" rel="noopener">Free web games: I Love Web Games</a></div><div><b>Legal</b><a href="${B}/privacy/">Privacy</a><a href="${B}/terms/">Terms</a><a href="${B}/refund-policy/">Refunds</a><a href="#" data-consent-open>Cookie settings</a></div></div>
   <p class="foot-social"><a href="https://www.youtube.com/@ILoveAllBooksCom" target="_blank" rel="noopener" aria-label="I Love All Books on YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a><a href="https://x.com/ILoveAllBooks_" target="_blank" rel="noopener" aria-label="I Love All Books on X" title="X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.8 2.3h7l4.8 6.4 5.6-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1L17 20.2z"/></svg></a></p>
   <p class="foot-studio"><a href="https://www.escaperoom.co.rs/" target="_blank" rel="noopener"><img src="${B}/assets/badge-door404.svg" alt="Made by Door 404" width="160" height="56" loading="lazy" decoding="async"></a></p>
@@ -615,12 +616,24 @@ for (const b of SPONSORS) page(`/books/${b.slug}/`, `${b.title} by ${b.author} |
   `<article class="bk-page page"><img src="${b.img}" alt="${esc(b.title)} cover" width="600" height="900"><div><p>Sponsored</p><h1>${esc(b.title)}</h1><p>by ${authorLink(b.author)}</p><p>${esc(b.lead)}</p><div class="bk-buy">${b.buy.map(([t, h]) => `<a class="btn ghost" href="${h}" rel="sponsored noopener" target="_blank">${esc(t)}</a>`).join('')}</div></div></article>`);
 const mail = `<a href="mailto:${cfg.email}">${cfg.email}</a>`;
 const textPage = (path, title, desc, html) => page(path, `${title} | ${cfg.name}`, desc, `<article class="text page"><h1>${title}</h1>${html}</article>`);
-textPage('/about/', 'About', `About ${cfg.name}.`, `<p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by Door 404 from Novi Sad, Serbia.</p>
-<h2>Readers</h2><p>The classics are free. You read them online or download them as EPUB or Kindle files from Project Gutenberg. No account is needed.</p>
-<h2>Authors</h2><p><a href="${B}/submit-book/">Submitting your book</a> is free. We check every book before it goes on the site. You keep all rights, and your buy buttons lead to your own store.</p>
+page('/about/', `About | ${cfg.name}`, `About ${cfg.name}: free classics and books by independent authors, made by Door 404.`, `<article class="text wide"><header class="dev-hero"><span class="eyebrow">About us</span><h1>About us</h1><p>${esc(cfg.name)} is a place to read free classic books and to discover books by independent authors. It is made by <strong>Door 404</strong> from Novi Sad, Serbia.</p><div class="hero-cta"><a class="btn" href="${B}/all/">All books</a><a class="ghost-cta" href="${B}/authors/">Authors</a></div></header>
+<div class="sg-proof home-proof"><a href="${B}/all/"><b>${books.length}</b><span>free classics</span></a><a href="${B}/categories/"><b>${Object.keys(CATS).length}</b><span>categories</span></a><a href="${B}/authors/"><b>${authorCount.length}</b><span>authors</span></a><a href="${B}/submit-book/"><b>$0</b><span>listing fee</span></a></div>
 <h2>Our team</h2>
-<div class="ab-who"><div class="ab-badge" aria-hidden="true">MP</div><div class="ab-who-t"><p class="ab-name">Marko Plavšić <span>Founder, Door 404 · Novi Sad, Serbia</span></p></div></div>
-<div class="ab-who"><div class="ab-badge" aria-hidden="true">I</div><div class="ab-who-t"><p class="ab-name">Ivana <span>Games and books reviewer</span></p><p>Ivana reviews the books sent to us here and the games on <a href="https://ilovewebgames.com/" rel="noopener" target="_blank">I Love Web Games</a>.</p></div></div>`);
+<div class="ab-who"><div class="ab-badge" aria-hidden="true">MP</div><div class="ab-who-t"><p class="ab-name">Marko Plavšić <span>Founder, Door 404 · Novi Sad, Serbia</span></p><p>Graduate engineer in entrepreneurial management. Since 2016 I have owned and run <a href="https://www.escaperoom.co.rs/" rel="noopener" target="_blank">Door 404</a>, an escape room in Novi Sad.</p><p>I design escape games and outdoor adventures, have published Android and web games, wrote a book, and have run SEO and Google Ads for my own businesses since 2016 (Google Ads certified). Before that, six years in banking.</p><p class="ab-links"><a class="ghost-cta" href="https://www.linkedin.com/in/marko-plav%C5%A1i%C4%87-6629709b/" rel="noopener" target="_blank">LinkedIn</a><a class="ghost-cta" href="${B}/contact/">${esc(cfg.email)}</a></p></div></div>
+<div class="ab-who"><div class="ab-badge" aria-hidden="true">I</div><div class="ab-who-t"><p class="ab-name">Ivana <span>Games and books reviewer</span></p><p>Ivana reviews the books sent to us here and the games on <a href="https://ilovewebgames.com/" rel="noopener" target="_blank">I Love Web Games</a>.</p></div></div>
+<h2>How a book gets on this site</h2>
+<div class="dev-hub">
+<div class="dev-tile" data-ico="🔁"><b>Free classics</b><span>The classics are public domain in the United States and come from Project Gutenberg. Read them online, or download them as EPUB or Kindle files.</span></div>
+<div class="dev-tile" data-ico="🔎"><b>From authors, checked by us</b><span><a href="${B}/submit-book/">Submitting your book</a> is free. We check every book before it goes on the site.</span></div>
+<div class="dev-tile" data-ico="🏅"><b>Your rights stay yours</b><span>Every listed author gets a book page and an author page, and the buy buttons lead to your own store.</span></div>
+</div>
+<h2>What makes us different</h2>
+<div class="dev-hub">
+<div class="dev-tile" data-ico="🔒"><b>No account</b><span>You open a book and read. There is nothing to sign up for.</span></div>
+<div class="dev-tile" data-ico="⏱"><b>Carry on where you stopped</b><span>The reader saves your place on your own device.</span></div>
+<div class="dev-tile" data-ico="🌍"><b>Made for phones</b><span>A light site that works on a phone, a tablet or a computer.</span></div>
+</div>
+<div class="dev-end"><p>Questions, ideas or a book of your own?</p><a class="btn" href="${B}/contact/">Get in touch</a></div></article>`);
 const FAQ = [
   ['Are the books really free?', `Yes. The classics on ${cfg.name} are free to read and download, with no account and no payment.`],
   ['Is it legal to download them?', 'The classics are public domain in the United States and come from Project Gutenberg. Copyright rules differ between countries, so check the law where you live.'],
@@ -637,7 +650,9 @@ textPage('/badge/', 'Badge for authors', 'A free badge for authors whose book is
 <pre class="bdg-code"><code>${esc(BADGE)}</code></pre>
 <p><button class="btn" type="button" data-copy>Copy code</button></p>
 <p>To send visitors straight to your author page, replace the address in <b>href</b> with the address of that page. Not listed yet? <a href="${B}/submit-book/">Submit your book for free</a>.</p>`);
-textPage('/contact/', 'Contact', `Contact ${cfg.name}.`, `<p>Email us at ${mail}. We answer questions from readers and authors, corrections and removal requests.</p>`);
+textPage('/contact/', 'Contact', `Contact ${cfg.name}.`, `<p>Email us at ${mail}. We answer questions from readers and authors, corrections and removal requests.</p>
+<h2>Authors</h2><p>Wrote a book? <a href="${B}/submit-book/">Submit it here</a> and we will take a look.</p>
+<h2>Copyright concerns</h2><p>If you believe a book on this site infringes your rights, email us with the page address and details, and we will review and remove it promptly.</p>`);
 textPage('/privacy/', 'Privacy Policy', 'What we store and why.', `<p class="muted">Last updated: 1 January 2027</p>
 <p>${esc(cfg.name)} is run by Door 404, Novi Sad, Serbia. Contact: ${mail}.</p>
 <h2>What we store</h2><p>Only what you send through our forms: your email, your name and the book details, plus the page you came from. We use it to reply to you, to list your book, or to send news about free books if you signed up.</p>
