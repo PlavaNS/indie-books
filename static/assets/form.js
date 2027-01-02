@@ -34,8 +34,9 @@ document.querySelectorAll('form[data-lead]').forEach(f => f.addEventListener('su
       if (!up.ok) throw new Error('cover upload HTTP ' + up.status);
       art = url;
     }
+    const info = Object.fromEntries(['about', 'features', 'included', 'characters', 'languages', 'before', 'faq', 'note'].map(k => [k, v('info_' + k)]).filter(x => x[1]));
     const r = await fetch(SB, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ kind: 'brand', package: 'books:' + f.dataset.lead, name: v('name') || 'Reader', email: v('email'), budget_note: note() || null, status: 'new', referrer: (document.referrer || '').slice(0, 300) }) });
+      body: JSON.stringify({ kind: 'brand', package: 'books:' + f.dataset.lead, name: v('name') || 'Reader', email: v('email'), budget_note: note() || null, status: 'new', page_info: Object.keys(info).length ? info : undefined, referrer: (document.referrer || '').slice(0, 300) }) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     f.reset(); msg.textContent = f.dataset.ok; msg.classList.add('ok');
     const after = f.querySelector('.sg-after'); if (after) after.hidden = false;

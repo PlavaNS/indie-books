@@ -47,3 +47,7 @@ Marko chose the owl on a white shield: with headphones on I Love Web Games, with
 # Header logo with the name (2.1.2027, 12:01)
 
 Marko: a header logo without its lettering is wrong. The header shows the full lettered shield (static/assets/logo-full.webp, 92px, 72px on phones, bar 98px / 80px) and no separate text beside it. This replaces the logo-shield notes above.
+
+# Page texts for items on sale (2.1.2027)
+
+Marko: sellers write About, Characters, Languages, Before you play/read and a Developer/Author note. They arrive in page_info (game_submissions, custom_game_inquiries; later changes in seller_items.page_info from /seller/). Nothing shows by itself: check the text, then copy it into data/shop.json as "info" of the item. When checking seller_requests, also look for seller_items.page_info that differs from shop.json.
