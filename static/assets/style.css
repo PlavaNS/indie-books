@@ -2340,3 +2340,15 @@ html body article.text>.dev-hero.ft-top{margin-top:0!important}
 /* payment marks under pay buttons, uppercase Today's 10 title (Marko 2.1.2027) */
 .pay-marks{display:block;width:210px;max-width:100%;height:auto;margin:10px auto 2px;padding:6px 10px;background:#fff;border:1px solid #d3e4f7;border-radius:10px;box-sizing:border-box}
 html body .tenbox h2{text-transform:uppercase}
+
+/* authors as cover cards (Marko 2.1.2027) */
+.au-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:0 0 28px}
+html body a.au-card{display:flex;flex-direction:column;padding:10px 10px 14px;border-radius:18px;background:linear-gradient(150deg,#0f2747 0%,#12376b 55%,#1a5fb8 100%);box-shadow:0 14px 30px -14px #0f274788;text-align:center;text-decoration:none;transition:transform .15s}
+html:not([data-theme=light]) body a.au-card{background:linear-gradient(150deg,#0b1a31 0%,#0e2850 55%,#14488f 100%)}
+html body a.au-card:hover{transform:translateY(-3px)}
+.au-cov{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;border-radius:10px;overflow:hidden;margin-bottom:10px;background:#0a1730}
+.au-cov::before{content:"";position:absolute;inset:-10px;background:var(--t) center/cover;filter:blur(12px) brightness(.5)}
+.au-cov img{position:relative;width:100%;height:100%;object-fit:contain}
+html body a.au-card b{color:#fff;font-size:15px;line-height:1.25}
+html body a.au-card small{color:#c3d4ee;font-size:12px;margin-top:3px}
+html body a.au-you .au-cov{border:2px dashed #8fd0ff88;background:none;color:#8fd0ff;font-size:56px}
