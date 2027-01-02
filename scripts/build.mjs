@@ -75,16 +75,10 @@ const adSlot = kind => `<div class="ad ad-${kind}" data-ad="${kind}"></div>`;
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...(Array.isArray(o) ? { '@graph': o } : o) }).replace(/</g, '\\u003c')}</script>`;
 
 // every blue hero with room carries fanned covers that pop up on hover (Marko 31.12.2026)
-// the owl mascot at the top of every blue hero, posed for the page (Marko 1.1.2027)
-const OWL_POSE = [['sponsored-article', 'read'], ['category-top', 'chart'], ['game-review', 'search'], ['game-check', 'search'], ['submit', 'submit'], ['sell', 'sell'], ['shop', 'sell'],
-  ['seller', 'dashboard'], ['featured', 'promote'], ['jam', 'trophy'], ['top-', 'trophy'], ['developers', 'idea'], ['publish', 'send'], ['badge', 'badge'], ['about', 'chat'], ['contact', 'send'],
-  ['indie-spotlight', 'idea'], ['faq', 'question'], ['custom', 'settings'], ['news', 'chat'], ['guides', 'read'], ['state-of', 'stats'], ['mystery', 'mystery'], ['horror', 'horror'], ['children', 'kids'], ['adventure', 'adventure'], ['author', 'read']];
-const owlImg = (base, key) => `<img class="hx-owl" src="${base}/assets/owl/${(OWL_POSE.find(([k]) => key.includes(k)) || [0, 'play'])[1]}.webp" alt="" width="360" height="360">`;
 const heroFans = (body, key) => {
   let n = [...key].reduce((a, c) => a + c.charCodeAt(0), 0);
   return body.replace(/<(header|section) class="(dev-hero[^"]*)"([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, cls, attrs, inner) => {
-    if (cls.includes('home-hero') || inner.includes('hx-owl')) return m;
-    inner = owlImg(B, (attrs.match(/id="([^"]+)"/) || [])[1] || key) + inner;
+    if (cls.includes('home-hero')) return m;
     if (inner.includes('hx-fan')) return `<${tag} class="${cls}"${attrs}>${inner}</${tag}>`;
     // paid books (and our own, which takes turns too) take the fan (Marko 1.1.2027)
     const paid = SPONSORS.filter(b => b.img).slice(0, 4);
@@ -548,8 +542,7 @@ const buy = `<div class="ft-buy" id="ft-buy">
   });
 })();
 </script>`;
-const OWLS = { '\u{1F3E0}': 'badge', '\u{1F5BC}': 'approved', '\u{1F3AC}': 'play', '\u{1F4E2}': 'promote', '\u{23F1}': 'send', '\u{1F4CA}': 'chart', '\u{1F381}': 'trophy' };
-const tile = (ico, title, text, owl) => `<div class="dev-tile" data-ico="${ico}"${owl ? ` data-owl="${OWLS[ico]}"` : ''}><b>${title}</b><span>${text}</span></div>`;
+const tile = (ico, title, text) => `<div class="dev-tile" data-ico="${ico}"><b>${title}</b><span>${text}</span></div>`;
 const askQ = [
   ['Do I need a PayPal account?', 'No. The PayPal page also takes a debit or credit card without an account.'],
   ['How do you know which book I paid for?', `Reply to the PayPal receipt or email ${cfg.email} with the title.`],
