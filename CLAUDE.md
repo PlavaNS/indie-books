@@ -51,3 +51,7 @@ Marko: a header logo without its lettering is wrong. The header shows the full l
 # Page texts for items on sale (2.1.2027)
 
 Marko: sellers write About, Characters, Languages, Before you play/read and a Developer/Author note. They arrive in page_info (game_submissions, custom_game_inquiries; later changes in seller_items.page_info from /seller/). Nothing shows by itself: check the text, then copy it into data/shop.json as "info" of the item. When checking seller_requests, also look for seller_items.page_info that differs from shop.json.
+
+# Shop (2.1.2027)
+
+/shop/ is always in the menu, laid out like /shop/ on I Love Web Games. To list an author's book that is not a classic: data/shop.json items.<slug> = {"price": 4.99, "book": {"title", "author", "cat", "about"}} plus static/assets/covers/<slug>.jpg (same price in seller_items).

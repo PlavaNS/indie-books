@@ -30,7 +30,7 @@ const deal = slug => { const it = SHOP.items[slug], s = it.sale; if (s && !(s.pr
 const priceHtml = slug => { const d = deal(slug); return `${d.was ? `<s>$${d.was.toFixed(2)}</s> ` : ''}$${d.now.toFixed(2)}`; };
 const saleUntil = slug => { const d = deal(slug); return d.until ? `Discount until ${new Date(d.until + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. ` : ''; };
 const buyLink = (slug, title) => `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=contact%40ilovewebgames.com&item_name=${encodeURIComponent(`${title} [${slug}]`)}&amount=${deal(slug).now.toFixed(2)}&currency_code=USD&no_shipping=1`;
-const NAV = [['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote'], ...(Object.keys(SHOP.items).length ? [['/shop/', 'Shop']] : []), ['/sell/', 'Sell your book']];
+const NAV = [['/new/', 'New'], ['/top-10/', 'Top 10'], ['/indie-spotlight/', 'Indie Spotlight'], ['/categories/', 'Categories'], ['/featured/', 'Promote'], ['/shop/', 'Shop'], ['/sell/', 'Sell your book']];
 const urls = [];
 const XMAS = (d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14))(new Date());
 const ABOUT = JSON.parse(fs.readFileSync('data/about.json', 'utf8'));
@@ -223,7 +223,14 @@ const banner = (cls, href, title, sub) => `<a class="banner ${cls}" href="${href
 const grid = list => `<section class="row"><div class="grid">${list.map(card).join('')}</div></section>`;
 const feat = (b, cls, eyebrow, lead, href, cta) => `<article class="feat ${cls} feat-book"><a class="feat-media" href="${href}" style="--t:url('${b.img}')"><img src="${b.img}" alt="${esc(b.title)}" width="200" height="300" loading="lazy" decoding="async"></a><div class="feat-text"><p class="eyebrow">${esc(eyebrow)}</p><h2><a href="${href}">${esc(b.title)}</a></h2><p class="feat-by">by ${esc(b.author)}</p><p class="feat-desc">${esc(lead)}</p><a class="btn" href="${href}">${esc(cta)}</a></div></article>`;
 const inviteFeat = `<article class="feat feat-week feat-invite"><div class="feat-text"><p class="eyebrow">For authors</p><h2><a href="${B}/submit-book/">Your book here</a></h2><p class="feat-desc">Listing is free. We check every book, you keep all rights and your buy buttons lead to your own store.</p><a class="btn" href="${B}/submit-book/">Submit your book</a></div></article>`;
-const indieAll = [...SPONSORS.map(b => ({ ...b, tag: 'Sponsored' })), GMW];
+// An author's book sold here that is not a Gutenberg classic: data/shop.json items.<slug>.book
+// = { title, author, cat, about }, cover in static/assets/covers/<slug>.jpg.
+const SOLD = Object.entries(SHOP.items).filter(([, it]) => it.book).map(([id, it]) => {
+  const { title, author, cat, about } = it.book;
+  if (!title || !author || !about || !CATS[cat] || !fs.existsSync(`static/assets/covers/${id}.jpg`)) throw new Error('shop.json: incomplete book ' + id);
+  return { slug: id, title, author, cat, lead: about, img: `${B}/assets/covers/${id}.jpg`, hd: '' };
+});
+const indieAll = [...SPONSORS.map(b => ({ ...b, tag: 'Sponsored' })), ...SOLD, GMW];
 const ten = { pool: books.map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), spon: (SPONSORS.some(b => b.package !== 'featured') ? SPONSORS.filter(b => b.package !== 'featured') : [GMW, HOUSE]).map(b => [`${B}/books/${b.slug}/`, b.img, b.title]), labels: { title: "Today's 10 books", spon: 'Sponsored', next: 'Next book', in: 'New set in', done: 'That was all 10' } };
 const duoArt = (f, t) => `<img class="duo-art" src="${B}/assets/ico/${f}.svg" alt="${t}" width="200" height="200" loading="lazy" decoding="async">`;
 const duo = (cls, title, opts) => `<div class="duo ${cls}"><div class="duo-h"><b>${title}</b></div><div class="duo-opts">${opts.map(([t, k, art]) => `<a href="${B}/c/${k}/">${duoArt(art, t)}<span>${t}</span><em>Explore</em></a>`).join('')}</div></div>`;
@@ -264,7 +271,7 @@ ${adSlot('lead')}
 ${row('Trending', '', TRENDING)}
 ${banner('bn-cats', `${B}/categories/`, 'Browse by category', 'Free books on every shelf')}
 ${Object.entries(CATS).map(([k, v]) => catRow(k, v)).join('')}
-<section class="tenbox devbox"><div><h2>Written a book?</h2><p>List it for free, or put it at the top of our home page.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a> <a class="btn ghost" href="${B}/sell/">Sell your book</a></p></div><svg class="card-ic" viewBox="0 0 84 84" aria-hidden="true"><defs><linearGradient id="cic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f0ff"/><stop offset=".45" stop-color="#5cbcff"/><stop offset="1" stop-color="#1a7fe6"/></linearGradient></defs><circle cx="42" cy="42" r="30" fill="url(#cic)"/><path d="M42 58V28M29 40l13-13 13 13" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></section>
+<section class="tenbox devbox"><div><h2>Written a book?</h2><p>Upload your EPUB or PDF and keep <b class="gold">80%</b> of every sale after PayPal fees.</p><p class="devbox-cta"><a class="btn" href="${B}/featured/">Promote your book</a> <a class="btn ghost" href="${B}/submit-book/">Submit your book</a> <a class="btn ghost" href="${B}/sell/">Sell your book</a></p><p class="devbox-note">Free listing • Paid via PayPal • You keep all rights</p></div><svg class="card-ic" viewBox="0 0 84 84" aria-hidden="true"><defs><linearGradient id="cic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f0ff"/><stop offset=".45" stop-color="#5cbcff"/><stop offset="1" stop-color="#1a7fe6"/></linearGradient></defs><circle cx="42" cy="42" r="30" fill="url(#cic)"/><path d="M42 58V28M29 40l13-13 13 13" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></section>
 ${banner('bn-news', `${B}/news/`, 'News & Updates', 'What is new on the site')}
 <section class="row news">${NEW_BOOKS.slice(0, 5).map(b => bookNews(b, 'NEW', esc(`New book: ${b.title}`), new Date(b.added + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }))).join('')}</section>
 <section class="rnd" id="rnd"><div class="rnd-in"><b>${ic('dice')} Open a random book</b><p>Not sure what to read? Let us pick one for you.</p><button class="btn big" type="button" data-random>Hit the button</button></div>${adSlot('box')}</section>
@@ -385,6 +392,17 @@ bookPage(gmwOwn, {
   jsonld: [bookLd(GMW, { description: GMW.lead, inLanguage: 'en', isAccessibleForFree: true })] });
 reader(gmwOwn, OWN_HTML);
 
+for (const b of SOLD) bookPage(b, {
+  title: `${b.title} by ${b.author} | ${cfg.name}`, desc: b.lead.slice(0, 200), crumb: ['Shop', '/shop/'], reader: false,
+  tags: [CATS[b.cat], 'eBook'], meta: ['Sold by the author'],
+  play: `<a class="pc-play" data-buy="${esc(b.slug)}" href="${esc(buyLink(b.slug, b.title))}" rel="noopener" target="_blank">Buy now</a>`,
+  extra: '', about: b.lead.split('\n'), howTitle: 'How to get it',
+  how: `Pay with PayPal or a card. The download comes by email within 24 hours. See <a href="${B}/refunds/">refunds</a>.`,
+  chips: `<a class="chip" href="${B}/c/${b.cat}/">${esc(CATS[b.cat])}</a><a class="chip" href="${B}${authorPath(b.author)}">${esc(b.author)}</a>`,
+  info: [['Author', authorLink(b.author)], ['Price', `<span data-price="${esc(b.slug)}">${priceHtml(b.slug)}</span>`]],
+  faq: [['How do I get the book?', 'We email the download within 24 hours of your payment.']],
+  jsonld: [bookLd(b, { description: b.lead })] });
+
 for (const b of books) {
   const g = `https://www.gutenberg.org/ebooks/${b.id}`, { about, year: y } = ABOUT.books[b.id], t = TEXT[b.id];
   bookPage(b, {
@@ -423,7 +441,7 @@ function reader(b, html) {
 }
 
 // one page per author: the layout of the studio page on I Love Web Games
-const listed = [GMW, ...SPONSORS, ...books];
+const listed = [GMW, ...SPONSORS, ...SOLD, ...books];
 const names = [...new Set(listed.map(b => b.author))].sort((a, b) => a.localeCompare(b));
 {
   const SHOW = 40;
@@ -687,7 +705,15 @@ textPage('/terms/', 'Terms of Use', 'Terms of use.', `<p class="muted">Last upda
 <h2>4. Paid places</h2><p>Authors can buy a place for their book: a slide with its cover in the banner at the top of the home page, labelled Sponsored, and a book page with buy links, for the number of days in the chosen package. It is a one-time payment through PayPal. The place starts within 24 hours after we have your payment and book details. We may decline a book; you then get a full refund. We do not promise views or sales. Prices can change; you pay the price shown when you buy.</p>
 <h2>Books for sale</h2><p>Some books have a Buy button. We take the payment and deliver the download, and the author gets the share set out on <a href="${B}/sell/">Sell your book</a>.</p>
 <h2>5. Contact</h2><p>${mail}</p>`);
-if (Object.keys(SHOP.items).length) textPage('/shop/', 'Books for sale', 'Books you can buy here.', `<div class="bk-grid">${books.filter(b => SHOP.items[b.slug]).map(card).join('')}</div>`);
+// laid out like /shop/ on I Love Web Games: our own title as a large card, then the authors' books
+const forSale = [...SOLD, ...books.filter(b => SHOP.items[b.slug])];
+page('/shop/', `Books for sale | ${cfg.name}`, 'Books you can buy.', `<article class="text wide"><header class="dev-hero"><span class="eyebrow">Shop</span><h1>Books for sale</h1><p>Books you can buy.</p></header><div class="il-grid"><article class="il-card il-own">
+<a class="il-media" href="${B}/books/${GMW.slug}/" style="--t:url('${GMW.cardArt}')" aria-label="${esc(GMW.title)}"><img src="${GMW.cardArt}" alt="${esc(GMW.title)}" width="1200" height="675" loading="lazy" decoding="async" style="object-fit:cover!important"></a>
+<div class="il-body"><h3><a href="${B}/books/${GMW.slug}/">${esc(GMW.title)}</a></h3>
+<p class="il-by">by ${esc(GMW.author)}</p>
+<p class="il-desc">${esc(GMW.lead)}</p>
+<div class="il-foot"><span class="il-date">Paperback and hardcover</span><a class="btn" href="${GMW.amazon[0][1]}" rel="noopener" target="_blank">Buy on Amazon</a></div></div>
+</article></div>${forSale.length ? `<div class="bk-grid">${forSale.map(card).join('')}</div>` : ''}<div class="dev-end"><p>Written a book? Sell it here and keep 80%.</p><a class="btn" href="${B}/sell/">Sell your book</a></div></article>`);
 // /seller/ exists only once the Google client ID is in site.config.json (no dead sign-in button). Same dashboard as on I Love Web Games.
 if (cfg.googleClientId) textPage('/seller/', 'Seller dashboard', 'Your sales, earnings and payouts.', `<div id="seller" data-sb="https://pxjlcbjwdalctlyeljql.supabase.co" data-key="sb_publishable_bl8XkH55cD8R7M0cdpe6Xw_5osxFI1k" data-client="${cfg.googleClientId}"><p>For authors who sell here. Sign in with the Google account that uses the e-mail from your sell form.</p><div class="sl-login"></div><p class="sl-msg" role="status"></p><div class="sl-dash"></div></div><script src="${B}/assets/seller.js" defer></script>`);
 page('/sell/', `Sell your book | ${cfg.name}`, 'Sell your ebook here: upload it, set the price and get 80%.', `<article class="text wide"><header class="dev-hero"><span class="eyebrow">For authors</span><h1>Sell your book</h1><p>Upload your book, set a price and keep <strong>80%</strong> of every sale.</p><div class="hero-cta"><a class="btn" href="#sell-form">Upload your book</a></div></header>
